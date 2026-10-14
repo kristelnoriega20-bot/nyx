@@ -1,19 +1,21 @@
 import Image from 'next/image'
 import { obtenerCategoriasPanel, type SubcategoriaPanel } from '@/lib/panel'
 import {
+  anadirFotoSubcategoria,
   eliminarCategoria,
+  eliminarFotoSubcategoria,
   eliminarSubcategoria,
   guardarCategoria,
   guardarFotoCategoria,
-  guardarFotoSubcategoria,
   guardarSubcategoria,
+  marcarPortadaSubcategoria,
   quitarFotoCategoria,
-  quitarFotoSubcategoria,
 } from '../acciones'
 import SubirImagen from '@/componentes/panel/SubirImagen'
 import SinDatos from '@/componentes/panel/SinDatos'
 import Aviso from '@/componentes/panel/Aviso'
 import c from '../catalogo/Catalogo.module.css'
+import f from '../catalogo/Fotos.module.css'
 import e from '../Panel.module.css'
 
 export const metadata = { title: 'Categorías' }
@@ -139,6 +141,81 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
 }
 
 /**
+ * Las fotos de una subcategoría.
+ *
+ * Son varias a propósito, y es el mismo gesto que las fotos de un producto:
+ * una técnica se enseña con ejemplos. Si en Tazas hay «Sublimación», lo que
+ * convence no es una taza sino seis.
+ *
+ * La portada es la que sale en la tarjeta de la categoría; las demás se ven al
+ * entrar en la subcategoría desde la web.
+ */
+function FotosSubcategoria({ sub }: { sub: SubcategoriaPanel }) {
+  return (
+    <div style={{ marginBottom: 20 }}>
+      <div className={e.etiqueta} style={{ marginBottom: 4 }}>
+        Fotos
+      </div>
+      <p style={{ margin: '0 0 12px', ...NOTA, fontSize: 11 }}>
+        {sub.fotos.length === 0
+          ? 'Sin fotos, en la web sale solo el nombre.'
+          : 'La marcada como portada es la que se ve en la tarjeta de la categoría. Las demás salen al entrar en la subcategoría.'}
+      </p>
+
+      <div className={f.tira}>
+        {sub.fotos.map((foto) => (
+          <div key={foto.id} className={f.foto} data-portada={foto.esPortada}>
+            {/* Imagen del bucket, de dimensiones desconocidas: <img> normal en
+                vez de next/image, que exige tamaño o dominio configurado. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={foto.url} alt="" />
+
+            {foto.esPortada && <span className={f.insignia}>Portada</span>}
+
+            <div className={f.acciones}>
+              {!foto.esPortada && (
+                <form action={marcarPortadaSubcategoria}>
+                  <input type="hidden" name="volver" value="/panel/categorias" />
+                  <input type="hidden" name="subcategoria_id" value={sub.id} />
+                  <input type="hidden" name="foto_id" value={foto.id} />
+                  <button type="submit" className={f.accion}>
+                    Hacer portada
+                  </button>
+                </form>
+              )}
+
+              <form action={eliminarFotoSubcategoria}>
+                <input type="hidden" name="volver" value="/panel/categorias" />
+                <input type="hidden" name="subcategoria_id" value={sub.id} />
+                <input type="hidden" name="foto_id" value={foto.id} />
+                <button type="submit" className={`${f.accion} ${f.accionPeligro}`}>
+                  Quitar
+                </button>
+              </form>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ marginTop: 10 }}>
+        <SubirImagen
+          bucket="productos"
+          accion={anadirFotoSubcategoria}
+          campos={{ volver: '/panel/categorias', subcategoria_id: sub.id }}
+          urlActual={null}
+          etiqueta={
+            sub.fotos.length === 0
+              ? 'Sube la primera foto: será la portada'
+              : 'Añadir otra foto'
+          }
+          textoVacio="Añadir foto"
+        />
+      </div>
+    </div>
+  )
+}
+
+/**
  * Una subcategoría: con qué se hace lo de esta categoría.
  *
  * Tiene foto y descripción propias porque en la web se enseña como una tarjeta
@@ -157,22 +234,10 @@ function FormularioSubcategoria({
   return (
     <>
       {sub ? (
-        <div style={{ marginBottom: 18 }}>
-          <div className={e.etiqueta} style={{ marginBottom: 10 }}>
-            Foto de la subcategoría
-          </div>
-          <SubirImagen
-            bucket="productos"
-            accion={guardarFotoSubcategoria}
-            campos={{ volver: '/panel/categorias', id: sub.id }}
-            urlActual={sub.imagen}
-            etiqueta="Sale al abrir la categoría en la web"
-            alQuitar={quitarFotoSubcategoria}
-          />
-        </div>
+        <FotosSubcategoria sub={sub} />
       ) : (
         <p style={{ margin: '0 0 16px', ...NOTA }}>
-          Créala primero; después podrás subirle la foto.
+          Créala primero; después podrás subirle las fotos.
         </p>
       )}
 
@@ -272,9 +337,6 @@ function FormularioSubcategoria({
             </select>
           </div>
 
-          {/* Igual que en la categoría: la foto se cambia con el botón de
-              arriba, y viaja aquí oculta para que guardar el texto no la borre. */}
-          <input type="hidden" name="imagen" defaultValue={sub?.imagen ?? ''} />
         </div>
 
         <div className={e.acciones}>
@@ -323,7 +385,7 @@ function Subcategorias({ categoria }: { categoria: { id: string; subcategorias: 
             <div key={sub.id}>
               <div className={c.fila}>
                 <div className={c.miniatura}>
-                  {sub.imagen && <Image src={sub.imagen} alt="" fill sizes="52px" />}
+                  {sub.foto && <Image src={sub.foto} alt="" fill sizes="52px" />}
                 </div>
 
                 <div style={{ minWidth: 0 }}>
@@ -331,10 +393,16 @@ function Subcategorias({ categoria }: { categoria: { id: string; subcategorias: 
                   <div className={c.meta}>
                     {sub.nombreEn ?? 'sin traducción'}
                     {sub.descripcionEs ? '' : ' · sin descripción'}
-                    {sub.imagen ? '' : ' · sin foto'}
                   </div>
                 </div>
 
+                <span className={c.celda}>
+                  {sub.fotos.length === 0
+                    ? 'sin fotos'
+                    : sub.fotos.length === 1
+                      ? '1 foto'
+                      : `${sub.fotos.length} fotos`}
+                </span>
                 <span className={c.celda}>Orden {sub.orden}</span>
                 <span className={c.celda}>{sub.visible ? 'Visible' : 'Oculta'}</span>
               </div>

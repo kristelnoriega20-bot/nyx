@@ -21,7 +21,14 @@ import type { TipoProducto } from '@/lib/database.types'
 export interface SubcategoriaVista {
   nombre: string
   descripcion: string | null
-  imagen: string | null
+  /**
+   * Todas sus fotos, con la portada primero.
+   *
+   * Son varias y no una porque una técnica se enseña con ejemplos: hay media
+   * docena de tazas sublimadas que merece la pena ver, no una. La primera sale
+   * en la tarjeta de la categoría y el resto al entrar en la subcategoría.
+   */
+  fotos: string[]
 }
 
 export interface CategoriaVista {
@@ -77,22 +84,22 @@ export interface FaqVista {
  * del producto no avisa de nada.
  */
 export const CATEGORIAS_DEMO: CategoriaVista[] = [
-  { slug: 'camisas', nombre: 'Camisetas', imagen: '/assets/tee-oasis.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, imagen: null }] },
-  { slug: 'buzos', nombre: 'Buzos', imagen: '/assets/hoodie-gray.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, imagen: null }, { nombre: 'Vinil', descripcion: null, imagen: null }] },
-  { slug: 'termos-y-botellas', nombre: 'Termos y botellas', imagen: '/assets/bottle-create.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, imagen: null }, { nombre: 'Grabado láser', descripcion: null, imagen: null }] },
-  { slug: 'tazas', nombre: 'Tazas', imagen: '/assets/mug-photos.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, imagen: null }] },
-  { slug: 'gorras', nombre: 'Gorras', imagen: '/assets/cap-pastel.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, imagen: null }, { nombre: 'Impresión DTF', descripcion: null, imagen: null }, { nombre: 'Bordado', descripcion: null, imagen: null }] },
-  { slug: 'cobijas', nombre: 'Cobijas', imagen: null, cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, imagen: null }] },
-  { slug: 'llaveros', nombre: 'Llaveros', imagen: '/assets/key-charms.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Impresión 3D', descripcion: null, imagen: null }] },
+  { slug: 'camisas', nombre: 'Camisetas', imagen: '/assets/tee-oasis.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, fotos: [] }] },
+  { slug: 'buzos', nombre: 'Buzos', imagen: '/assets/hoodie-gray.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, fotos: [] }, { nombre: 'Vinil', descripcion: null, fotos: [] }] },
+  { slug: 'termos-y-botellas', nombre: 'Termos y botellas', imagen: '/assets/bottle-create.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }, { nombre: 'Grabado láser', descripcion: null, fotos: [] }] },
+  { slug: 'tazas', nombre: 'Tazas', imagen: '/assets/mug-photos.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }] },
+  { slug: 'gorras', nombre: 'Gorras', imagen: '/assets/cap-pastel.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }, { nombre: 'Impresión DTF', descripcion: null, fotos: [] }, { nombre: 'Bordado', descripcion: null, fotos: [] }] },
+  { slug: 'cobijas', nombre: 'Cobijas', imagen: null, cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }] },
+  { slug: 'llaveros', nombre: 'Llaveros', imagen: '/assets/key-charms.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Impresión 3D', descripcion: null, fotos: [] }] },
   { slug: 'llaveros-qr', nombre: 'Llaveros QR', imagen: null, cuenta: 0, subcategorias: [] },
-  { slug: 'pulseras', nombre: 'Pulseras', imagen: '/assets/band-kura.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Impresión 3D', descripcion: null, imagen: null }] },
+  { slug: 'pulseras', nombre: 'Pulseras', imagen: '/assets/band-kura.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Impresión 3D', descripcion: null, fotos: [] }] },
   { slug: 'bolsos', nombre: 'Bolsos', imagen: null, cuenta: 0, subcategorias: [] },
   { slug: 'invitaciones', nombre: 'Invitaciones', imagen: null, cuenta: 0, subcategorias: [] },
   { slug: 'grabado-laser', nombre: 'Grabado láser', imagen: null, cuenta: 0, subcategorias: [] },
-  { slug: 'letreros-acrilicos', nombre: 'Letreros acrílicos', imagen: null, cuenta: 0, subcategorias: [{ nombre: 'Grabado láser', descripcion: null, imagen: null }] },
+  { slug: 'letreros-acrilicos', nombre: 'Letreros acrílicos', imagen: null, cuenta: 0, subcategorias: [{ nombre: 'Grabado láser', descripcion: null, fotos: [] }] },
   { slug: 'productos-nfc', nombre: 'Productos NFC', imagen: null, cuenta: 0, subcategorias: [] },
   { slug: 'impresion-3d', nombre: 'Impresión 3D', imagen: null, cuenta: 0, subcategorias: [] },
-  { slug: 'libretas-y-kits', nombre: 'Regalos corporativos', imagen: '/assets/kit-indcom.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, imagen: null }] },
+  { slug: 'libretas-y-kits', nombre: 'Regalos corporativos', imagen: '/assets/kit-indcom.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, fotos: [] }] },
 ]
 
 export const PRODUCTOS_DEMO: ProductoVista[] = [

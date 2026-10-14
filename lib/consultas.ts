@@ -74,6 +74,25 @@ function rutaImagen(url: string | null | undefined): string | null {
   return `/${url}`
 }
 
+/**
+ * Las fotos de algo, listas para pintar: la portada primero y el resto por su
+ * orden. Las que no tengan url se caen.
+ *
+ * Lo usan los productos y las subcategorías, que guardan sus fotos en tablas
+ * distintas con las mismas tres columnas. El criterio tiene que ser el mismo en
+ * los dos: la primera de la lista es la que sale en la tarjeta, así que si una
+ * ordenara distinto, la miniatura del panel y la de la web dejarían de
+ * coincidir.
+ */
+function ordenarFotos(
+  fotos: { url: string; es_portada: boolean; orden: number }[]
+): string[] {
+  return [...fotos]
+    .sort((a, b) => Number(b.es_portada) - Number(a.es_portada) || a.orden - b.orden)
+    .map((f) => rutaImagen(f.url))
+    .filter((u): u is string => Boolean(u))
+}
+
 // ---------------------------------------------------------------------------
 // Categorías
 // ---------------------------------------------------------------------------
@@ -92,7 +111,10 @@ export async function obtenerCategorias(
       .from('categorias')
       .select(
         `slug, nombre_es, nombre_en, imagen_portada, productos(count),
-         subcategorias ( nombre_es, nombre_en, descripcion_es, descripcion_en, imagen, orden, visible )`
+         subcategorias (
+           nombre_es, nombre_en, descripcion_es, descripcion_en, orden, visible,
+           subcategoria_fotos ( url, es_portada, orden )
+         )`
       )
       .eq('visible', true)
       .order('orden')
@@ -104,9 +126,9 @@ export async function obtenerCategorias(
       nombre_en: string | null
       descripcion_es: string | null
       descripcion_en: string | null
-      imagen: string | null
       orden: number
       visible: boolean
+      subcategoria_fotos: { url: string; es_portada: boolean; orden: number }[] | null
     }
 
     type FilaCategoria = {
@@ -130,7 +152,7 @@ export async function obtenerCategorias(
         .map((s) => ({
           nombre: enIdioma(s.nombre_es, s.nombre_en, idioma),
           descripcion: enIdioma(s.descripcion_es, s.descripcion_en, idioma) || null,
-          imagen: rutaImagen(s.imagen),
+          fotos: ordenarFotos(s.subcategoria_fotos ?? []),
         })),
     }))
   } catch (error) {
@@ -169,10 +191,7 @@ type FilaProducto = {
 }
 
 function aProductoVista(fila: FilaProducto, idioma: Idioma): ProductoVista {
-  const fotos = [...(fila.producto_fotos ?? [])]
-    .sort((a, b) => Number(b.es_portada) - Number(a.es_portada) || a.orden - b.orden)
-    .map((f) => rutaImagen(f.url))
-    .filter((u): u is string => Boolean(u))
+  const fotos = ordenarFotos(fila.producto_fotos ?? [])
 
   return {
     id: fila.id,

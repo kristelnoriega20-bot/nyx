@@ -340,7 +340,6 @@ export async function guardarSubcategoria(datos: FormData): Promise<void> {
     nombre_en: texto(datos, 'nombre_en') || null,
     descripcion_es: texto(datos, 'descripcion_es') || null,
     descripcion_en: texto(datos, 'descripcion_en') || null,
-    imagen: texto(datos, 'imagen') || null,
     orden: entero(datos, 'orden') ?? 0,
     visible: texto(datos, 'visible') !== 'false',
   }
@@ -400,53 +399,133 @@ export async function eliminarSubcategoria(datos: FormData): Promise<void> {
 }
 
 /**
- * Cambia la foto de una subcategoría.
+ * Añade una foto a una subcategoría.
  *
- * Va aparte de guardarSubcategoria por lo mismo que en las categorías: la
- * subida ocurre en el navegador y necesita su propio formulario, y un
- * formulario no se puede anidar dentro de otro.
+ * Son varias y no una porque una técnica se enseña con ejemplos: de la
+ * sublimación en tazas hay media docena que merece la pena ver. La primera que
+ * se sube es la portada, porque una subcategoría con fotos pero ninguna
+ * marcada saldría igualmente sin imagen en la web.
  */
-export async function guardarFotoSubcategoria(datos: FormData): Promise<void> {
+export async function anadirFotoSubcategoria(datos: FormData): Promise<void> {
   const base = volverA(datos, '/panel/categorias')
 
-  const id = texto(datos, 'id')
+  const subcategoriaId = texto(datos, 'subcategoria_id')
   const url = texto(datos, 'url')
 
-  if (!id || !url) redirect(conAviso(base, 'No se recibió ninguna imagen'))
+  if (!subcategoriaId || !url) redirect(conAviso(base, 'No se recibió ninguna imagen'))
 
   let destino: string
   try {
     const supabase = await crearClienteServidor()
-    const { error } = await supabase.from('subcategorias').update({ imagen: url }).eq('id', id)
+
+    const { data: existentes, error: errorLectura } = await supabase
+      .from('subcategoria_fotos')
+      .select('orden')
+      .eq('subcategoria_id', subcategoriaId)
+
+    if (errorLectura) throw errorLectura
+
+    const cuantas = existentes?.length ?? 0
+    const siguiente = cuantas === 0 ? 1 : Math.max(...existentes.map((f) => f.orden)) + 1
+
+    const { error } = await supabase.from('subcategoria_fotos').insert({
+      subcategoria_id: subcategoriaId,
+      url,
+      orden: siguiente,
+      es_portada: cuantas === 0,
+    })
+
     if (error) throw error
 
     revalidatePath(base)
     refrescarPublico()
-    destino = conAviso(base, 'Foto de la subcategoría actualizada')
+    destino = conAviso(base, 'Foto añadida')
   } catch (error) {
-    destino = conError(base, error, 'no se pudo guardar la foto de la subcategoría')
+    destino = conError(base, error, 'no se pudo añadir la foto de la subcategoría')
   }
 
   redirect(destino)
 }
 
-export async function quitarFotoSubcategoria(datos: FormData): Promise<void> {
+/** Marca cuál de las fotos sale en la tarjeta de la categoría. */
+export async function marcarPortadaSubcategoria(datos: FormData): Promise<void> {
   const base = volverA(datos, '/panel/categorias')
 
-  const id = texto(datos, 'id')
-  if (!id) redirect(base)
+  const subcategoriaId = texto(datos, 'subcategoria_id')
+  const fotoId = texto(datos, 'foto_id')
+
+  if (!subcategoriaId || !fotoId) redirect(base)
 
   let destino: string
   try {
     const supabase = await crearClienteServidor()
-    const { error } = await supabase.from('subcategorias').update({ imagen: null }).eq('id', id)
+
+    // Primero se apagan TODAS y después se enciende la elegida. Al revés, el
+    // índice único rechazaría el update por tener dos portadas a la vez.
+    const { error: errorApagar } = await supabase
+      .from('subcategoria_fotos')
+      .update({ es_portada: false })
+      .eq('subcategoria_id', subcategoriaId)
+
+    if (errorApagar) throw errorApagar
+
+    const { error } = await supabase
+      .from('subcategoria_fotos')
+      .update({ es_portada: true })
+      .eq('id', fotoId)
+
     if (error) throw error
 
     revalidatePath(base)
     refrescarPublico()
-    destino = conAviso(base, 'Foto quitada. En la web queda solo el nombre.')
+    destino = conAviso(base, 'Portada cambiada')
   } catch (error) {
-    destino = conError(base, error, 'no se pudo quitar la foto de la subcategoría')
+    destino = conError(base, error, 'no se pudo cambiar la portada de la subcategoría')
+  }
+
+  redirect(destino)
+}
+
+/** Quita una foto. Si era la portada, asciende la siguiente. */
+export async function eliminarFotoSubcategoria(datos: FormData): Promise<void> {
+  const base = volverA(datos, '/panel/categorias')
+
+  const subcategoriaId = texto(datos, 'subcategoria_id')
+  const fotoId = texto(datos, 'foto_id')
+
+  if (!subcategoriaId || !fotoId) redirect(base)
+
+  let destino: string
+  try {
+    const supabase = await crearClienteServidor()
+
+    const { error } = await supabase.from('subcategoria_fotos').delete().eq('id', fotoId)
+    if (error) throw error
+
+    // Borrar la portada dejaría la subcategoría con fotos pero sin ninguna
+    // principal, y la tarjeta de la web saldría vacía.
+    const { data: quedan, error: errorLectura } = await supabase
+      .from('subcategoria_fotos')
+      .select('id, es_portada, orden')
+      .eq('subcategoria_id', subcategoriaId)
+      .order('orden')
+
+    if (errorLectura) throw errorLectura
+
+    if (quedan?.length && !quedan.some((f) => f.es_portada)) {
+      const { error: errorAscenso } = await supabase
+        .from('subcategoria_fotos')
+        .update({ es_portada: true })
+        .eq('id', quedan[0].id)
+
+      if (errorAscenso) throw errorAscenso
+    }
+
+    revalidatePath(base)
+    refrescarPublico()
+    destino = conAviso(base, 'Foto eliminada')
+  } catch (error) {
+    destino = conError(base, error, 'no se pudo eliminar la foto de la subcategoría')
   }
 
   redirect(destino)

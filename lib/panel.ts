@@ -288,9 +288,18 @@ export interface SubcategoriaPanel {
   nombreEn: string | null
   descripcionEs: string | null
   descripcionEn: string | null
-  imagen: string | null
   orden: number
   visible: boolean
+  /** La portada, para la miniatura de la fila. */
+  foto: string | null
+  /**
+   * Todas, con la portada primero: el panel las gestiona una a una.
+   *
+   * Igual que las de un producto. Una técnica se enseña con varios ejemplos
+   * —media docena de tazas sublimadas, no una—, así que admite tantas como
+   * haga falta.
+   */
+  fotos: { id: string; url: string; esPortada: boolean }[]
 }
 
 export interface CategoriaPanel {
@@ -313,7 +322,10 @@ export async function obtenerCategoriasPanel(): Promise<CategoriaPanel[]> {
     .from('categorias')
     .select(
       `id, slug, nombre_es, nombre_en, imagen_portada, orden, visible, productos(count),
-       subcategorias ( id, nombre_es, nombre_en, descripcion_es, descripcion_en, imagen, orden, visible )`
+       subcategorias (
+         id, nombre_es, nombre_en, descripcion_es, descripcion_en, orden, visible,
+         subcategoria_fotos ( id, url, es_portada, orden )
+       )`
     )
     .order('orden')
 
@@ -337,16 +349,30 @@ export async function obtenerCategoriasPanel(): Promise<CategoriaPanel[]> {
     // encender.
     subcategorias: [...(c.subcategorias ?? [])]
       .sort((a: any, b: any) => a.orden - b.orden)
-      .map((s: any) => ({
-        id: s.id,
-        nombreEs: s.nombre_es,
-        nombreEn: s.nombre_en,
-        descripcionEs: s.descripcion_es,
-        descripcionEn: s.descripcion_en,
-        imagen: conBarra(s.imagen),
-        orden: s.orden,
-        visible: s.visible,
-      })),
+      .map((s: any) => {
+        const fotos = [...(s.subcategoria_fotos ?? [])]
+          .sort((a: any, b: any) => {
+            if (a.es_portada !== b.es_portada) return a.es_portada ? -1 : 1
+            return a.orden - b.orden
+          })
+          .map((f: any) => ({
+            id: f.id,
+            url: conBarra(f.url) ?? f.url,
+            esPortada: f.es_portada,
+          }))
+
+        return {
+          id: s.id,
+          nombreEs: s.nombre_es,
+          nombreEn: s.nombre_en,
+          descripcionEs: s.descripcion_es,
+          descripcionEn: s.descripcion_en,
+          orden: s.orden,
+          visible: s.visible,
+          foto: fotos[0]?.url ?? null,
+          fotos,
+        }
+      }),
   }))
   /* eslint-enable @typescript-eslint/no-explicit-any */
 }

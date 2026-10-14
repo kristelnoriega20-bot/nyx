@@ -88,6 +88,8 @@ interface Textos {
     verProducto: string
     solicitar: string
     tecnicas: string
+    /** Para la insignia "6 fotos" de la tarjeta de subcategoría. */
+    fotos: string
   }
   producto: {
     referencia: string
@@ -243,6 +245,7 @@ const ES: Textos = {
     verProducto: 'Ver producto',
     solicitar: 'Solicitar',
     tecnicas: 'Lo hacemos en',
+    fotos: 'fotos',
   },
   producto: {
     referencia: 'Referencia',
@@ -412,6 +415,7 @@ const EN: Textos = {
     verProducto: 'View product',
     solicitar: 'Request',
     tecnicas: 'We make it with',
+    fotos: 'photos',
   },
   producto: {
     referencia: 'Reference',

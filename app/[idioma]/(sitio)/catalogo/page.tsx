@@ -113,6 +113,26 @@ export default async function Catalogo({
           <p className={e.resumen}>{subcategoriaActiva.descripcion}</p>
         )}
 
+        {/* Los ejemplos de esta técnica, antes de los productos.
+            Es lo que de verdad la explica: «sublimación» no dice nada, seis
+            tazas sublimadas sí. Van arriba porque muchas subcategorías todavía
+            no tienen productos cargados y esto es lo único que hay que
+            enseñar. */}
+        {subcategoriaActiva && subcategoriaActiva.fotos.length > 0 && (
+          <div className={e.galeriaSubcategoria}>
+            {subcategoriaActiva.fotos.map((foto, indice) => (
+              <div key={foto} className={e.galeriaFoto}>
+                <Image
+                  src={foto}
+                  alt={`${subcategoriaActiva.nombre} — ${indice + 1}`}
+                  fill
+                  sizes="(max-width: 720px) 50vw, 25vw"
+                />
+              </div>
+            ))}
+          </div>
+        )}
+
         {/* Las subcategorías de esta categoría: con qué se fabrica lo que hay
             dentro. Es lo que hay que saber ANTES de que haya productos —una
             camiseta de NYX se hace en DTF y no sublimada— y conviene decirlo
@@ -135,15 +155,24 @@ export default async function Catalogo({
                 className={e.subcategoria}
               >
                 <div className={e.subcategoriaFoto}>
-                  {sub.imagen ? (
+                  {sub.fotos[0] ? (
                     <Image
-                      src={sub.imagen}
+                      src={sub.fotos[0]}
                       alt={sub.nombre}
                       fill
                       sizes="(max-width: 720px) 50vw, 25vw"
                     />
                   ) : (
                     <span className={e.subcategoriaSinFoto}>{sub.nombre}</span>
+                  )}
+
+                  {/* Cuántas hay dentro. Sin esto, una subcategoría con seis
+                      ejemplos de sublimación se ve igual que una con uno, y no
+                      hay motivo para entrar. */}
+                  {sub.fotos.length > 1 && (
+                    <span className={e.subcategoriaCuantas}>
+                      {sub.fotos.length} {txt.catalogo.fotos}
+                    </span>
                   )}
                 </div>
                 <div className={e.subcategoriaCuerpo}>

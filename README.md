@@ -103,9 +103,21 @@ cárgala cuando haya algo que la necesite y nunca con prefijo `NEXT_PUBLIC_`.
 Todo vive en el esquema **`nyx`**, no en `public`.
 
 Sin CLI, pegando en el SQL Editor: **`supabase/instalacion-completa.sql`**. Es
-las cinco migraciones en un solo archivo y re-ejecutable, así que sirve también
-cuando no se sabe cuánto se aplicó antes. Se regenera con
-`npm run sql:instalacion`; no se edita a mano.
+todas las migraciones de `supabase/migrations/` en un solo archivo y
+re-ejecutable, así que sirve también cuando no se sabe cuánto se aplicó antes.
+Se regenera con `npm run sql:instalacion`; no se edita a mano.
+
+Los demás `.sql` de `supabase/` no son esquema: cargan o convierten DATOS, y
+cada uno se pega una vez después del esquema. Todos se pueden repetir.
+
+| Archivo | Para qué |
+|---|---|
+| `contenido-inicial.sql` | Textos de la portada, categorías, productos y preguntas frecuentes |
+| `categorias-nyx.sql` | Las 16 categorías reales de NYX |
+| `traducciones-ingles.sql` | Rellena los campos `*_en` |
+| `subcategorias.sql` | Pasa las técnicas viejas a `subcategorias` y su foto única a la galería |
+| `texto-nosotros.sql` | Solo el párrafo de «sobre nosotros» |
+| `crear-admin.sql` | El primer usuario del panel |
 
 Con CLI:
 

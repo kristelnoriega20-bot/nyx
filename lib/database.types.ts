@@ -94,11 +94,27 @@ export interface Subcategoria {
   nombre_en: Marca
   descripcion_es: Marca
   descripcion_en: Marca
-  imagen: Marca
   orden: number
   visible: boolean
   creado_en: string
   actualizado_en: string
+}
+
+/**
+ * Las fotos de una subcategoría. Mismas columnas que producto_fotos.
+ *
+ * Varias y no una porque una técnica se enseña con ejemplos: de la sublimación
+ * en tazas hay media docena que merece la pena ver. La portada sale en la
+ * tarjeta de la categoría y el resto al entrar en la subcategoría.
+ */
+export interface SubcategoriaFoto {
+  id: string
+  subcategoria_id: string
+  url: string
+  alt: Marca
+  orden: number
+  es_portada: boolean
+  creado_en: string
 }
 
 export interface Producto {
@@ -262,6 +278,7 @@ export interface Database {
       perfiles: Tabla<Perfil, 'id'>
       categorias: Tabla<Categoria, 'slug' | 'nombre_es'>
       subcategorias: Tabla<Subcategoria, 'categoria_id' | 'nombre_es'>
+      subcategoria_fotos: Tabla<SubcategoriaFoto, 'subcategoria_id' | 'url'>
       productos: Tabla<Producto, 'sku' | 'slug' | 'nombre_es'>
       producto_fotos: Tabla<ProductoFoto, 'producto_id' | 'url'>
       clientes: Tabla<Cliente, 'nombre'>
