@@ -107,6 +107,12 @@ todas las migraciones de `supabase/migrations/` en un solo archivo y
 re-ejecutable, así que sirve también cuando no se sabe cuánto se aplicó antes.
 Se regenera con `npm run sql:instalacion`; no se edita a mano.
 
+Termina con `notify pgrst, 'reload schema';` a propósito. Supabase no lee el
+esquema de la base en cada consulta: trabaja con una copia en memoria, y una
+tabla recién creada no está en esa copia. Hasta que se recargue, la API
+responde `Could not find a relationship ... in the schema cache`, que parece un
+problema de permisos y no lo es. Si pasa, basta con ejecutar esa línea sola.
+
 Los demás `.sql` de `supabase/` no son esquema: cargan o convierten DATOS, y
 cada uno se pega una vez después del esquema. Todos se pueden repetir.
 

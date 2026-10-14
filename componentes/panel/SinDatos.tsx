@@ -54,11 +54,6 @@ export default function SinDatos({ error }: { error: unknown }) {
 
   const detalle = motivo(error)
 
-  // Una columna que no existe casi siempre significa que falta ejecutar el
-  // script de contenido, y conviene decirlo en vez de dejar el mensaje crudo
-  // de PostgREST, que no le dice nada a quien administra el sitio.
-  const faltaColumna = Boolean(detalle && /does not exist|no existe la columna/i.test(detalle))
-
   return (
     <div className={`${e.aviso} ${e.avisoError}`}>
       <strong>No pudimos leer la base de datos.</strong>
@@ -74,17 +69,72 @@ export default function SinDatos({ error }: { error: unknown }) {
 
       <br />
 
-      {faltaColumna ? (
-        <>
-          Parece que falta aplicar <code>supabase/contenido-inicial.sql</code>. Pégalo en el
-          editor SQL de Supabase y vuelve a cargar esta página.
-        </>
-      ) : (
-        <>
-          Comprueba que el proyecto de Supabase esté activo y que tu usuario tenga fila en{' '}
-          <code>perfiles</code>: sin ella, las políticas RLS no devuelven nada.
-        </>
-      )}
+      <Pista detalle={detalle} />
     </div>
+  )
+}
+
+/**
+ * Qué hacer, según lo que diga el error.
+ *
+ * El orden importa: se comprueba de lo más concreto a lo más general, y lo
+ * genérico —"revisa `perfiles`"— va al final, solo cuando no se reconoce nada.
+ * Al revés, un fallo de esquema se llevaría el consejo de permisos y mandaría
+ * a buscar donde no hay nada, que es exactamente lo que pasaba antes.
+ */
+function Pista({ detalle }: { detalle: string | null }) {
+  if (!detalle) {
+    return (
+      <>
+        Comprueba que el proyecto de Supabase esté activo y que tu usuario tenga fila en{' '}
+        <code>perfiles</code>: sin ella, las políticas RLS no devuelven nada.
+      </>
+    )
+  }
+
+  // La API de Supabase no lee el esquema de la base en cada consulta: trabaja
+  // con una copia en memoria. Una tabla recién creada todavía no está en esa
+  // copia, y el mensaje habla de "relationship" y "schema cache" como si
+  // faltara un permiso. Las dos salidas son la misma orden SQL.
+  if (/schema cache|could not find (a relationship|the table)/i.test(detalle)) {
+    return (
+      <>
+        Falta una tabla, o la API todavía no la ve. Pega{' '}
+        <code>supabase/instalacion-completa.sql</code> en el editor SQL de Supabase —se
+        puede repetir y no borra nada— y después esta línea, que es la que le dice a la
+        API que vuelva a mirar el esquema:
+        <br />
+        <code>notify pgrst, &apos;reload schema&apos;;</code>
+      </>
+    )
+  }
+
+  // Una tabla que no existe es esquema sin aplicar; una columna que no existe
+  // es contenido sin cargar. Son dos scripts distintos y el mensaje de
+  // PostgREST los distingue, así que conviene no mandar al mismo sitio.
+  if (/relation .* does not exist|no existe la relación/i.test(detalle)) {
+    return (
+      <>
+        Parece que falta aplicar el esquema. Pega{' '}
+        <code>supabase/instalacion-completa.sql</code> en el editor SQL de Supabase y
+        vuelve a cargar esta página.
+      </>
+    )
+  }
+
+  if (/does not exist|no existe la columna/i.test(detalle)) {
+    return (
+      <>
+        Parece que falta aplicar <code>supabase/contenido-inicial.sql</code>. Pégalo en el
+        editor SQL de Supabase y vuelve a cargar esta página.
+      </>
+    )
+  }
+
+  return (
+    <>
+      Comprueba que el proyecto de Supabase esté activo y que tu usuario tenga fila en{' '}
+      <code>perfiles</code>: sin ella, las políticas RLS no devuelven nada.
+    </>
   )
 }

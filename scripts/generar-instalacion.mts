@@ -104,9 +104,32 @@ const cuerpo = archivos
   })
   .join('\n')
 
-writeFileSync(DESTINO, cabecera + cuerpo)
+/**
+ * Avisar a PostgREST de que el esquema cambio.
+ *
+ * Supabase sirve su API desde una copia en memoria del esquema. Una tabla
+ * recien creada existe en la base pero no en esa copia, y hasta que se
+ * recargue la API responde "Could not find the table" o "Could not find a
+ * relationship ... in the schema cache". Parece un problema de permisos y no
+ * lo es. Se recarga sola al cabo de un rato, pero no hay motivo para esperar
+ * -- ni para que quien aplica el script crea que algo le salio mal.
+ */
+const pie = `
 
-const lineas = (cabecera + cuerpo).split('\n').length
+-- ###########################################################################
+-- Recargar la cache del esquema de la API
+--
+-- Sin esto, las tablas nuevas existen en la base pero PostgREST todavia no las
+-- ve, y el panel responde "Could not find a relationship ... in the schema
+-- cache" como si faltaran permisos.
+-- ###########################################################################
+
+notify pgrst, 'reload schema';
+`
+
+writeFileSync(DESTINO, cabecera + cuerpo + pie)
+
+const lineas = (cabecera + cuerpo + pie).split('\n').length
 console.log(`\nEscrito ${DESTINO}`)
 console.log(`  migraciones : ${archivos.length}`)
 console.log(`  lineas      : ${lineas}\n`)

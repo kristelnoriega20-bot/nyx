@@ -1903,3 +1903,14 @@ create policy "subcategoria_fotos: el staff gestiona"
   on nyx.subcategoria_fotos for all
   using (nyx.es_staff())
   with check (nyx.es_staff());
+
+
+-- ###########################################################################
+-- Recargar la cache del esquema de la API
+--
+-- Sin esto, las tablas nuevas existen en la base pero PostgREST todavia no las
+-- ve, y el panel responde "Could not find a relationship ... in the schema
+-- cache" como si faltaran permisos.
+-- ###########################################################################
+
+notify pgrst, 'reload schema';

@@ -110,7 +110,18 @@ begin
 end $foto$;
 
 -- ---------------------------------------------------------------------------
--- 3. Qué falta
+-- 3. Avisar a la API de que el esquema cambió
+--
+-- Supabase no lee el esquema de la base en cada consulta: trabaja con una copia
+-- en memoria. Una tabla recién creada no está en esa copia, y hasta que se
+-- recargue el panel responde "Could not find a relationship ... in the schema
+-- cache", que parece un problema de permisos y no lo es.
+-- ---------------------------------------------------------------------------
+
+notify pgrst, 'reload schema';
+
+-- ---------------------------------------------------------------------------
+-- 4. Qué falta
 --
 -- Las que salgan sin foto se ven en la web solo con su nombre. Se completan
 -- desde /panel/categorias, donde ya se pueden subir varias.
