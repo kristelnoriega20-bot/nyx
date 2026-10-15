@@ -12,6 +12,7 @@ import {
   quitarFotoCategoria,
 } from '../acciones'
 import SubirImagen from '@/componentes/panel/SubirImagen'
+import SaltarA from '@/componentes/panel/SaltarA'
 import SinDatos from '@/componentes/panel/SinDatos'
 import Aviso from '@/componentes/panel/Aviso'
 import c from '../catalogo/Catalogo.module.css'
@@ -491,6 +492,14 @@ export default async function CategoriasPanel({
   return (
     <>
       <Aviso aviso={aviso} error={errorUrl} />
+
+      {/* Lo más concreto primero: si se venía de editar una subcategoría se
+          salta a ella, y si no, a su categoría. */}
+      {subAbierta ? (
+        <SaltarA id={`sub-${subAbierta}`} />
+      ) : (
+        abierta && <SaltarA id={`cat-${abierta}`} />
+      )}
 
       <div className={e.cabeceraPantalla}>
         <div>

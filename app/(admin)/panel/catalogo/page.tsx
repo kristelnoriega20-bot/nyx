@@ -15,6 +15,7 @@ import {
   marcarPortadaProducto,
 } from '../acciones'
 import SubirImagen from '@/componentes/panel/SubirImagen'
+import SaltarA from '@/componentes/panel/SaltarA'
 import SinDatos from '@/componentes/panel/SinDatos'
 import Aviso from '@/componentes/panel/Aviso'
 import c from './Catalogo.module.css'
@@ -373,6 +374,8 @@ export default async function CatalogoPanel({
   return (
     <>
       <Aviso aviso={aviso} error={errorUrl} />
+
+      {abierto && <SaltarA id={`prod-${abierto}`} />}
 
       <div className={e.cabeceraPantalla}>
         <div>

@@ -102,6 +102,21 @@ function refrescarPublico() {
   revalidatePath('/[idioma]', 'layout')
 }
 
+/**
+ * El camino de una dirección, sin ?parámetros ni #ancla.
+ *
+ * revalidatePath necesita una RUTA. Pasarle
+ * '/panel/categorias?abierta=x#sub-y' no coincide con ninguna y no invalida
+ * nada — y no se queja, que es lo que hace que se note tarde: el panel guarda
+ * y la pantalla sigue enseñando lo de antes.
+ *
+ * Hace falta desde que las acciones vuelven a donde estabas, porque `base`
+ * dejó de ser una ruta pelada y pasó a ser una dirección completa.
+ */
+function soloRuta(url: string): string {
+  return url.split(/[?#]/)[0]
+}
+
 /** Solo rutas internas del panel: un destino externo sería un redirect abierto. */
 function volverA(datos: FormData, porDefecto: string): string {
   const destino = texto(datos, 'volver')
@@ -229,7 +244,7 @@ export async function guardarProducto(datos: FormData): Promise<void> {
       if (error) throw error
     }
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, id ? 'Producto actualizado' : 'Producto creado')
   } catch (error) {
@@ -251,7 +266,7 @@ export async function eliminarProducto(datos: FormData): Promise<void> {
     const { error } = await supabase.from('productos').delete().eq('id', id)
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Producto eliminado')
   } catch (error) {
@@ -289,16 +304,28 @@ export async function guardarCategoria(datos: FormData): Promise<void> {
     if (id) {
       const { error } = await supabase.from('categorias').update(campos).eq('id', id)
       if (error) throw error
+      destino = conAviso(base, 'Categoría actualizada')
     } else {
-      const { error } = await supabase
+      // Igual que las subcategorías: se pide el id de vuelta para caer dentro
+      // de la que se acaba de crear, abierta y con la foto y las
+      // subcategorías a la vista. Crear una categoría nunca es el final; lo
+      // que sigue es llenarla.
+      const { data, error } = await supabase
         .from('categorias')
         .insert({ ...campos, slug: aSlug(nombreEs) })
+        .select('id')
+        .single()
+
       if (error) throw error
+
+      destino = conAviso(
+        `/panel/categorias?abierta=${data.id}#cat-${data.id}`,
+        'Categoría creada. Ya puedes subirle la foto y sus subcategorías.'
+      )
     }
 
-    revalidatePath(base)
+    revalidatePath('/panel/categorias')
     refrescarPublico()
-    destino = conAviso(base, id ? 'Categoría actualizada' : 'Categoría creada')
   } catch (error) {
     destino = conError(base, error, 'no se pudo guardar la categoría')
   }
@@ -319,7 +346,7 @@ export async function eliminarCategoria(datos: FormData): Promise<void> {
     const { error } = await supabase.from('categorias').delete().eq('id', id)
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Categoría eliminada')
   } catch (error) {
@@ -370,16 +397,31 @@ export async function guardarSubcategoria(datos: FormData): Promise<void> {
     if (id) {
       const { error } = await supabase.from('subcategorias').update(campos).eq('id', id)
       if (error) throw error
+      destino = conAviso(base, 'Subcategoría actualizada')
     } else {
-      const { error } = await supabase
+      // Se pide el id de vuelta para caer DENTRO de la que se acaba de crear,
+      // abierta y con su bloque de fotos a la vista.
+      //
+      // Las fotos no se pueden subir mientras se crea: cada foto es una fila
+      // que apunta a la subcategoría, y hasta que exista no hay a dónde
+      // apuntar. Así que lo siguiente que se ve es justo el sitio donde
+      // subirlas, que es lo más cerca que se puede estar de hacerlo a la vez.
+      const { data, error } = await supabase
         .from('subcategorias')
         .insert({ ...campos, categoria_id: categoriaId })
+        .select('id')
+        .single()
+
       if (error) throw error
+
+      destino = conAviso(
+        `/panel/categorias?abierta=${categoriaId}&sub=${data.id}#sub-${data.id}`,
+        'Subcategoría creada. Ya puedes subirle fotos.'
+      )
     }
 
-    revalidatePath(base)
+    revalidatePath('/panel/categorias')
     refrescarPublico()
-    destino = conAviso(base, id ? 'Subcategoría actualizada' : 'Subcategoría creada')
   } catch (error) {
     destino = conError(base, error, 'no se pudo guardar la subcategoría')
   }
@@ -409,7 +451,7 @@ export async function eliminarSubcategoria(datos: FormData): Promise<void> {
     const { error } = await supabase.from('subcategorias').delete().eq('id', id)
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Subcategoría eliminada')
   } catch (error) {
@@ -458,7 +500,7 @@ export async function anadirFotoSubcategoria(datos: FormData): Promise<void> {
 
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Foto añadida')
   } catch (error) {
@@ -497,7 +539,7 @@ export async function marcarPortadaSubcategoria(datos: FormData): Promise<void> 
 
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Portada cambiada')
   } catch (error) {
@@ -542,7 +584,7 @@ export async function eliminarFotoSubcategoria(datos: FormData): Promise<void> {
       if (errorAscenso) throw errorAscenso
     }
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Foto eliminada')
   } catch (error) {
@@ -593,7 +635,7 @@ export async function guardarPregunta(datos: FormData): Promise<void> {
       if (error) throw error
     }
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, id ? 'Pregunta actualizada' : 'Pregunta añadida')
   } catch (error) {
@@ -615,7 +657,7 @@ export async function eliminarPregunta(datos: FormData): Promise<void> {
     const { error } = await supabase.from('faq').delete().eq('id', id)
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Pregunta eliminada')
   } catch (error) {
@@ -657,7 +699,7 @@ export async function guardarBloque(datos: FormData): Promise<void> {
       if (error) throw error
     }
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Contenido publicado')
   } catch (error) {
@@ -702,7 +744,7 @@ export async function guardarMedia(datos: FormData): Promise<void> {
 
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Imagen actualizada')
   } catch (error) {
@@ -759,7 +801,7 @@ export async function anadirFotoProducto(datos: FormData): Promise<void> {
 
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Foto añadida')
   } catch (error) {
@@ -798,7 +840,7 @@ export async function marcarPortadaProducto(datos: FormData): Promise<void> {
 
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Portada cambiada')
   } catch (error) {
@@ -843,7 +885,7 @@ export async function eliminarFotoProducto(datos: FormData): Promise<void> {
       if (errorAscenso) throw errorAscenso
     }
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Foto eliminada')
   } catch (error) {
@@ -883,7 +925,7 @@ export async function eliminarMedia(datos: FormData): Promise<void> {
 
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Imagen quitada. La web vuelve a la de por defecto.')
   } catch (error) {
@@ -917,7 +959,7 @@ export async function quitarFotoCategoria(datos: FormData): Promise<void> {
 
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Foto quitada')
   } catch (error) {
@@ -954,7 +996,7 @@ export async function guardarFotoCategoria(datos: FormData): Promise<void> {
 
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Foto de la categoría actualizada')
   } catch (error) {
@@ -987,7 +1029,7 @@ export async function guardarContacto(datos: FormData): Promise<void> {
 
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     refrescarPublico()
     destino = conAviso(base, 'Contacto guardado')
   } catch (error) {
@@ -1021,7 +1063,7 @@ export async function guardarNotificaciones(datos: FormData): Promise<void> {
 
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     destino = conAviso(base, 'Notificaciones guardadas')
   } catch (error) {
     destino = conError(base, error, 'no se pudieron guardar las notificaciones')
@@ -1087,7 +1129,7 @@ export async function guardarModelo3D(datos: FormData): Promise<void> {
 
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     revalidatePath('/[idioma]/estudio', 'page')
     destino = conAviso(base, `Modelo "${nombre}" anadido`)
   } catch (error) {
@@ -1108,7 +1150,7 @@ export async function alternarVisibilidadModelo(datos: FormData): Promise<void> 
     const { error } = await supabase.from('modelos_3d').update({ visible }).eq('id', id)
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     revalidatePath('/[idioma]/estudio', 'page')
     destino = conAviso(base, visible ? 'Modelo visible' : 'Modelo oculto')
   } catch (error) {
@@ -1134,7 +1176,7 @@ export async function eliminarModelo3D(datos: FormData): Promise<void> {
     const { error } = await supabase.from('modelos_3d').delete().eq('id', id)
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     revalidatePath('/[idioma]/estudio', 'page')
     destino = conAviso(base, 'Modelo eliminado')
   } catch (error) {
@@ -1159,7 +1201,7 @@ export async function cambiarMapeoModelo(datos: FormData): Promise<void> {
     const { error } = await supabase.from('modelos_3d').update({ mapeo }).eq('id', id)
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     revalidatePath('/[idioma]/estudio', 'page')
     destino = conAviso(
       base,
@@ -1200,7 +1242,7 @@ export async function guardarMaterialesExcluidos(datos: FormData): Promise<void>
 
     if (error) throw error
 
-    revalidatePath(base)
+    revalidatePath(soloRuta(base))
     revalidatePath('/[idioma]/estudio', 'page')
     destino = conAviso(
       base,

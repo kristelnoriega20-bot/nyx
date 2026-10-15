@@ -139,6 +139,33 @@ for (const vieja of ['/catalogo', '/cotizar', '/carrito']) {
   )
 }
 
+// ---------------------------------------------------------------------------
+// Revalidar con una direccion en vez de una ruta
+//
+// Desde que las acciones vuelven a donde estabas, su variable `base` no es una
+// ruta: es '/panel/categorias?abierta=x#sub-y'. revalidatePath no entiende
+// parametros ni anclas -- no coincide con nada, no invalida nada y NO DA
+// NINGUN ERROR. El panel guardaria y seguiria ensenando lo de antes.
+//
+// Esto no se puede comprobar leyendo la ruta, porque es una variable. Lo que
+// si se puede comprobar es que siempre pase por soloRuta() antes.
+// ---------------------------------------------------------------------------
+
+console.log('')
+console.log('Revalidar recibe rutas, no direcciones')
+
+comprobar(
+  'ninguna accion revalida con base en crudo',
+  !/revalidatePath(s*bases*)/.test(acciones),
+  'base lleva ?parametros y #ancla: pasala por soloRuta(base)'
+)
+
+comprobar(
+  'soloRuta recorta en el ? y en el #',
+  /function soloRuta[\s\S]{0,160}split\(\/\[\?#\]\//.test(acciones),
+  'si deja de recortar, volvemos al fallo silencioso de arriba'
+)
+
 console.log('')
 console.log(fallos === 0 ? 'Todo correcto.' : `${fallos} comprobacion(es) fallidas.`)
 process.exit(fallos === 0 ? 0 : 1)
