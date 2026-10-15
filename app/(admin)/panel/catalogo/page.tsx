@@ -64,6 +64,20 @@ function tecnicasSugeridas(categorias: CategoriaPanel[]): string[] {
   return nombres.length > 0 ? [...new Set(nombres)].sort() : TECNICAS_RESERVA
 }
 
+/**
+ * A donde vuelve el panel despues de guardar: a la ficha que estabas editando.
+ *
+ * Los <details> son nativos, asi que al recargar se cierran todos. Subir una
+ * foto dejaba arriba de la pagina con la ficha cerrada, y habia que volver a
+ * buscar el producto por cada imagen.
+ *
+ * El ancla va al final o deja de ser ancla: lo respeta conParametro() en
+ * acciones.ts, que mete el ?aviso= antes del #.
+ */
+function volverAFicha(productoId: string): string {
+  return `/panel/catalogo?abierto=${productoId}#prod-${productoId}`
+}
+
 /** Mismo formulario para crear y para editar: cambia solo si lleva id. */
 function FormularioProducto({
   categorias,
@@ -89,7 +103,12 @@ function FormularioProducto({
 
   return (
     <form action={guardarProducto}>
-      {producto && <input type="hidden" name="id" value={producto.id} />}
+      {producto && (
+        <>
+          <input type="hidden" name="volver" value={volverAFicha(producto.id)} />
+          <input type="hidden" name="id" value={producto.id} />
+        </>
+      )}
 
       <div className={e.rejillaCampos}>
         <div>
@@ -284,7 +303,7 @@ function FotosProducto({ producto }: { producto: ProductoPanel }) {
             <div className={f.acciones}>
               {!foto.esPortada && (
                 <form action={marcarPortadaProducto}>
-                  <input type="hidden" name="volver" value="/panel/catalogo" />
+                  <input type="hidden" name="volver" value={volverAFicha(producto.id)} />
                   <input type="hidden" name="producto_id" value={producto.id} />
                   <input type="hidden" name="foto_id" value={foto.id} />
                   <button type="submit" className={f.accion}>
@@ -294,7 +313,7 @@ function FotosProducto({ producto }: { producto: ProductoPanel }) {
               )}
 
               <form action={eliminarFotoProducto}>
-                <input type="hidden" name="volver" value="/panel/catalogo" />
+                <input type="hidden" name="volver" value={volverAFicha(producto.id)} />
                 <input type="hidden" name="producto_id" value={producto.id} />
                 <input type="hidden" name="foto_id" value={foto.id} />
                 <button type="submit" className={`${f.accion} ${f.accionPeligro}`}>
@@ -310,7 +329,7 @@ function FotosProducto({ producto }: { producto: ProductoPanel }) {
         <SubirImagen
           bucket="productos"
           accion={anadirFotoProducto}
-          campos={{ volver: '/panel/catalogo', producto_id: producto.id }}
+          campos={{ volver: volverAFicha(producto.id), producto_id: producto.id }}
           urlActual={null}
           etiqueta={
             producto.fotos.length === 0
@@ -327,9 +346,14 @@ function FotosProducto({ producto }: { producto: ProductoPanel }) {
 export default async function CatalogoPanel({
   searchParams,
 }: {
-  searchParams: Promise<{ aviso?: string; error?: string }>
+  searchParams: Promise<{
+    aviso?: string
+    error?: string
+    /** Qué ficha dejar abierta al volver de guardar. Lo pone volverAFicha(). */
+    abierto?: string
+  }>
 }) {
-  const { aviso, error: errorUrl } = await searchParams
+  const { aviso, error: errorUrl, abierto } = await searchParams
 
   let productos
   let categorias
@@ -426,7 +450,7 @@ export default async function CatalogoPanel({
 
               {/* El editor es hermano de la fila, no hijo, para ocupar todo el
                   ancho. <details> nativo: se despliega sin JavaScript. */}
-              <details>
+              <details id={`prod-${prod.id}`} open={abierto === prod.id}>
                 <summary className={c.filaEditar}>Editar ficha</summary>
                 <div className={c.editorCuerpo}>
                   {/* Las fotos primero: es lo que más se cambia de un producto

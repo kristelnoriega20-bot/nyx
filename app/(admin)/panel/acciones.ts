@@ -49,16 +49,35 @@ function entero(datos: FormData, campo: string): number | null {
   return valor === null ? null : Math.trunc(valor)
 }
 
+/**
+ * Añade un parámetro a una ruta respetando el `#ancla` del final.
+ *
+ * El ancla tiene que quedar siempre al final: `/panel/x?a=1#b` funciona y
+ * `/panel/x#b?a=1` no, porque todo lo que va después del `#` es fragmento y el
+ * servidor no lo recibe. Pegar el parámetro al final a pelo convertía el aviso
+ * en parte del ancla, y ni se veía el mensaje ni se saltaba al sitio.
+ *
+ * Importa porque varias pantallas vuelven a donde estabas con un ancla: subir
+ * una foto y aparecer arriba de la página, con la categoría cerrada, obliga a
+ * rehacer tres clics por cada imagen.
+ */
+function conParametro(ruta: string, clave: string, valor: string): string {
+  const corte = ruta.indexOf('#')
+  const base = corte === -1 ? ruta : ruta.slice(0, corte)
+  const ancla = corte === -1 ? '' : ruta.slice(corte)
+  const separador = base.includes('?') ? '&' : '?'
+
+  return `${base}${separador}${clave}=${encodeURIComponent(valor)}${ancla}`
+}
+
 function conAviso(ruta: string, aviso: string): string {
-  const separador = ruta.includes('?') ? '&' : '?'
-  return `${ruta}${separador}aviso=${encodeURIComponent(aviso)}`
+  return conParametro(ruta, 'aviso', aviso)
 }
 
 function conError(ruta: string, error: unknown, contexto: string): string {
   console.error(`[nyx] ${contexto}`, error)
   const mensaje = error instanceof Error ? error.message : 'Error desconocido'
-  const separador = ruta.includes('?') ? '&' : '?'
-  return `${ruta}${separador}error=${encodeURIComponent(mensaje)}`
+  return conParametro(ruta, 'error', mensaje)
 }
 
 /**
@@ -171,7 +190,7 @@ export async function alternarVisibilidad(datos: FormData): Promise<void> {
 }
 
 export async function guardarProducto(datos: FormData): Promise<void> {
-  const base = '/panel/catalogo'
+  const base = volverA(datos, '/panel/catalogo')
   const id = texto(datos, 'id')
   const nombre = texto(datos, 'nombre')
   if (!nombre) {
@@ -221,7 +240,7 @@ export async function guardarProducto(datos: FormData): Promise<void> {
 }
 
 export async function eliminarProducto(datos: FormData): Promise<void> {
-  const base = '/panel/catalogo'
+  const base = volverA(datos, '/panel/catalogo')
   const id = texto(datos, 'id')
 
   if (!id) redirect(conError(base, new Error('Falta el producto.'), 'producto sin id'))
@@ -247,7 +266,7 @@ export async function eliminarProducto(datos: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function guardarCategoria(datos: FormData): Promise<void> {
-  const base = '/panel/categorias'
+  const base = volverA(datos, '/panel/categorias')
   const id = texto(datos, 'id')
   const nombreEs = texto(datos, 'nombre_es')
 
@@ -320,7 +339,7 @@ export async function eliminarCategoria(datos: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function guardarSubcategoria(datos: FormData): Promise<void> {
-  const base = '/panel/categorias'
+  const base = volverA(datos, '/panel/categorias')
   const id = texto(datos, 'id')
   const categoriaId = texto(datos, 'categoria_id')
   const nombreEs = texto(datos, 'nombre_es')
@@ -377,7 +396,9 @@ export async function guardarSubcategoria(datos: FormData): Promise<void> {
  * hacer olvidar de qué está hecho cada producto.
  */
 export async function eliminarSubcategoria(datos: FormData): Promise<void> {
-  const base = '/panel/categorias'
+  // Al borrarla ya no hay subcategoria a la que volver, pero si categoria: el
+  // formulario manda un destino sin el &sub=.
+  const base = volverA(datos, '/panel/categorias')
   const id = texto(datos, 'id')
 
   if (!id) redirect(conError(base, new Error('Falta la subcategoría.'), 'subcategoría sin id'))

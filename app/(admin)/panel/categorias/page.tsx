@@ -30,6 +30,22 @@ interface Categoria {
   visible: boolean
 }
 
+/**
+ * A donde vuelve el panel despues de guardar: a donde estabas.
+ *
+ * Los <details> de esta pantalla son nativos, asi que al recargar se cierran
+ * todos. Subir una foto dejaba arriba de la pagina con la categoria cerrada, y
+ * habia que volver a abrir categoria y subcategoria por cada imagen. Con tres
+ * fotos son nueve clics de los que seis no hacen nada.
+ *
+ * La direccion lleva que estaba abierto -- y el ancla, para que el navegador
+ * salte ahi solo. El orden importa: el ancla va al final o deja de ser ancla.
+ */
+function volverA(categoriaId: string, subId?: string): string {
+  const base = `/panel/categorias?abierta=${categoriaId}`
+  return subId ? `${base}&sub=${subId}#sub-${subId}` : `${base}#cat-${categoriaId}`
+}
+
 /** El gris de las notas explicativas, repetido por toda esta pantalla. */
 const NOTA = {
   font: '300 11.5px/1.6 var(--fuente-sans), sans-serif',
@@ -49,7 +65,7 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
           <SubirImagen
             bucket="productos"
             accion={guardarFotoCategoria}
-            campos={{ volver: '/panel/categorias', id: categoria.id }}
+            campos={{ volver: volverA(categoria.id), id: categoria.id }}
             urlActual={categoria.imagen}
             etiqueta="Se ve en la portada y en el catálogo"
             alQuitar={quitarFotoCategoria}
@@ -62,7 +78,12 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
       )}
 
       <form action={guardarCategoria}>
-      {categoria && <input type="hidden" name="id" value={categoria.id} />}
+      {categoria && (
+        <>
+          <input type="hidden" name="volver" value={volverA(categoria.id)} />
+          <input type="hidden" name="id" value={categoria.id} />
+        </>
+      )}
 
       <div className={e.rejillaCampos}>
         <div>
@@ -150,7 +171,13 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
  * La portada es la que sale en la tarjeta de la categoría; las demás se ven al
  * entrar en la subcategoría desde la web.
  */
-function FotosSubcategoria({ sub }: { sub: SubcategoriaPanel }) {
+function FotosSubcategoria({
+  sub,
+  volver,
+}: {
+  sub: SubcategoriaPanel
+  volver: string
+}) {
   return (
     <div style={{ marginBottom: 20 }}>
       <div className={e.etiqueta} style={{ marginBottom: 4 }}>
@@ -175,7 +202,7 @@ function FotosSubcategoria({ sub }: { sub: SubcategoriaPanel }) {
             <div className={f.acciones}>
               {!foto.esPortada && (
                 <form action={marcarPortadaSubcategoria}>
-                  <input type="hidden" name="volver" value="/panel/categorias" />
+                  <input type="hidden" name="volver" value={volver} />
                   <input type="hidden" name="subcategoria_id" value={sub.id} />
                   <input type="hidden" name="foto_id" value={foto.id} />
                   <button type="submit" className={f.accion}>
@@ -185,7 +212,7 @@ function FotosSubcategoria({ sub }: { sub: SubcategoriaPanel }) {
               )}
 
               <form action={eliminarFotoSubcategoria}>
-                <input type="hidden" name="volver" value="/panel/categorias" />
+                <input type="hidden" name="volver" value={volver} />
                 <input type="hidden" name="subcategoria_id" value={sub.id} />
                 <input type="hidden" name="foto_id" value={foto.id} />
                 <button type="submit" className={`${f.accion} ${f.accionPeligro}`}>
@@ -201,7 +228,7 @@ function FotosSubcategoria({ sub }: { sub: SubcategoriaPanel }) {
         <SubirImagen
           bucket="productos"
           accion={anadirFotoSubcategoria}
-          campos={{ volver: '/panel/categorias', subcategoria_id: sub.id }}
+          campos={{ volver, subcategoria_id: sub.id }}
           urlActual={null}
           etiqueta={
             sub.fotos.length === 0
@@ -234,7 +261,7 @@ function FormularioSubcategoria({
   return (
     <>
       {sub ? (
-        <FotosSubcategoria sub={sub} />
+        <FotosSubcategoria sub={sub} volver={volverA(categoriaId, sub.id)} />
       ) : (
         <p style={{ margin: '0 0 16px', ...NOTA }}>
           Créala primero; después podrás subirle las fotos.
@@ -242,6 +269,7 @@ function FormularioSubcategoria({
       )}
 
       <form action={guardarSubcategoria}>
+        <input type="hidden" name="volver" value={volverA(categoriaId, sub?.id)} />
         {sub ? (
           <input type="hidden" name="id" value={sub.id} />
         ) : (
@@ -348,6 +376,7 @@ function FormularioSubcategoria({
 
       {sub && (
         <form action={eliminarSubcategoria} style={{ marginTop: 14 }}>
+          <input type="hidden" name="volver" value={volverA(categoriaId)} />
           <input type="hidden" name="id" value={sub.id} />
           <button type="submit" className={e.botonTenue}>
             Eliminar subcategoría
@@ -358,7 +387,14 @@ function FormularioSubcategoria({
   )
 }
 
-function Subcategorias({ categoria }: { categoria: { id: string; subcategorias: SubcategoriaPanel[] } }) {
+function Subcategorias({
+  categoria,
+  abierta,
+}: {
+  categoria: { id: string; subcategorias: SubcategoriaPanel[] }
+  /** El id de la subcategoría que estaba abierta, si la hay. */
+  abierta?: string
+}) {
   return (
     <div style={{ marginTop: 26, paddingTop: 22, borderTop: '1px solid rgba(0,0,0,.08)' }}>
       <div className={e.etiqueta} style={{ marginBottom: 6 }}>
@@ -407,7 +443,7 @@ function Subcategorias({ categoria }: { categoria: { id: string; subcategorias: 
                 <span className={c.celda}>{sub.visible ? 'Visible' : 'Oculta'}</span>
               </div>
 
-              <details>
+              <details id={`sub-${sub.id}`} open={abierta === sub.id}>
                 <summary className={c.filaEditar}>Editar subcategoría</summary>
                 <div className={c.editorCuerpo}>
                   <FormularioSubcategoria categoriaId={categoria.id} sub={sub} />
@@ -434,9 +470,15 @@ function Subcategorias({ categoria }: { categoria: { id: string; subcategorias: 
 export default async function CategoriasPanel({
   searchParams,
 }: {
-  searchParams: Promise<{ aviso?: string; error?: string }>
+  searchParams: Promise<{
+    aviso?: string
+    error?: string
+    /** Qué dejar abierto al volver de guardar. Lo pone volverA(). */
+    abierta?: string
+    sub?: string
+  }>
 }) {
-  const { aviso, error: errorUrl } = await searchParams
+  const { aviso, error: errorUrl, abierta, sub: subAbierta } = await searchParams
 
   let categorias
 
@@ -496,14 +538,20 @@ export default async function CategoriasPanel({
                 <span className={c.celda}>{cat.visible ? 'Visible' : 'Oculta'}</span>
               </div>
 
-              <details>
+              {/* Abierta si es la que estabas editando. Con una subcategoría
+                  en la dirección también: el <details> de dentro no se ve si
+                  el de fuera sigue cerrado. */}
+              <details
+                id={`cat-${cat.id}`}
+                open={abierta === cat.id || cat.subcategorias.some((s) => s.id === subAbierta)}
+              >
                 <summary className={c.filaEditar}>
                   Editar categoría y subcategorías
                 </summary>
                 <div className={c.editorCuerpo}>
                   <FormularioCategoria categoria={cat} />
 
-                  <Subcategorias categoria={cat} />
+                  <Subcategorias categoria={cat} abierta={subAbierta} />
 
                   <form action={eliminarCategoria} style={{ marginTop: 26 }}>
                     <input type="hidden" name="id" value={cat.id} />

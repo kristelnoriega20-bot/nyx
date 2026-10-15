@@ -192,3 +192,10 @@
 .filaEditar:hover {
   color: var(--negro);
 }
+
+/* Al volver de guardar, la dirección lleva un #ancla a la ficha que estabas
+   editando y el navegador salta ahí. Sin este margen queda pegada al borde de
+   arriba y no se ve de dónde viene; con él se enseña su fila completa. */
+.tabla > div > details {
+  scroll-margin-top: 20px;
+}
