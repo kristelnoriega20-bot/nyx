@@ -1,3 +1,4 @@
+-- NO pegar a mano en el SQL Editor: usa supabase/instalacion-completa.sql.
 -- ===========================================================================
 -- crear_solicitud(): aceptar los archivos que adjunta el cliente
 --

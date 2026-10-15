@@ -30,6 +30,15 @@ const DESTINO = 'supabase/instalacion-completa.sql'
 function transformar(sql: string): string {
   let t = sql
 
+  // Cada migracion empieza avisando de que no se pegue a mano, porque corren
+  // una vez y en orden y a mano fallan con "relation ... already exists". Ese
+  // aviso no tiene sentido AQUI, que es precisamente el archivo que si se
+  // pega: dejarlo seria decirle a quien lo esta pegando que no lo pegue.
+  t = t.replace(
+    /^-- NO pegar a mano en el SQL Editor: usa supabase\/instalacion-completa\.sql\.\n/gm,
+    ''
+  )
+
   // --- Tipos: no hay "create type if not exists" en Postgres --------------
   t = t.replace(
     /^create type (nyx\.[a-z_0-9]+) as enum \(([\s\S]*?)\);$/gm,

@@ -1,3 +1,4 @@
+-- NO pegar a mano en el SQL Editor: usa supabase/instalacion-completa.sql.
 -- ===========================================================================
 -- NYX — buckets de Storage
 --

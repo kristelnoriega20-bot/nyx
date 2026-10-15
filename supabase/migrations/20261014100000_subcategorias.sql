@@ -1,3 +1,4 @@
+-- NO pegar a mano en el SQL Editor: usa supabase/instalacion-completa.sql.
 -- ---------------------------------------------------------------------------
 -- Subcategorías: con qué se hace lo de cada categoría
 --

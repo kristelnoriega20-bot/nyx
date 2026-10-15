@@ -1,3 +1,4 @@
+-- NO pegar a mano en el SQL Editor: usa supabase/instalacion-completa.sql.
 -- ===========================================================================
 -- Cerrar el circuito del estudio: del diseño al pedido
 --
