@@ -110,7 +110,7 @@ export default async function PreguntasPanel({
             Añade, reordena o elimina preguntas. El orden controla cómo se listan en la
             portada.
             <br />
-            Escribe solo en español: el inglés de la web se traduce solo al guardar.
+            Escribe en inglés: es el idioma en el que se publica la web.
           </p>
         </div>
       </div>

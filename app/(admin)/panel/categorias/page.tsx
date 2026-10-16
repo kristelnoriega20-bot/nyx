@@ -500,7 +500,7 @@ export default async function CategoriasPanel({
             Nombre, foto de portada, orden en el que aparecen en la web y las
             subcategorías de cada una con su propia foto y descripción.
             <br />
-            Escribe solo en español: el inglés de la web se traduce solo al guardar.
+            Escribe en inglés: es el idioma en el que se publica la web.
           </p>
         </div>
       </div>

@@ -4,7 +4,6 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { slug as aSlug } from '@/lib/formato'
-import { traducirAIngles } from '@/lib/traducir'
 import type { EstadoPedido, TipoProducto } from '@/lib/database.types'
 
 /**
@@ -261,9 +260,6 @@ export async function guardarTextoProducto(datos: FormData): Promise<void> {
     redirect(conError(base, new Error('El nombre es obligatorio.'), 'producto sin nombre'))
   }
 
-  const descripcion = texto(datos, 'descripcion') || null
-  const [nombreEn, descripcionEn] = await traducirAIngles([nombre, descripcion])
-
   let destino: string
   try {
     const supabase = await crearClienteServidor()
@@ -272,9 +268,7 @@ export async function guardarTextoProducto(datos: FormData): Promise<void> {
       .from('productos')
       .update({
         nombre_es: nombre,
-        nombre_en: nombreEn,
-        descripcion_es: descripcion,
-        descripcion_en: descripcionEn,
+        descripcion_es: texto(datos, 'descripcion') || null,
         categoria_id: texto(datos, 'categoria_id') || null,
         tecnica: texto(datos, 'tecnica') || null,
       })
@@ -377,16 +371,11 @@ export async function guardarCategoria(datos: FormData): Promise<void> {
     redirect(conError(base, new Error('El nombre en español es obligatorio.'), 'categoría sin nombre'))
   }
 
-  // El inglés se traduce solo. El panel ya no lo pregunta: escribir cada
-  // texto dos veces era la mitad del trabajo de mantener la web.
-  const descripcionEs = texto(datos, 'descripcion_es') || null
-  const [nombreEn, descripcionEn] = await traducirAIngles([nombreEs, descripcionEs])
-
+  // Un solo texto por campo, escrito en inglés desde el panel. Las columnas
+  // _en siguen en la base y ya no las lee ni las escribe nadie.
   const campos = {
     nombre_es: nombreEs,
-    nombre_en: nombreEn,
-    descripcion_es: descripcionEs,
-    descripcion_en: descripcionEn,
+    descripcion_es: texto(datos, 'descripcion_es') || null,
     imagen_portada: texto(datos, 'imagen') || null,
     orden: entero(datos, 'orden') ?? 0,
     visible: texto(datos, 'visible') !== 'false',
@@ -476,14 +465,9 @@ export async function guardarSubcategoria(datos: FormData): Promise<void> {
     redirect(conError(base, new Error('Falta la categoría.'), 'subcategoría sin categoría'))
   }
 
-  const descripcionEs = texto(datos, 'descripcion_es') || null
-  const [nombreEn, descripcionEn] = await traducirAIngles([nombreEs, descripcionEs])
-
   const campos = {
     nombre_es: nombreEs,
-    nombre_en: nombreEn,
-    descripcion_es: descripcionEs,
-    descripcion_en: descripcionEn,
+    descripcion_es: texto(datos, 'descripcion_es') || null,
     orden: entero(datos, 'orden') ?? 0,
     visible: texto(datos, 'visible') !== 'false',
   }
@@ -712,13 +696,9 @@ export async function guardarPregunta(datos: FormData): Promise<void> {
     )
   }
 
-  const [preguntaEn, respuestaEn] = await traducirAIngles([preguntaEs, respuestaEs])
-
   const campos = {
     pregunta_es: preguntaEs,
     respuesta_es: respuestaEs,
-    pregunta_en: preguntaEn,
-    respuesta_en: respuestaEn,
     orden: entero(datos, 'orden') ?? 0,
     visible: texto(datos, 'visible') !== 'false',
   }
@@ -777,25 +757,16 @@ export async function guardarBloque(datos: FormData): Promise<void> {
   // Los campos llegan como campo_<id>_es: así un bloque entero se guarda de
   // una vez, que es como lo edita la persona. El inglés ya no llega del
   // formulario, se traduce aquí.
-  const cambios = new Map<string, { valor_es: string | null; valor_en: string | null }>()
+  const cambios = new Map<string, { valor_es: string | null }>()
 
   for (const [clave, valor] of datos.entries()) {
     const coincidencia = /^campo_(.+)_es$/.exec(clave)
     if (!coincidencia || typeof valor !== 'string') continue
 
-    cambios.set(coincidencia[1], { valor_es: valor.trim() || null, valor_en: null })
+    cambios.set(coincidencia[1], { valor_es: valor.trim() || null })
   }
 
   if (cambios.size === 0) redirect(base)
-
-  // Todo el bloque en una sola petición. Un bloque de portada puede tener seis
-  // campos, y mandarlos de uno en uno serían seis viajes a DeepL para guardar
-  // una vez.
-  const ids = [...cambios.keys()]
-  const traducidos = await traducirAIngles(ids.map((id) => cambios.get(id)!.valor_es))
-  ids.forEach((id, i) => {
-    cambios.get(id)!.valor_en = traducidos[i]
-  })
 
   let destino: string
   try {
@@ -1116,112 +1087,6 @@ export async function guardarFotoCategoria(datos: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 // Ajustes
 // ---------------------------------------------------------------------------
-
-/**
- * Traduce de una vez todo lo que esta guardado sin ingles.
- *
- * Hace falta porque la traduccion al guardar solo alcanza a lo que se guarda
- * DESPUES de ponerla. Todo lo escrito antes -- y todo lo que se creo desde el
- * panel cuando el ingles se dejaba en blanco -- sigue sin traducir, y la web
- * en ingles lo enseña en español. Reguardar registro por registro para
- * arreglarlo seria media tarde de clics.
- *
- * SOLO RELLENA HUECOS. Un texto que ya tiene ingles no se toca, venga de donde
- * venga: si alguien lo escribio a mano, su version gana a la automatica.
- */
-export async function traducirPendientes(datos: FormData): Promise<void> {
-  const base = volverA(datos, '/panel/ajustes')
-
-  if (!process.env.DEEPL_API_KEY?.trim()) {
-    redirect(
-      conError(
-        base,
-        new Error('Falta la clave DEEPL_API_KEY en el servidor.'),
-        'traduccion sin clave'
-      )
-    )
-  }
-
-  // Cada tabla con sus columnas: la que lleva el español, la que lleva el
-  // ingles, y el resto solo para identificar la fila.
-  const TABLAS = [
-    { tabla: 'categorias', pares: [['nombre_es', 'nombre_en'], ['descripcion_es', 'descripcion_en']] },
-    { tabla: 'subcategorias', pares: [['nombre_es', 'nombre_en'], ['descripcion_es', 'descripcion_en']] },
-    { tabla: 'productos', pares: [['nombre_es', 'nombre_en'], ['descripcion_es', 'descripcion_en']] },
-    { tabla: 'faq', pares: [['pregunta_es', 'pregunta_en'], ['respuesta_es', 'respuesta_en']] },
-    { tabla: 'contenido_campos', pares: [['valor_es', 'valor_en']] },
-  ] as const
-
-  let destino: string
-
-  try {
-    const supabase = await crearClienteServidor()
-
-    // Se juntan TODOS los huecos de todas las tablas antes de llamar a DeepL.
-    // Asi se manda en tandas grandes en vez de una peticion por fila, que con
-    // cien textos serian cien viajes.
-    const huecos: { tabla: string; id: string; columna: string; texto: string }[] = []
-
-    for (const { tabla, pares } of TABLAS) {
-      const columnas = ['id', ...pares.flat()].join(', ')
-      const { data, error } = await supabase.from(tabla).select(columnas)
-      if (error) throw error
-
-      for (const fila of (data ?? []) as unknown as Record<string, string | null>[]) {
-        for (const [es, en] of pares) {
-          const origen = (fila[es] ?? '').trim()
-          const actual = (fila[en] ?? '').trim()
-          if (origen && !actual) {
-            huecos.push({ tabla, id: fila.id as string, columna: en, texto: origen })
-          }
-        }
-      }
-    }
-
-    if (huecos.length === 0) {
-      redirect(conAviso(base, 'No hay nada sin traducir'))
-    }
-
-    // DeepL admite hasta 50 textos por peticion.
-    const TANDA = 50
-    let hechos = 0
-
-    for (let i = 0; i < huecos.length; i += TANDA) {
-      const tanda = huecos.slice(i, i + TANDA)
-      const traducidos = await traducirAIngles(tanda.map((h) => h.texto))
-
-      for (let j = 0; j < tanda.length; j++) {
-        const valor = traducidos[j]
-        if (!valor) continue
-
-        const { error } = await supabase
-          .from(tanda[j].tabla)
-          .update({ [tanda[j].columna]: valor })
-          .eq('id', tanda[j].id)
-
-        if (error) throw error
-        hechos++
-      }
-    }
-
-    revalidatePath(soloRuta(base))
-    refrescarPublico()
-
-    destino = conAviso(
-      base,
-      hechos === 0
-        ? 'No se pudo traducir nada: revisa la clave de DeepL'
-        : hechos === huecos.length
-          ? `Listo: ${hechos} textos traducidos`
-          : `Traducidos ${hechos} de ${huecos.length}. Vuelve a pulsar para el resto.`
-    )
-  } catch (error) {
-    destino = conError(base, error, 'no se pudo traducir lo pendiente')
-  }
-
-  redirect(destino)
-}
-
 
 export async function guardarContacto(datos: FormData): Promise<void> {
   const base = '/panel/ajustes'

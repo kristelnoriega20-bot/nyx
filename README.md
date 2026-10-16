@@ -94,14 +94,6 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 El prefijo `NEXT_PUBLIC_` es obligatorio: sin él el navegador no las ve y fallan
 la sesión del panel y la subida del logo del cliente.
 
-**`DEEPL_API_KEY`** traduce al inglés lo que se escribe en el panel. Quien
-administra el sitio escribe solo en español y, al guardar, se guarda también el
-inglés. Sin la clave no se rompe nada: se guarda el español y la web en inglés
-cae al español, que es lo que hacía antes (ver `enIdioma` en
-`lib/consultas.ts`). El plan gratuito de DeepL cubre 500.000 caracteres al mes
-y este sitio son unos pocos miles. Las claves gratuitas terminan en `:fx` y
-`lib/traducir.ts` las manda al dominio correcto sola.
-
 `SUPABASE_SERVICE_ROLE_KEY` **no hace falta todavía**. `crearClienteAdmin()`
 existe pero no la llama nadie. Se salta todas las políticas RLS, así que
 cárgala cuando haya algo que la necesite y nunca con prefijo `NEXT_PUBLIC_`.

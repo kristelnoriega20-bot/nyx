@@ -53,15 +53,28 @@ function avisar(que: string, detalle?: unknown) {
 }
 
 /**
- * El texto en el idioma pedido, con respaldo al espanol.
+ * El texto de un campo. Hoy solo hay uno.
  *
- * El respaldo NO es opcional: las columnas en ingles se rellenan a mano desde
- * el panel y van a estar vacias durante un tiempo. Sin esto, la version
- * inglesa ensenaria huecos en vez de contenido, que es peor que ensenarlo en
- * espanol.
+ * La base guarda cada texto dos veces -- nombre_es y nombre_en -- porque la
+ * web fue bilingue. Ya no lo es: se escribe directamente en ingles desde el
+ * panel, y el panel escribe en la columna _es, que es la que siempre ha
+ * escrito.
+ *
+ * ASI QUE SE LEE LA _es Y SE IGNORA LA _en, y el orden importa. Antes ganaba
+ * la _en, y eso significaba que en las categorias que ya tenian ingles
+ * -- T-shirts, Mugs, Caps -- lo que se escribiera en el panel NO SE VERIA
+ * NUNCA: la columna vieja seguiria ganando y nadie entenderia por que el
+ * cambio no sale.
+ *
+ * supabase/un-solo-idioma.sql movio el ingles que habia a la columna _es. Las
+ * _en se quedan en la base sin que nadie las lea; borrarlas es una migracion
+ * que no se puede deshacer.
+ *
+ * Se conserva la firma con los dos textos y el idioma para no tocar las
+ * treinta llamadas que hay repartidas por el archivo, y porque es donde habria
+ * que volver el dia que haya un segundo idioma.
  */
-function enIdioma(es: string | null, en: string | null, idioma: Idioma): string {
-  if (idioma === 'en') return (en ?? '').trim() || (es ?? '')
+function enIdioma(es: string | null, _en: string | null, _idioma: Idioma): string {
   return es ?? ''
 }
 

@@ -642,7 +642,7 @@ export default async function InicioPanel({
             Las secciones están en el mismo orden en que se ven en la web. Los cambios
             aparecen en el sitio en unos minutos.
             <br />
-            Escribe solo en español: el inglés de la web se traduce solo al guardar.
+            Escribe en inglés: es el idioma en el que se publica la web.
           </p>
         </div>
 
