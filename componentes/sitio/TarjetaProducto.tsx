@@ -46,6 +46,9 @@ export default function TarjetaProducto({
       </Link>
 
       <div className={estilos.cuerpo}>
+        {/* Si no tiene ni categoria ni tecnica no se pinta la fila entera:
+            una linea vacia encima del nombre deja un hueco sin motivo. */}
+        {(producto.categoria || producto.tecnica) && (
         <div className={estilos.categoria}>
           {producto.categoria}
           {/* La técnica, al lado de la categoría. Es lo que convierte la fila
@@ -54,6 +57,7 @@ export default function TarjetaProducto({
               forma distinta. */}
           {producto.tecnica && <span className={estilos.tecnica}>{producto.tecnica}</span>}
         </div>
+        )}
 
         <Link href={href} className={estilos.nombre}>
           {producto.nombre}

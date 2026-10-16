@@ -76,10 +76,15 @@ export default async function FichaProducto({
         <nav className={e.migas}>
           <Link href={ruta('/', idioma)}>{txt.nav.inicio}</Link> /{' '}
           <Link href={ruta('/catalogo', idioma)}>{txt.catalogo.migas}</Link> /{' '}
-          <Link href={ruta(`/catalogo?categoria=${producto.categoriaSlug}`, idioma)}>
-            {producto.categoria}
-          </Link>{' '}
-          / {producto.nombre}
+          {producto.categoria && (
+            <>
+              <Link href={ruta(`/catalogo?categoria=${producto.categoriaSlug}`, idioma)}>
+                {producto.categoria}
+              </Link>{' '}
+              /{' '}
+            </>
+          )}
+          {producto.nombre}
         </nav>
 
         <div className={e.cuerpo}>
@@ -99,10 +104,12 @@ export default async function FichaProducto({
             </div>
 
             <div className={e.datos}>
-              <div className={e.dato}>
-                <div className={e.datoEtiqueta}>{txt.producto.categoria}</div>
-                <div className={e.datoValor}>{producto.categoria}</div>
-              </div>
+              {producto.categoria && (
+                <div className={e.dato}>
+                  <div className={e.datoEtiqueta}>{txt.producto.categoria}</div>
+                  <div className={e.datoValor}>{producto.categoria}</div>
+                </div>
+              )}
               <div className={e.dato}>
                 <div className={e.datoEtiqueta}>{txt.producto.disponibilidad}</div>
                 <div className={e.datoValor}>
@@ -146,7 +153,7 @@ export default async function FichaProducto({
           </div>
         </div>
 
-        {otros.length > 0 && (
+        {otros.length > 0 && producto.categoria && (
           <section className={e.relacionados}>
             <h2 className={e.tituloRelacionados}>{txt.producto.masDe(producto.categoria)}</h2>
             <div className={e.rejilla}>

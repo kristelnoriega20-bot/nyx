@@ -234,13 +234,20 @@ export async function alternarDestacado(datos: FormData): Promise<void> {
 }
 
 /**
- * Cambia SOLO el nombre y la descripcion de un producto.
+ * Cambia lo que se VE de un producto: nombre, descripcion, categoria y
+ * tecnica. Nada mas.
  *
- * Existe aparte de guardarProducto porque desde /panel/inicio se edita lo que
- * se ve en la portada -- la foto y el texto -- y nada mas. guardarProducto
- * escribe TODOS los campos de una vez, asi que un formulario corto le llegaria
- * sin categoria, sin precio, sin stock y sin tecnica, y los dejaria en null.
- * Se perderia media ficha por editar un titulo.
+ * Existe aparte de guardarProducto porque ese escribe TODOS los campos de la
+ * ficha de una vez, asi que este formulario corto le llegaria sin precio y sin
+ * stock y los dejaria en null: se perderia media ficha por cambiar un titulo.
+ *
+ * La categoria y la tecnica estan aqui porque son lo que se PINTA en la
+ * tarjeta del producto, en la portada y en el catalogo. Un producto con la
+ * categoria equivocada enseña esa etiqueta a todo el que entre, y hasta ahora
+ * solo se podia corregir desde Catalogo, que esta fuera del menu.
+ *
+ * Las dos admiten vacio a proposito: es la forma de que una etiqueta que no
+ * cuadra desaparezca de la tarjeta sin tener que inventarse una categoria.
  */
 export async function guardarTextoProducto(datos: FormData): Promise<void> {
   const base = volverA(datos, '/panel/inicio')
@@ -264,6 +271,8 @@ export async function guardarTextoProducto(datos: FormData): Promise<void> {
         nombre_en: texto(datos, 'nombre_en') || null,
         descripcion_es: texto(datos, 'descripcion') || null,
         descripcion_en: texto(datos, 'descripcion_en') || null,
+        categoria_id: texto(datos, 'categoria_id') || null,
+        tecnica: texto(datos, 'tecnica') || null,
       })
       .eq('id', id)
 

@@ -2,8 +2,10 @@ import Link from 'next/link'
 import Image from 'next/image'
 import {
   obtenerBloquesPanel,
+  obtenerCategoriasPanel,
   obtenerProductosPanel,
   type BloquePanel,
+  type CategoriaPanel,
   type ProductoPanel,
 } from '@/lib/panel'
 import {
@@ -150,10 +152,12 @@ const SECCIONES: Seccion[] = [
  */
 function Destacados({
   productos,
+  categorias,
   explicacion,
   abierto,
 }: {
   productos: ProductoPanel[]
+  categorias: CategoriaPanel[]
   explicacion: string
   /** El producto que se estaba editando, para no cerrarlo al guardar. */
   abierto?: string
@@ -239,7 +243,7 @@ function Destacados({
                   </summary>
                   <div className={c.editorCuerpo}>
                     <FotosDestacado producto={prod} />
-                    <TextosDestacado producto={prod} />
+                    <TextosDestacado producto={prod} categorias={categorias} />
                   </div>
                 </details>
               </div>
@@ -326,7 +330,20 @@ function FotosDestacado({ producto }: { producto: ProductoPanel }) {
  * campos de la ficha, así que desde aquí dejaría sin categoría, sin precio y
  * sin técnica a cualquier producto que se guardara.
  */
-function TextosDestacado({ producto }: { producto: ProductoPanel }) {
+function TextosDestacado({
+  producto,
+  categorias,
+}: {
+  producto: ProductoPanel
+  categorias: CategoriaPanel[]
+}) {
+  // Las técnicas que existen de verdad, sacadas de las subcategorías. Si aquí
+  // se escribiera una variante —"Laser" en vez de "Grabado láser"— el filtro
+  // de la web no encontraría el producto y no avisaría nadie.
+  const tecnicas = [
+    ...new Set(categorias.flatMap((cat) => cat.subcategorias.map((s) => s.nombreEs))),
+  ].sort()
+
   return (
     <form action={guardarTextoProducto}>
       <input
@@ -362,6 +379,48 @@ function TextosDestacado({ producto }: { producto: ProductoPanel }) {
             maxLength={160}
             defaultValue={producto.nombreEn ?? ''}
           />
+        </div>
+
+        {/* Las dos etiquetas que se pintan en la tarjeta del producto, en la
+            portada y en el catálogo. Admiten vacío: es la forma de que una
+            etiqueta que no cuadra desaparezca sin inventarse una categoría. */}
+        <div>
+          <label className={e.etiqueta} htmlFor={`cat-${producto.id}`}>
+            Categoría
+          </label>
+          <select
+            className={e.select}
+            id={`cat-${producto.id}`}
+            name="categoria_id"
+            defaultValue={producto.categoriaId ?? ''}
+          >
+            <option value="">Sin categoría (no sale la etiqueta)</option>
+            {categorias.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.nombreEs}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className={e.etiqueta} htmlFor={`tec-${producto.id}`}>
+            Técnica
+          </label>
+          <input
+            className={e.campo}
+            id={`tec-${producto.id}`}
+            name="tecnica"
+            list={`tecnicas-${producto.id}`}
+            maxLength={80}
+            defaultValue={producto.tecnica ?? ''}
+            placeholder="Déjalo vacío para que no salga"
+          />
+          <datalist id={`tecnicas-${producto.id}`}>
+            {tecnicas.map((t) => (
+              <option key={t} value={t} />
+            ))}
+          </datalist>
         </div>
 
         <div className={e.completo}>
@@ -495,11 +554,13 @@ export default async function InicioPanel({
 
   let bloques: BloquePanel[]
   let productos: ProductoPanel[]
+  let categorias: CategoriaPanel[]
 
   try {
-    ;[bloques, productos] = await Promise.all([
+    ;[bloques, productos, categorias] = await Promise.all([
       obtenerBloquesPanel(),
       obtenerProductosPanel(),
+      obtenerCategoriasPanel(),
     ])
   } catch (error) {
     return <SinDatos error={error} />
@@ -552,6 +613,7 @@ export default async function InicioPanel({
                 <div className={e.tarjetaPad}>
                   <Destacados
                     productos={productos}
+                    categorias={categorias}
                     explicacion={seccion.explicacion}
                     abierto={abierto}
                   />

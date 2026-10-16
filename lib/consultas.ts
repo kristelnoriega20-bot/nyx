@@ -198,11 +198,12 @@ function aProductoVista(fila: FilaProducto, idioma: Idioma): ProductoVista {
     sku: fila.sku,
     slug: fila.slug,
     nombre: enIdioma(fila.nombre_es, fila.nombre_en, idioma),
+    // Cadena vacia y no "Sin categoria": en la web esa etiqueta se pinta tal
+    // cual encima de la tarjeta, y decirle al visitante que un producto no
+    // esta clasificado no le aporta nada. Vacia, no se pinta.
     categoria: fila.categorias
       ? enIdioma(fila.categorias.nombre_es, fila.categorias.nombre_en, idioma)
-      : idioma === 'en'
-        ? 'Uncategorized'
-        : 'Sin categoría',
+      : '',
     categoriaSlug: fila.categorias?.slug ?? '',
     descripcion: enIdioma(fila.descripcion_es, fila.descripcion_en, idioma) || null,
     precio: fila.precio_referencia,
