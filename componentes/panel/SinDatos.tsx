@@ -109,24 +109,29 @@ function Pista({ detalle }: { detalle: string | null }) {
     )
   }
 
-  // Una tabla que no existe es esquema sin aplicar; una columna que no existe
-  // es contenido sin cargar. Son dos scripts distintos y el mensaje de
-  // PostgREST los distingue, así que conviene no mandar al mismo sitio.
-  if (/relation .* does not exist|no existe la relación/i.test(detalle)) {
-    return (
-      <>
-        Parece que falta aplicar el esquema. Pega{' '}
-        <code>supabase/instalacion-completa.sql</code> en el editor SQL de Supabase y
-        vuelve a cargar esta página.
-      </>
-    )
-  }
+  // Falta una columna o una tabla: en los dos casos el esquema está por
+  // detrás del código, y se pone al día con el mismo archivo.
+  //
+  // Antes una columna que faltaba mandaba a contenido-inicial.sql. Venía de un
+  // caso real —ese script añadía `clave` a contenido_media— pero como regla
+  // general es falsa: `productos.destacado` falta porque hay una migración sin
+  // aplicar, y contenido-inicial no la trae. Un consejo equivocado cuesta más
+  // que no dar ninguno, así que ahora se mira de qué tabla habla.
+  if (/does not exist|no existe (la relación|la columna)/i.test(detalle)) {
+    const esContenido = /contenido_/i.test(detalle)
 
-  if (/does not exist|no existe la columna/i.test(detalle)) {
     return (
       <>
-        Parece que falta aplicar <code>supabase/contenido-inicial.sql</code>. Pégalo en el
-        editor SQL de Supabase y vuelve a cargar esta página.
+        El esquema de la base está por detrás del código. Pega{' '}
+        <code>supabase/instalacion-completa.sql</code> en el editor SQL de Supabase —se
+        puede repetir y no borra nada— y vuelve a cargar esta página.
+        {esContenido && (
+          <>
+            {' '}
+            Después, <code>supabase/contenido-inicial.sql</code>, que es el que llena esa
+            parte.
+          </>
+        )}
       </>
     )
   }
