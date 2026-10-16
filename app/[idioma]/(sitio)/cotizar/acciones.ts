@@ -3,7 +3,7 @@
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { hayBaseDeDatos } from '@/lib/consultas'
 import type { MetodoEntrega } from '@/lib/database.types'
-import { esIdioma, type Idioma } from '@/lib/i18n'
+import { esIdioma, IDIOMA_POR_DEFECTO, type Idioma } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
 
 export interface EstadoSolicitud {
@@ -34,7 +34,7 @@ export async function enviarSolicitud(
   // El idioma viaja en el formulario: un error tiene que salir en el mismo
   // idioma en que se rellenó, no en el del servidor.
   const crudoIdioma = texto(datos, 'idioma')
-  const idioma: Idioma = esIdioma(crudoIdioma) ? crudoIdioma : 'es'
+  const idioma: Idioma = esIdioma(crudoIdioma) ? crudoIdioma : IDIOMA_POR_DEFECTO
   const t = textos(idioma).cotizar
 
   const nombre = texto(datos, 'nombre')

@@ -3,18 +3,13 @@ import { obtenerModelos3D } from '@/lib/estudio/servidor'
 import Estudio from '@/componentes/estudio/Estudio'
 import { cargarDiseno } from './acciones'
 import { CLASES_FUENTES } from './fuentes'
-import { esIdioma, type Idioma } from '@/lib/i18n'
+import { esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 
 // El estudio es interactivo de principio a fin: no tiene sentido prerenderizarlo.
 export const dynamic = 'force-dynamic'
 
 /** La textura desaparecio del estudio, asi que el texto tampoco la menciona. */
 const META: Record<Idioma, { title: string; description: string }> = {
-  es: {
-    title: 'Design Studio',
-    description:
-      'Elige el color, coloca tu logotipo y mira tu prenda personalizada en 3D antes de pedirla.',
-  },
   en: {
     title: 'Design Studio',
     description:
@@ -28,7 +23,7 @@ export async function generateMetadata({
   params: Promise<{ idioma: string }>
 }): Promise<Metadata> {
   const { idioma: crudo } = await params
-  return META[esIdioma(crudo) ? crudo : 'es']
+  return META[esIdioma(crudo) ? crudo : IDIOMA_POR_DEFECTO]
 }
 
 export default async function PaginaEstudio({

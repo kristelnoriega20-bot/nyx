@@ -504,7 +504,10 @@ const EN: Textos = {
   },
 }
 
-const DICCIONARIOS: Record<Idioma, Textos> = { es: ES, en: EN }
+// El español se queda escrito aunque hoy no se sirva: el sitio es solo en
+// inglés, pero el diccionario entero sigue aquí para que volver a tenerlo sea
+// añadir 'es' a IDIOMAS y esta línea, y no reescribir quinientas cadenas.
+const DICCIONARIOS: Record<Idioma, Textos> = { en: EN }
 
 export function textos(idioma: Idioma): Textos {
   return DICCIONARIOS[idioma] ?? ES

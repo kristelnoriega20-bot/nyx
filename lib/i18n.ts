@@ -1,27 +1,31 @@
 /**
- * Español e inglés.
+ * El sitio se sirve SOLO EN INGLÉS.
  *
- * El idioma va en la DIRECCIÓN, no en una cookie: /catalogo es español y
- * /en/catalogo es inglés. Cuesta más que recordarlo en el navegador, pero es
- * la diferencia entre poder mandarle a alguien "la web en inglés" por WhatsApp
- * y que le abra en español porque su navegador no sabe nada de tu elección.
- * También es lo que permite que Google indexe las dos versiones.
+ * Nació bilingüe —español sin prefijo, inglés bajo /en— porque NYX empezó en
+ * Ecuador. Al mudarse el negocio a Estados Unidos, la versión en español dejó
+ * de tener a quién servir: los clientes son de allí y la web en español era
+ * una segunda página que mantener para nadie.
  *
- * El español no lleva prefijo: es el idioma de casa y la dirección corta es la
- * suya. Por dentro sí existe /es, y el middleware reescribe / hacia ahí para
- * que cada idioma tenga su propia página y su propia caché. Sin eso, las dos
- * versiones compartirían el HTML guardado y la inglesa acabaría sirviendo
- * español a quien llegara primero.
+ * LA MAQUINARIA SE QUEDA. Esto sigue siendo una lista de idiomas con uno
+ * dentro, y no se ha arrancado el /[idioma] de las rutas ni el diccionario de
+ * textos. Volver a tener español es añadir 'es' aquí y devolver el botón de
+ * idioma a la cabecera; arrancarlo todo habría sido un día de trabajo y otro
+ * día para deshacerlo.
+ *
+ * El idioma sigue yendo en la DIRECCIÓN y no en una cookie. Hoy solo hay uno,
+ * pero es lo que permite que cada idioma tenga su propia página guardada: sin
+ * eso, el día que vuelva el español las dos versiones compartirían la caché y
+ * la inglesa serviría español a quien llegara después.
  */
 
-export const IDIOMAS = ['es', 'en'] as const
+export const IDIOMAS = ['en'] as const
 
 export type Idioma = (typeof IDIOMAS)[number]
 
-export const IDIOMA_POR_DEFECTO: Idioma = 'es'
+export const IDIOMA_POR_DEFECTO: Idioma = 'en'
 
 /** El que no lleva prefijo en la dirección. */
-export const SIN_PREFIJO: Idioma = 'es'
+export const SIN_PREFIJO: Idioma = 'en'
 
 export function esIdioma(valor: unknown): valor is Idioma {
   return typeof valor === 'string' && (IDIOMAS as readonly string[]).includes(valor)
@@ -29,24 +33,22 @@ export function esIdioma(valor: unknown): valor is Idioma {
 
 /** Lo que espera el atributo lang del <html>. */
 export const ETIQUETA_HTML: Record<Idioma, string> = {
-  es: 'es',
   en: 'en',
 }
 
 export const NOMBRE_IDIOMA: Record<Idioma, string> = {
-  es: 'Español',
   en: 'English',
 }
 
 /**
- * Una ruta interna, con el prefijo que le toque.
+ * Una ruta interna, con el prefijo de idioma que le toque.
  *
- *     ruta('/catalogo', 'es')  ->  '/catalogo'
- *     ruta('/catalogo', 'en')  ->  '/en/catalogo'
+ *     ruta('/catalogo', 'en')  ->  '/catalogo'
  *
- * Hay que usarla en TODOS los enlaces del sitio. Un enlace sin prefijo
- * devuelve al español a mitad de navegación, y el fallo es de los que nadie
- * reporta: se cambia de idioma sin querer y parece que la web se estropeó.
+ * Hoy el único idioma es el que no lleva prefijo, así que devuelve lo que se
+ * le da. Se queda —y se sigue llamando desde todos los enlaces— porque es el
+ * único sitio donde habría que tocar el día que vuelva un segundo idioma. Si
+ * los enlaces se escribieran a pelo, ese día habría que encontrarlos todos.
  */
 export function ruta(destino: string, idioma: Idioma): string {
   if (idioma === SIN_PREFIJO) return destino
@@ -56,29 +58,4 @@ export function ruta(destino: string, idioma: Idioma): string {
   if (destino === '/') return `/${idioma}`
 
   return `/${idioma}${destino}`
-}
-
-/**
- * La misma página en el otro idioma, para el botón de cambiar.
- *
- * Se calcula a partir de la ruta actual y no se manda siempre a la portada:
- * quien está mirando un producto quiere ese producto en inglés, no empezar de
- * cero.
- */
-export function rutaEnOtroIdioma(rutaActual: string, destino: Idioma): string {
-  let limpia = rutaActual
-
-  for (const idioma of IDIOMAS) {
-    if (idioma === SIN_PREFIJO) continue
-    if (limpia === `/${idioma}`) {
-      limpia = '/'
-      break
-    }
-    if (limpia.startsWith(`/${idioma}/`)) {
-      limpia = limpia.slice(idioma.length + 1)
-      break
-    }
-  }
-
-  return ruta(limpia, destino)
 }

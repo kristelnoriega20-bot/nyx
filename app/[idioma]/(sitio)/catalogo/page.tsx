@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { obtenerCatalogo, obtenerCategorias } from '@/lib/consultas'
 import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
-import { ruta, esIdioma, type Idioma } from '@/lib/i18n'
+import { ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
 import e from './Catalogo.module.css'
 
@@ -15,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ idioma: string }>
 }): Promise<Metadata> {
   const { idioma: crudo } = await params
-  const t = textos(esIdioma(crudo) ? crudo : 'es')
+  const t = textos(esIdioma(crudo) ? crudo : IDIOMA_POR_DEFECTO)
   return { title: t.catalogo.titulo, description: t.catalogo.descripcion }
 }
 
@@ -54,7 +54,7 @@ export default async function Catalogo({
   searchParams: Promise<Parametros>
 }) {
   const { idioma: crudo } = await params
-  const idioma: Idioma = esIdioma(crudo) ? crudo : 'es'
+  const idioma: Idioma = esIdioma(crudo) ? crudo : IDIOMA_POR_DEFECTO
   const txt = textos(idioma)
 
   const parametros = await searchParams

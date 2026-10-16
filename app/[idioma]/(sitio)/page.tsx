@@ -11,7 +11,7 @@ import {
   type Media,
 } from '@/lib/consultas'
 import { MOSAICO_DEMO } from '@/lib/demo'
-import { ruta, esIdioma, type Idioma } from '@/lib/i18n'
+import { ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
 import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
 import Faq from '@/componentes/sitio/Faq'
@@ -34,10 +34,6 @@ export const revalidate = 300
  * NFC, vinil.
  */
 const PALABRAS_MARQUESINA: Record<Idioma, string[]> = {
-  es: [
-    'DTF', 'Sublimación', 'Vinil', 'Grabado láser',
-    'Bordado', 'Letreros acrílicos', 'NFC', 'Impresión 3D',
-  ],
   en: [
     'DTF', 'Sublimation', 'Vinyl', 'Laser engraving',
     'Embroidery', 'Acrylic signs', 'NFC', '3D printing',
@@ -79,7 +75,7 @@ export default async function Portada({
   params: Promise<{ idioma: string }>
 }) {
   const { idioma: crudo } = await params
-  const idioma: Idioma = esIdioma(crudo) ? crudo : 'es'
+  const idioma: Idioma = esIdioma(crudo) ? crudo : IDIOMA_POR_DEFECTO
   const t = textos(idioma)
 
   const [categorias, destacados, preguntas, contenido, contacto, imagenes] =

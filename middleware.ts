@@ -6,11 +6,11 @@ import { IDIOMAS, SIN_PREFIJO } from '@/lib/i18n'
 const SIN_IDIOMA = ['/panel', '/login', '/api', '/maquetas']
 
 /**
- * El espanol vive en / pero por dentro es /es.
+ * El sitio vive en / pero por dentro es /en.
  *
- * Hace falta que cada idioma tenga su propia ruta interna para que tenga su
- * propia pagina guardada: si las dos compartieran ruta, compartirian cache y
- * la version inglesa acabaria sirviendo espanol a quien llegara despues.
+ * El idioma sigue siendo un tramo de la ruta aunque hoy solo haya uno: es lo
+ * que da a cada idioma su propia pagina guardada. Si manana vuelve el
+ * espanol, las dos versiones no compartiran cache.
  *
  * Se reescribe, no se redirige: la direccion que ve quien navega sigue siendo
  * la corta.
@@ -31,6 +31,27 @@ function reescribirIdioma(peticion: NextRequest): NextResponse | null {
 }
 
 /**
+ * Los enlaces viejos en espanol siguen llevando a alguna parte.
+ *
+ * El sitio estuvo meses sirviendo /es/catalogo y /es/cotizar, y esas
+ * direcciones estan en WhatsApp, en correos y en lo que Google tenga
+ * indexado. Dejarlas caer en un 404 castiga a quien guardo un enlace.
+ *
+ * Redireccion permanente, no reescritura: la pagina ya NO existe en espanol,
+ * asi que lo correcto es mandar a la que la sustituye y que Google reemplace
+ * la vieja en vez de guardar las dos.
+ */
+function quitarEspanolViejo(peticion: NextRequest): NextResponse | null {
+  const ruta = peticion.nextUrl.pathname
+
+  if (ruta !== '/es' && !ruta.startsWith('/es/')) return null
+
+  const destino = peticion.nextUrl.clone()
+  destino.pathname = ruta === '/es' ? '/' : ruta.slice(3)
+  return NextResponse.redirect(destino, 308)
+}
+
+/**
  * Hace dos cosas en cada peticion:
  *
  *   1. Refresca el token de Supabase y reescribe las cookies. Sin esto, la
@@ -41,6 +62,9 @@ function reescribirIdioma(peticion: NextRequest): NextResponse | null {
  * la cookie y se puede falsificar, asi que no sirve para proteger rutas.
  */
 export async function middleware(peticion: NextRequest) {
+  const sinEspanol = quitarEspanolViejo(peticion)
+  if (sinEspanol) return sinEspanol
+
   const conIdioma = reescribirIdioma(peticion)
   if (conIdioma) return conIdioma
 

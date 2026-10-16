@@ -6,7 +6,6 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { ruta, type Idioma } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
-import BotonIdioma from './BotonIdioma'
 import estilos from './Cabecera.module.css'
 
 export default function Cabecera({ idioma }: { idioma: Idioma }) {
@@ -79,7 +78,6 @@ export default function Cabecera({ idioma }: { idioma: Idioma }) {
       {/* Fuera de <nav> a propósito: la navegación se oculta en pantalla
           estrecha y el selector de idioma quedaría inalcanzable en el móvil. */}
       <div className={estilos.acciones}>
-        <BotonIdioma idioma={idioma} />
       </div>
 
       <button

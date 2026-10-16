@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CLASES_FUENTES } from '@/app/fuentes'
-import { ETIQUETA_HTML, IDIOMAS, esIdioma, type Idioma } from '@/lib/i18n'
+import { ETIQUETA_HTML, IDIOMAS, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import '@/app/globals.css'
 
 /**
@@ -21,12 +21,10 @@ import '@/app/globals.css'
  */
 
 const DESCRIPCION: Record<Idioma, string> = {
-  es: 'Personalizamos cada detalle para crear productos que representen tu marca, evento o idea. Camisas, tazas, termos, gorras y kits corporativos.',
   en: 'We personalize every detail to create products that represent your brand, event or idea. Shirts, mugs, tumblers, caps and corporate kits.',
 }
 
 const TITULO: Record<Idioma, string> = {
-  es: 'NYX — Sublimación y productos personalizados',
   en: 'NYX — Sublimation and personalized products',
 }
 
@@ -40,7 +38,7 @@ export async function generateMetadata({
   params: Promise<{ idioma: string }>
 }): Promise<Metadata> {
   const { idioma: crudo } = await params
-  const idioma: Idioma = esIdioma(crudo) ? crudo : 'es'
+  const idioma: Idioma = esIdioma(crudo) ? crudo : IDIOMA_POR_DEFECTO
 
   return {
     // Base para resolver las imágenes de Open Graph. Vercel expone el dominio
@@ -53,17 +51,15 @@ export async function generateMetadata({
     ),
     title: { default: TITULO[idioma], template: '%s · NYX' },
     description: DESCRIPCION[idioma],
-    // hreflang: le dice a Google que estas dos páginas son la misma en otro
-    // idioma, no contenido duplicado. Sin esto compiten entre sí.
-    alternates: {
-      canonical: idioma === 'es' ? '/' : '/en',
-      languages: { es: '/', en: '/en' },
-    },
+    // Sin hreflang: ya no hay dos versiones que distinguir. Dejar el de
+    // español apuntando a / le diría a Google que existe una página que ahora
+    // redirige, y acabaría indexando un rodeo.
+    alternates: { canonical: '/' },
     openGraph: {
       title: TITULO[idioma],
       description: DESCRIPCION[idioma],
       type: 'website',
-      locale: idioma === 'en' ? 'en_US' : 'es_EC',
+      locale: 'en_US',
     },
   }
 }

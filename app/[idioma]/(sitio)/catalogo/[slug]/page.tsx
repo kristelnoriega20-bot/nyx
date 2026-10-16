@@ -10,7 +10,7 @@ import {
 } from '@/lib/consultas'
 import { ETIQUETA_TIPO } from '@/lib/database.types'
 import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
-import { IDIOMAS, ruta, esIdioma, type Idioma } from '@/lib/i18n'
+import { IDIOMAS, ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
 import Galeria from './Galeria'
 import e from './Producto.module.css'
@@ -29,7 +29,7 @@ export async function generateMetadata({
   params: Promise<{ idioma: string; slug: string }>
 }): Promise<Metadata> {
   const { idioma: crudo, slug } = await params
-  const idioma: Idioma = esIdioma(crudo) ? crudo : 'es'
+  const idioma: Idioma = esIdioma(crudo) ? crudo : IDIOMA_POR_DEFECTO
   const producto = await obtenerProducto(slug, idioma)
 
   if (!producto) {
@@ -53,7 +53,7 @@ export default async function FichaProducto({
   params: Promise<{ idioma: string; slug: string }>
 }) {
   const { idioma: crudo, slug } = await params
-  const idioma: Idioma = esIdioma(crudo) ? crudo : 'es'
+  const idioma: Idioma = esIdioma(crudo) ? crudo : IDIOMA_POR_DEFECTO
   const txt = textos(idioma)
 
   const producto = await obtenerProducto(slug, idioma)

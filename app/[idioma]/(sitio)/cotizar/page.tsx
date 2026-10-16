@@ -7,7 +7,7 @@ import {
   enlaceWhatsapp,
 } from '@/lib/consultas'
 import Formulario from './Formulario'
-import { ruta, esIdioma, type Idioma } from '@/lib/i18n'
+import { ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
 import e from './Cotizar.module.css'
 
@@ -19,7 +19,7 @@ export async function generateMetadata({
   params: Promise<{ idioma: string }>
 }): Promise<Metadata> {
   const { idioma: crudo } = await params
-  const t = textos(esIdioma(crudo) ? crudo : 'es').cotizar
+  const t = textos(esIdioma(crudo) ? crudo : IDIOMA_POR_DEFECTO).cotizar
   return { title: t.titulo, description: t.intro }
 }
 
@@ -31,7 +31,7 @@ export default async function Cotizar({
   searchParams: Promise<{ producto?: string; diseno?: string }>
 }) {
   const { idioma: crudo } = await params
-  const idioma: Idioma = esIdioma(crudo) ? crudo : 'es'
+  const idioma: Idioma = esIdioma(crudo) ? crudo : IDIOMA_POR_DEFECTO
   const t = textos(idioma).cotizar
 
   const [{ producto: slugInicial, diseno: disenoToken }, contacto, catalogo] = await Promise.all([

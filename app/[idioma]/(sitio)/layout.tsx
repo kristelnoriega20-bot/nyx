@@ -1,6 +1,6 @@
 import Cabecera from '@/componentes/sitio/Cabecera'
 import Pie from '@/componentes/sitio/Pie'
-import { esIdioma, type Idioma } from '@/lib/i18n'
+import { esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 
 /**
  * La cabecera y el pie del sitio publico.
@@ -19,7 +19,7 @@ export default async function LayoutSitio({
   params: Promise<{ idioma: string }>
 }) {
   const { idioma: crudo } = await params
-  const idioma: Idioma = esIdioma(crudo) ? crudo : 'es'
+  const idioma: Idioma = esIdioma(crudo) ? crudo : IDIOMA_POR_DEFECTO
 
   return (
     <>
