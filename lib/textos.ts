@@ -76,7 +76,6 @@ interface Textos {
     descripcion: string
     migas: string
     mostrando: (desde: number, hasta: number, total: number) => string
-    sinResultados: string
     buscar: string
     buscarPlaceholder: string
     todos: string
@@ -232,7 +231,6 @@ const ES: Textos = {
     migas: 'Catálogo',
     mostrando: (desde, hasta, total) =>
       `Mostrando ${desde}–${hasta} de ${total} productos · precios referenciales`,
-    sinResultados: 'Sin resultados para los filtros seleccionados',
     buscar: 'Buscar',
     buscarPlaceholder: 'Buscar producto, categoría o código',
     todos: 'Todos',
@@ -401,7 +399,6 @@ const EN: Textos = {
     migas: 'Catalog',
     mostrando: (desde, hasta, total) =>
       `Showing ${desde}–${hasta} of ${total} products · reference prices`,
-    sinResultados: 'No results for the selected filters',
     buscar: 'Search',
     buscarPlaceholder: 'Search product, category or code',
     todos: 'All',

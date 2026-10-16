@@ -212,11 +212,15 @@ export default async function Catalogo({
             ))}
           </div>
         )}
-        <p className={e.resumen}>
-          {resultado.total > 0
-            ? txt.catalogo.mostrando(desde, hasta, resultado.total)
-            : txt.catalogo.sinResultados}
-        </p>
+        {/* Solo cuando hay algo que contar. Con cero resultados esto decia
+            "Sin resultados para los filtros seleccionados" aqui arriba, y el
+            bloque de abajo repetia lo mismo con mas palabras: dos avisos del
+            mismo vacio, separados por el buscador y la lista de categorias. */}
+        {resultado.total > 0 && (
+          <p className={e.resumen}>
+            {txt.catalogo.mostrando(desde, hasta, resultado.total)}
+          </p>
+        )}
 
         <div className={e.barra}>
           {/* Formulario GET: la búsqueda vive en la URL, sin JavaScript. */}
@@ -288,7 +292,7 @@ export default async function Catalogo({
                   <Link
                     key={n}
                     href={construirEnlace(parametros, { pagina: String(n) }, idioma)}
-                    className={e.pagina}
+                    className={e.numeroPagina}
                     data-activa={n === resultado.pagina}
                     aria-current={n === resultado.pagina ? 'page' : undefined}
                   >
