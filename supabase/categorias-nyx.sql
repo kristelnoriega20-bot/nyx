@@ -75,45 +75,22 @@ values
    'Impresión 3D',                    '3D printing',
    '/assets/key-charms.jpeg',    7, true),
 
-  ('llaveros-qr',        'Llaveros QR',          'QR keychains',
-   null,                              null,
-   null,                         8, true),
-
-  ('pulseras',           'Pulseras',             'Bracelets',
-   'Impresión 3D',                    '3D printing',
-   '/assets/band-kura.jpeg',     9, true),
-
-  ('bolsos',             'Bolsos',               'Bags',
-   null,                              null,
-   null,                        10, true),
-
-  ('invitaciones',       'Invitaciones',         'Invitations',
-   null,                              null,
-   null,                        11, true),
-
-  -- Nueva: el grabado láser como categoría propia, para enseñar en lo que se
-  -- usa. Los productos concretos se crean desde /panel/catalogo.
-  ('grabado-laser',      'Grabado láser',        'Laser engraving',
-   null,                              null,
-   null,                        12, true),
-
-  ('letreros-acrilicos', 'Letreros acrílicos',   'Acrylic signs',
-   'Grabado láser',                   'Laser engraving',
-   null,                        13, true),
-
-  ('productos-nfc',      'Productos NFC',        'NFC products',
-   null,                              null,
-   null,                        14, true),
-
-  ('impresion-3d',       'Impresión 3D',         '3D printing',
-   null,                              null,
-   null,                        15, true),
-
   -- Antes era "Libretas y kits". Mismo slug para no romper los enlaces que ya
   -- puedan estar compartidos, y mismos productos.
   ('libretas-y-kits',    'Regalos corporativos', 'Corporate gifts',
    'Impresión DTF',                   'DTF printing',
-   '/assets/kit-indcom.jpeg',   16, true)
+   '/assets/kit-indcom.jpeg',    8, true)
+
+-- NO FALTAN OCHO: SE QUITARON A PROPÓSITO.
+--
+-- Llaveros QR, Pulseras, Bolsos, Invitaciones, Grabado láser, Letreros
+-- acrílicos, Productos NFC e Impresión 3D se eliminaron desde /panel/categorias
+-- en octubre de 2026. Estaban aquí sin foto ni productos, y una categoría vacía
+-- en la web es una promesa que no se cumple.
+--
+-- Si vuelven a hacer falta, se crean desde el panel. Volver a ponerlas aquí las
+-- resucitaría cada vez que alguien ejecute este archivo, que es justo lo que
+-- hay que evitar.
 
 on conflict (slug) do update
   set nombre_es   = excluded.nombre_es,

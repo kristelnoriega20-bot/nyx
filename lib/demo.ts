@@ -84,22 +84,14 @@ export interface FaqVista {
  * del producto no avisa de nada.
  */
 export const CATEGORIAS_DEMO: CategoriaVista[] = [
-  { slug: 'camisas', nombre: 'Camisetas', imagen: '/assets/tee-oasis.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, fotos: [] }] },
-  { slug: 'buzos', nombre: 'Buzos', imagen: '/assets/hoodie-gray.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, fotos: [] }, { nombre: 'Vinil', descripcion: null, fotos: [] }] },
-  { slug: 'termos-y-botellas', nombre: 'Termos y botellas', imagen: '/assets/bottle-create.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }, { nombre: 'Grabado láser', descripcion: null, fotos: [] }] },
-  { slug: 'tazas', nombre: 'Tazas', imagen: '/assets/mug-photos.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }] },
-  { slug: 'gorras', nombre: 'Gorras', imagen: '/assets/cap-pastel.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }, { nombre: 'Impresión DTF', descripcion: null, fotos: [] }, { nombre: 'Bordado', descripcion: null, fotos: [] }] },
-  { slug: 'cobijas', nombre: 'Cobijas', imagen: null, cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }] },
-  { slug: 'llaveros', nombre: 'Llaveros', imagen: '/assets/key-charms.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Impresión 3D', descripcion: null, fotos: [] }] },
-  { slug: 'llaveros-qr', nombre: 'Llaveros QR', imagen: null, cuenta: 0, subcategorias: [] },
-  { slug: 'pulseras', nombre: 'Pulseras', imagen: '/assets/band-kura.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Impresión 3D', descripcion: null, fotos: [] }] },
-  { slug: 'bolsos', nombre: 'Bolsos', imagen: null, cuenta: 0, subcategorias: [] },
-  { slug: 'invitaciones', nombre: 'Invitaciones', imagen: null, cuenta: 0, subcategorias: [] },
-  { slug: 'grabado-laser', nombre: 'Grabado láser', imagen: null, cuenta: 0, subcategorias: [] },
-  { slug: 'letreros-acrilicos', nombre: 'Letreros acrílicos', imagen: null, cuenta: 0, subcategorias: [{ nombre: 'Grabado láser', descripcion: null, fotos: [] }] },
-  { slug: 'productos-nfc', nombre: 'Productos NFC', imagen: null, cuenta: 0, subcategorias: [] },
-  { slug: 'impresion-3d', nombre: 'Impresión 3D', imagen: null, cuenta: 0, subcategorias: [] },
-  { slug: 'libretas-y-kits', nombre: 'Regalos corporativos', imagen: '/assets/kit-indcom.jpeg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, fotos: [] }] },
+  { slug: 'camisas', nombre: 'Camisetas', imagen: '/assets/prod/p015.jpg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, fotos: [] }] },
+  { slug: 'buzos', nombre: 'Buzos', imagen: '/assets/prod/p055.jpg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, fotos: [] }, { nombre: 'Vinil', descripcion: null, fotos: [] }] },
+  { slug: 'termos-y-botellas', nombre: 'Termos y botellas', imagen: '/assets/prod/p035.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }, { nombre: 'Grabado láser', descripcion: null, fotos: [] }] },
+  { slug: 'tazas', nombre: 'Tazas', imagen: '/assets/prod/p043.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }] },
+  { slug: 'gorras', nombre: 'Gorras', imagen: '/assets/prod/p023.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }, { nombre: 'Impresión DTF', descripcion: null, fotos: [] }, { nombre: 'Bordado', descripcion: null, fotos: [] }] },
+  { slug: 'cobijas', nombre: 'Cobijas', imagen: '/assets/prod/p036.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }] },
+  { slug: 'llaveros', nombre: 'Llaveros', imagen: '/assets/prod/p038.jpg', cuenta: 0, subcategorias: [{ nombre: 'Impresión 3D', descripcion: null, fotos: [] }] },
+  { slug: 'libretas-y-kits', nombre: 'Regalos corporativos', imagen: '/assets/prod/p004.jpg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, fotos: [] }] },
 ]
 
 export const PRODUCTOS_DEMO: ProductoVista[] = [
@@ -108,8 +100,8 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
     categoria: 'Camisas', categoriaSlug: 'camisas',
     descripcion: 'Camisa de algodón con corte oversize y sublimación de alta durabilidad. Ideal para uniformes, eventos y merchandising de marca.',
     precio: 13.40, tipo: 'personalizable', stock: 24, bajoPedido: false,
-    imagen: '/assets/prod/p001.jpg',
-    fotos: ['/assets/prod/p001.jpg', '/assets/tee-oasis.jpeg', '/assets/tee-max.jpeg'],
+    imagen: '/assets/prod/p015.jpg',
+    fotos: ['/assets/prod/p015.jpg', '/assets/prod/p011.jpg', '/assets/prod/p056.jpg'],
     tecnica: 'Impresión DTF',
   },
   {
@@ -117,8 +109,8 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
     categoria: 'Buzos', categoriaSlug: 'buzos',
     descripcion: 'Buzo con capucha y bolsillo canguro. Bordado o sublimación según el diseño.',
     precio: 28.00, tipo: 'personalizable', stock: null, bajoPedido: true,
-    imagen: '/assets/prod/p002.jpg',
-    fotos: ['/assets/prod/p002.jpg', '/assets/hoodie.jpeg', '/assets/hoodie-gray.jpeg'],
+    imagen: '/assets/prod/p055.jpg',
+    fotos: ['/assets/prod/p055.jpg', '/assets/prod/p006.jpg', '/assets/prod/p026.jpg'],
     tecnica: 'Impresión DTF',
   },
   {
@@ -126,8 +118,8 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
     categoria: 'Termos y botellas', categoriaSlug: 'termos-y-botellas',
     descripcion: 'Termo de acero inoxidable con doble pared, acabado mate y sublimación de alta durabilidad. Ideal para kits corporativos, eventos y regalos personalizados.',
     precio: 18.50, tipo: 'personalizable', stock: 18, bajoPedido: false,
-    imagen: '/assets/prod/p003.jpg',
-    fotos: ['/assets/prod/p003.jpg', '/assets/bottle-create.jpeg', '/assets/bottle-pixel.jpeg'],
+    imagen: '/assets/prod/p035.jpg',
+    fotos: ['/assets/prod/p035.jpg', '/assets/prod/p038.jpg'],
     tecnica: 'Sublimación',
   },
   {
@@ -135,8 +127,8 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
     categoria: 'Termos y botellas', categoriaSlug: 'termos-y-botellas',
     descripcion: 'Botella deportiva de 500 ml con grabado láser. Disponible para entrega inmediata.',
     precio: 11.20, tipo: 'entrega_inmediata', stock: 32, bajoPedido: false,
-    imagen: '/assets/prod/p005.jpg',
-    fotos: ['/assets/prod/p005.jpg', '/assets/bottle-pixel.jpeg'],
+    imagen: '/assets/prod/p042.jpg',
+    fotos: ['/assets/prod/p042.jpg'],
     tecnica: 'Grabado láser',
   },
   {
@@ -144,8 +136,8 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
     categoria: 'Tazas', categoriaSlug: 'tazas',
     descripcion: 'Taza de cerámica con interior de color y nombre individual. Perfecta para regalos y detalles de evento.',
     precio: 7.20, tipo: 'personalizable', stock: 40, bajoPedido: false,
-    imagen: '/assets/prod/p007.jpg',
-    fotos: ['/assets/prod/p007.jpg', '/assets/mug-gift.jpeg', '/assets/mug-photos.jpeg'],
+    imagen: '/assets/prod/p043.jpg',
+    fotos: ['/assets/prod/p043.jpg', '/assets/prod/p045.jpg', '/assets/prod/p039.jpg'],
     tecnica: 'Sublimación',
   },
   {
@@ -153,8 +145,8 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
     categoria: 'Gorras', categoriaSlug: 'gorras',
     descripcion: 'Gorra con bordado frontal. Varios colores disponibles, entrega inmediata.',
     precio: 8.40, tipo: 'entrega_inmediata', stock: 14, bajoPedido: false,
-    imagen: '/assets/prod/p008.jpg',
-    fotos: ['/assets/prod/p008.jpg', '/assets/cap-blue.jpeg', '/assets/cap-pastel.jpeg'],
+    imagen: '/assets/prod/p023.jpg',
+    fotos: ['/assets/prod/p023.jpg', '/assets/prod/p024.jpg', '/assets/prod/p010.jpg'],
     tecnica: 'Bordado',
   },
   {
@@ -174,8 +166,8 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
     categoria: 'Pulseras', categoriaSlug: 'pulseras',
     descripcion: 'Pulsera de silicona con texto grabado. Pensada para eventos, conciertos y bodas.',
     precio: 1.40, tipo: 'entrega_inmediata', stock: 180, bajoPedido: false,
-    imagen: '/assets/prod/p012.jpg',
-    fotos: ['/assets/prod/p012.jpg', '/assets/band-kura.jpeg', '/assets/band-chetko.jpeg'],
+    imagen: null,
+    fotos: [],
     tecnica: 'Impresión 3D',
   },
 ]
