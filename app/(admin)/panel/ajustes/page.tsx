@@ -1,5 +1,5 @@
 import { obtenerAjustes } from '@/lib/panel'
-import { guardarContacto, guardarNotificaciones } from '../acciones'
+import { guardarContacto, guardarNotificaciones, traducirPendientes } from '../acciones'
 import SinDatos from '@/componentes/panel/SinDatos'
 import Aviso from '@/componentes/panel/Aviso'
 import e from '../Panel.module.css'
@@ -83,6 +83,44 @@ export default async function AjustesPanel({
       </div>
 
       <div style={{ display: 'grid', gap: 18, gridTemplateColumns: '1fr' }}>
+        {/* La traducción al guardar solo alcanza a lo que se guarda a partir
+            de ahora. Esto es para lo de antes: las categorías y los textos que
+            se escribieron cuando el inglés se dejaba en blanco y que la web en
+            inglés sigue enseñando en español. */}
+        <section className={e.tarjeta}>
+          <div className={e.tarjetaPad}>
+            <h2
+              style={{
+                margin: '0 0 6px',
+                font: '400 19px/1.25 var(--fuente-serif), Georgia, serif',
+                color: 'var(--negro)',
+              }}
+            >
+              Traducir al inglés lo que falte
+            </h2>
+            <p
+              style={{
+                margin: '0 0 16px',
+                font: '300 12.5px/1.7 var(--fuente-sans), sans-serif',
+                color: '#6d6d6d',
+              }}
+            >
+              Lo que escribes ahora se traduce solo al guardar. Esto es para lo de antes:
+              recorre categorías, subcategorías, productos, textos de la portada y
+              preguntas frecuentes, y rellena el inglés que falte.
+              <br />
+              Solo rellena huecos: si un texto ya tiene su versión en inglés, no se toca.
+              Puedes pulsarlo las veces que quieras.
+            </p>
+
+            <form action={traducirPendientes}>
+              <button type="submit" className={e.boton}>
+                Traducir lo que falte
+              </button>
+            </form>
+          </div>
+        </section>
+
         <section className={e.tarjeta}>
           <div className={e.tarjetaPad}>
             <h2
