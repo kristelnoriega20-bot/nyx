@@ -104,20 +104,6 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
           />
         </div>
 
-        <div>
-          <label className={e.etiqueta} htmlFor={`en-${prefijo}`}>
-            Nombre en inglés
-          </label>
-          <input
-            className={e.campo}
-            id={`en-${prefijo}`}
-            name="nombre_en"
-            maxLength={120}
-            defaultValue={categoria?.nombreEn ?? ''}
-            placeholder="Tumblers & bottles"
-          />
-        </div>
-
         {/* Sale bajo el título de la categoría en el catálogo. Para las que
             no se entienden solas por el nombre: "Tazas" no hace falta
             explicarla, "My 3D Corner" sí. */}
@@ -133,20 +119,6 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
             maxLength={400}
             defaultValue={categoria?.descripcionEs ?? ''}
             placeholder="Un rincón lleno de creatividad, accesorios originales y pequeños detalles impresos en 3D."
-          />
-        </div>
-
-        <div className={e.completo}>
-          <label className={e.etiqueta} htmlFor={`desen-${prefijo}`}>
-            Descripción en inglés
-          </label>
-          <textarea
-            className={e.area}
-            id={`desen-${prefijo}`}
-            name="descripcion_en"
-            rows={2}
-            maxLength={400}
-            defaultValue={categoria?.descripcionEn ?? ''}
           />
         </div>
 
@@ -330,20 +302,6 @@ function FormularioSubcategoria({
             />
           </div>
 
-          <div>
-            <label className={e.etiqueta} htmlFor={`sub-en-${prefijo}`}>
-              Nombre en inglés
-            </label>
-            <input
-              className={e.campo}
-              id={`sub-en-${prefijo}`}
-              name="nombre_en"
-              maxLength={120}
-              defaultValue={sub?.nombreEn ?? ''}
-              placeholder="Embroidery"
-            />
-          </div>
-
           <div className={e.completo}>
             <label className={e.etiqueta} htmlFor={`sub-des-${prefijo}`}>
               Descripción en español
@@ -356,21 +314,6 @@ function FormularioSubcategoria({
               maxLength={400}
               defaultValue={sub?.descripcionEs ?? ''}
               placeholder="Hilo cosido a la prenda. Aguanta lavados y no se despega."
-            />
-          </div>
-
-          <div className={e.completo}>
-            <label className={e.etiqueta} htmlFor={`sub-desen-${prefijo}`}>
-              Descripción en inglés
-            </label>
-            <textarea
-              className={e.area}
-              id={`sub-desen-${prefijo}`}
-              name="descripcion_en"
-              rows={2}
-              maxLength={400}
-              defaultValue={sub?.descripcionEn ?? ''}
-              placeholder="Thread stitched into the fabric. Survives washing and never peels."
             />
           </div>
 
@@ -554,8 +497,10 @@ export default async function CategoriasPanel({
           <span className={e.antetituloPantalla}>Catálogo</span>
           <h1 className={e.tituloPantalla}>Categorías</h1>
           <p className={e.pistaPantalla}>
-            Nombre en español e inglés, foto de portada, orden en el que aparecen en la
-            web y las subcategorías de cada una con su propia foto y descripción.
+            Nombre, foto de portada, orden en el que aparecen en la web y las
+            subcategorías de cada una con su propia foto y descripción.
+            <br />
+            Escribe solo en español: el inglés de la web se traduce solo al guardar.
           </p>
         </div>
       </div>

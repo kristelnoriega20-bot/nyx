@@ -475,19 +475,6 @@ function TextosDestacado({
           />
         </div>
 
-        <div>
-          <label className={e.etiqueta} htmlFor={`nomen-${producto.id}`}>
-            Nombre en inglés
-          </label>
-          <input
-            className={e.campo}
-            id={`nomen-${producto.id}`}
-            name="nombre_en"
-            maxLength={160}
-            defaultValue={producto.nombreEn ?? ''}
-          />
-        </div>
-
         {/* Las dos etiquetas que se pintan en la tarjeta del producto, en la
             portada y en el catálogo. Admiten vacío: es la forma de que una
             etiqueta que no cuadra desaparezca sin inventarse una categoría. */}
@@ -544,19 +531,6 @@ function TextosDestacado({
           />
         </div>
 
-        <div className={e.completo}>
-          <label className={e.etiqueta} htmlFor={`desen-${producto.id}`}>
-            Descripción en inglés
-          </label>
-          <textarea
-            className={e.area}
-            id={`desen-${producto.id}`}
-            name="descripcion_en"
-            rows={3}
-            maxLength={600}
-            defaultValue={producto.descripcionEn ?? ''}
-          />
-        </div>
       </div>
 
       <div className={e.acciones}>
@@ -610,29 +584,6 @@ function Textos({ bloque }: { bloque: BloquePanel }) {
           </div>
         ))}
       </div>
-
-      {/* El inglés va plegado: la web todavía no tiene versión en inglés, y
-          tenerlo siempre a la vista duplicaba la longitud del formulario por
-          algo que hoy no se publica en ninguna parte. */}
-      <details className={p.ingles}>
-        <summary>Versión en inglés</summary>
-        <div className={e.rejillaCampos} style={{ marginTop: 14 }}>
-          {bloque.campos.map((campo) => (
-            <div key={campo.id}>
-              <label className={e.etiqueta} htmlFor={`campo_${campo.id}_en`}>
-                {campo.etiqueta}
-              </label>
-              <input
-                className={e.campo}
-                id={`campo_${campo.id}_en`}
-                name={`campo_${campo.id}_en`}
-                defaultValue={campo.valorEn ?? ''}
-                maxLength={2000}
-              />
-            </div>
-          ))}
-        </div>
-      </details>
 
       <div className={e.acciones}>
         <button type="submit" className={e.boton}>
@@ -690,6 +641,8 @@ export default async function InicioPanel({
           <p className={e.pistaPantalla}>
             Las secciones están en el mismo orden en que se ven en la web. Los cambios
             aparecen en el sitio en unos minutos.
+            <br />
+            Escribe solo en español: el inglés de la web se traduce solo al guardar.
           </p>
         </div>
 

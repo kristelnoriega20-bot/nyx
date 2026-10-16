@@ -44,32 +44,6 @@ function FormularioPregunta({ pregunta }: { pregunta?: FaqPanel }) {
           />
         </div>
 
-        <div className={e.completo}>
-          <label className={e.etiqueta} htmlFor={`pen-${prefijo}`}>
-            Pregunta (inglés)
-          </label>
-          <input
-            className={e.campo}
-            id={`pen-${prefijo}`}
-            name="pregunta_en"
-            maxLength={300}
-            defaultValue={pregunta?.preguntaEn ?? ''}
-          />
-        </div>
-
-        <div className={e.completo}>
-          <label className={e.etiqueta} htmlFor={`ren-${prefijo}`}>
-            Respuesta (inglés)
-          </label>
-          <textarea
-            className={e.area}
-            id={`ren-${prefijo}`}
-            name="respuesta_en"
-            maxLength={1200}
-            defaultValue={pregunta?.respuestaEn ?? ''}
-          />
-        </div>
-
         <div>
           <label className={e.etiqueta} htmlFor={`orden-${prefijo}`}>
             Orden
@@ -133,8 +107,10 @@ export default async function PreguntasPanel({
           <span className={e.antetituloPantalla}>Contenido</span>
           <h1 className={e.tituloPantalla}>Preguntas frecuentes</h1>
           <p className={e.pistaPantalla}>
-            Añade, reordena o elimina preguntas en ambos idiomas. El orden controla cómo se
-            listan en la portada.
+            Añade, reordena o elimina preguntas. El orden controla cómo se listan en la
+            portada.
+            <br />
+            Escribe solo en español: el inglés de la web se traduce solo al guardar.
           </p>
         </div>
       </div>
