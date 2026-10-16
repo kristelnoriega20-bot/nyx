@@ -9,7 +9,7 @@ import {
   enlaceWhatsapp,
 } from '@/lib/consultas'
 import { ETIQUETA_TIPO } from '@/lib/database.types'
-import { precio as formatearPrecio, stock as textoStock } from '@/lib/formato'
+import { stock as textoStock } from '@/lib/formato'
 import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
 import { IDIOMAS, ruta, esIdioma, type Idioma } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
@@ -42,8 +42,8 @@ export async function generateMetadata({
     description:
       producto.descripcion ??
       (idioma === 'en'
-        ? `${producto.nombre}, personalized by NYX. Reference price, confirmed by quantity and finish.`
-        : `${producto.nombre} personalizable por NYX. Precio referencial, confirmado según cantidad y acabado.`),
+        ? `${producto.nombre}, personalized by NYX. Request a quote by quantity, material and finish.`
+        : `${producto.nombre} personalizable por NYX. Pide tu cotización según cantidad, material y acabado.`),
     openGraph: producto.imagen ? { images: [{ url: producto.imagen }] } : undefined,
   }
 }
@@ -91,11 +91,11 @@ export default async function FichaProducto({
 
             {producto.descripcion && <p className={e.descripcion}>{producto.descripcion}</p>}
 
+            {/* Aqui iba el precio. Lo sustituye la invitacion a cotizar, que
+                es lo unico que NYX puede prometer antes de saber cantidad,
+                material y acabado. */}
             <div className={e.bloquePrecio}>
-              <div className={e.precio}>{formatearPrecio(producto.precio, idioma)}</div>
-              <div className={e.precioNota}>
-                {txt.producto.precioNota}
-              </div>
+              <div className={e.precioNota}>{txt.producto.precioNota}</div>
             </div>
 
             <div className={e.datos}>

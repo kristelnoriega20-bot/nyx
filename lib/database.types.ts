@@ -132,6 +132,8 @@ export interface Producto {
   stock: number | null
   bajo_pedido: boolean
   visible: boolean
+  /** Elegido a mano para la portada, desde /panel/inicio. */
+  destacado: boolean
   orden: number
   creado_en: string
   actualizado_en: string

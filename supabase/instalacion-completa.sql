@@ -17,7 +17,7 @@
 -- Lo que NO hace: borrar datos. Para empezar de cero, antes de esto:
 --     drop schema if exists nyx cascade;
 --
--- Contiene 7 migraciones:
+-- Contiene 8 migraciones:
 --   · 20260917120000_esquema_inicial.sql
 --   · 20260917120100_rls_y_politicas.sql
 --   · 20260917120200_storage.sql
@@ -25,6 +25,7 @@
 --   · 20260918100000_estudio_3d.sql
 --   · 20260922100000_diseno_en_pedido.sql
 --   · 20261014100000_subcategorias.sql
+--   · 20261016100000_productos_destacados.sql
 -- ===========================================================================
 
 
@@ -1903,6 +1904,32 @@ create policy "subcategoria_fotos: el staff gestiona"
   on nyx.subcategoria_fotos for all
   using (nyx.es_staff())
   with check (nyx.es_staff());
+
+
+-- ###########################################################################
+-- 20261016100000_productos_destacados.sql
+-- ###########################################################################
+
+-- ---------------------------------------------------------------------------
+-- Elegir a mano los productos destacados de la portada
+--
+-- Hasta ahora los seis destacados se elegían solos: se cogía uno por técnica
+-- —sublimación, DTF, grabado láser, bordado, impresión 3D— para que la portada
+-- enseñara todo lo que NYX sabe hacer. Está bien como punto de partida, pero
+-- deja fuera la decisión de quién administra el sitio: si hay un trabajo del
+-- que se está orgulloso, no había forma de ponerlo delante.
+--
+-- `destacado` se marca desde /panel/inicio. Mientras no haya ninguno marcado,
+-- el reparto automático sigue funcionando: una portada vacía por no haber
+-- tocado una casilla nueva sería peor que una elegida por el código.
+-- ---------------------------------------------------------------------------
+
+alter table nyx.productos
+  add column if not exists destacado boolean not null default false;
+
+-- Solo interesan los marcados, que son unos pocos de muchos.
+create index if not exists productos_destacado_idx
+  on nyx.productos (orden) where destacado;
 
 
 -- ###########################################################################

@@ -143,11 +143,11 @@
   color: var(--negro);
 }
 
+/* Antes repartia el espacio entre el precio y el boton. Sin precio solo queda
+   el boton, y lo que se quiere es que ocupe lo suyo a la izquierda. */
 .pie {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
   margin-top: auto;
   padding-top: 16px;
 }
@@ -155,18 +155,6 @@
 .oscura .pie {
   margin-top: 18px;
   border-top: 1px solid var(--linea-tenue);
-}
-
-.precio {
-  font: 400 16px/1 var(--fuente-serif), Georgia, serif;
-}
-
-.oscura .precio {
-  color: var(--blanco);
-}
-
-.clara .precio {
-  color: var(--negro);
 }
 
 .accion {

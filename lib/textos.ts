@@ -199,7 +199,7 @@ const ES: Textos = {
     destacadosTitulo: 'Productos destacados',
     destacadosNota:
       'Uno de cada técnica: sublimación, impresión DTF, grabado láser, bordado e impresión 3D.',
-    precioNota: 'Precios referenciales. El valor final se confirma según cantidad y acabado.',
+    precioNota: 'Cotizamos cada pedido según cantidad, material y acabado.',
     trabajosAntetitulo: 'Trabajos reales',
     trabajosTitulo: 'Lo que hemos producido',
     trabajoAlt: 'Trabajo NYX',
@@ -250,7 +250,7 @@ const ES: Textos = {
   producto: {
     referencia: 'Referencia',
     precioNota:
-      'Precio referencial. NYX confirma el valor final según cantidad, material y acabado.',
+      'Cada pedido se cotiza: el precio depende de la cantidad, el material y el acabado. Escríbenos y te lo confirmamos.',
     categoria: 'Categoría',
     disponibilidad: 'Disponibilidad',
     tiempoEstimado: 'Tiempo estimado',
@@ -369,7 +369,7 @@ const EN: Textos = {
     destacadosTitulo: 'Featured products',
     destacadosNota:
       'One of each technique: sublimation, DTF printing, laser engraving, embroidery and 3D printing.',
-    precioNota: 'Reference prices. The final amount is confirmed by quantity and finish.',
+    precioNota: 'We quote every order by quantity, material and finish.',
     trabajosAntetitulo: 'Real work',
     trabajosTitulo: 'What we have produced',
     trabajoAlt: 'NYX work',
@@ -419,7 +419,8 @@ const EN: Textos = {
   },
   producto: {
     referencia: 'Reference',
-    precioNota: 'Reference price. NYX confirms the final amount by quantity, material and finish.',
+    precioNota:
+      'Every order is quoted: the price depends on quantity, material and finish. Write to us and we will confirm it.',
     categoria: 'Category',
     disponibilidad: 'Availability',
     tiempoEstimado: 'Estimated time',

@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import type { ProductoVista } from '@/lib/demo'
-import { precio as formatearPrecio } from '@/lib/formato'
 import { ruta, type Idioma } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
 import estilos from './TarjetaProducto.module.css'
@@ -64,8 +63,10 @@ export default function TarjetaProducto({
           <div className={estilos.detalle}>{producto.descripcion}</div>
         )}
 
+        {/* Sin precio: NYX trabaja por encargo y el valor depende de cantidad,
+            material y acabado. Un numero aqui seria una promesa que la
+            cotizacion no puede cumplir. */}
         <div className={estilos.pie}>
-          <span className={estilos.precio}>{formatearPrecio(producto.precio, idioma)}</span>
           <Link href={href} className={estilos.accion}>
             {t.catalogo.verProducto}
           </Link>

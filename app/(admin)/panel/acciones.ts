@@ -204,6 +204,35 @@ export async function alternarVisibilidad(datos: FormData): Promise<void> {
   redirect(destino)
 }
 
+/**
+ * Pone o quita un producto de los destacados de la portada.
+ *
+ * Mientras no haya ninguno marcado, la portada reparte sola uno por tecnica
+ * para que se vea todo lo que NYX sabe hacer. En cuanto se marca el primero,
+ * manda la eleccion a mano y el reparto deja de usarse: media portada elegida
+ * y media automatica seria imposible de entender desde el panel.
+ */
+export async function alternarDestacado(datos: FormData): Promise<void> {
+  const base = volverA(datos, '/panel/inicio')
+  const id = texto(datos, 'id')
+  const destacado = texto(datos, 'destacado') === 'true'
+
+  let destino: string
+  try {
+    const supabase = await crearClienteServidor()
+    const { error } = await supabase.from('productos').update({ destacado }).eq('id', id)
+    if (error) throw error
+
+    revalidatePath(soloRuta(base))
+    refrescarPublico()
+    destino = conAviso(base, destacado ? 'Añadido a destacados' : 'Quitado de destacados')
+  } catch (error) {
+    destino = conError(base, error, 'no se pudo cambiar el destacado')
+  }
+
+  redirect(destino)
+}
+
 export async function guardarProducto(datos: FormData): Promise<void> {
   const base = volverA(datos, '/panel/catalogo')
   const id = texto(datos, 'id')

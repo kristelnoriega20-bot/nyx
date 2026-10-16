@@ -279,6 +279,27 @@ export async function obtenerDestacados(
 
   try {
     const supabase = await crearClienteServidor()
+
+    // Primero los elegidos a mano desde /panel/inicio. Si hay alguno marcado,
+    // manda esa decision y no se reparte nada: quien administra el sitio sabe
+    // mejor que el codigo que trabajo quiere ensenar primero.
+    const { data: elegidos, error: errorElegidos } = await supabase
+      .from('productos')
+      .select(SELECT_PRODUCTO)
+      .eq('visible', true)
+      .eq('destacado', true)
+      .order('orden')
+      .limit(limite)
+
+    if (errorElegidos) throw errorElegidos
+
+    if (elegidos && elegidos.length > 0) {
+      return (elegidos as unknown as FilaProducto[]).map((f) => aProductoVista(f, idioma))
+    }
+
+    // Sin nadie marcado, el reparto de siempre. Es lo que evita que la portada
+    // se quede vacia por no haber tocado todavia una casilla nueva.
+    //
     // Se piden mas de los que caben: para repartir por tecnica hay que poder
     // mirar mas alla de los primeros seis.
     const { data, error } = await supabase
