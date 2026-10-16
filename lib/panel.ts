@@ -211,6 +211,8 @@ export interface ProductoPanel {
   visible: boolean
   orden: number
   descripcion: string | null
+  nombreEn: string | null
+  descripcionEn: string | null
   /** La subcategoría: DTF, Sublimación, Bordado… */
   tecnica: string | null
   /** Elegido a mano para la portada, desde /panel/inicio. */
@@ -230,6 +232,7 @@ export async function obtenerProductosPanel(): Promise<ProductoPanel[]> {
     .select(
       `id, sku, slug, nombre_es, categoria_id, precio_referencia, tipo, stock,
        bajo_pedido, visible, orden, descripcion_es, tecnica, destacado,
+       nombre_en, descripcion_en,
        categorias ( nombre_es ),
        producto_fotos ( id, url, es_portada, orden )`
     )
@@ -265,6 +268,8 @@ export async function obtenerProductosPanel(): Promise<ProductoPanel[]> {
       visible: p.visible,
       orden: p.orden,
       descripcion: p.descripcion_es,
+      nombreEn: p.nombre_en,
+      descripcionEn: p.descripcion_en,
       tecnica: p.tecnica,
       destacado: p.destacado ?? false,
       foto: url ? conBarra(url) : null,

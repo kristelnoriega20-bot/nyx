@@ -233,6 +233,52 @@ export async function alternarDestacado(datos: FormData): Promise<void> {
   redirect(destino)
 }
 
+/**
+ * Cambia SOLO el nombre y la descripcion de un producto.
+ *
+ * Existe aparte de guardarProducto porque desde /panel/inicio se edita lo que
+ * se ve en la portada -- la foto y el texto -- y nada mas. guardarProducto
+ * escribe TODOS los campos de una vez, asi que un formulario corto le llegaria
+ * sin categoria, sin precio, sin stock y sin tecnica, y los dejaria en null.
+ * Se perderia media ficha por editar un titulo.
+ */
+export async function guardarTextoProducto(datos: FormData): Promise<void> {
+  const base = volverA(datos, '/panel/inicio')
+  const id = texto(datos, 'id')
+  const nombre = texto(datos, 'nombre')
+
+  if (!id) redirect(conError(base, new Error('Falta el producto.'), 'producto sin id'))
+
+  if (!nombre) {
+    redirect(conError(base, new Error('El nombre es obligatorio.'), 'producto sin nombre'))
+  }
+
+  let destino: string
+  try {
+    const supabase = await crearClienteServidor()
+
+    const { error } = await supabase
+      .from('productos')
+      .update({
+        nombre_es: nombre,
+        nombre_en: texto(datos, 'nombre_en') || null,
+        descripcion_es: texto(datos, 'descripcion') || null,
+        descripcion_en: texto(datos, 'descripcion_en') || null,
+      })
+      .eq('id', id)
+
+    if (error) throw error
+
+    revalidatePath(soloRuta(base))
+    refrescarPublico()
+    destino = conAviso(base, 'Producto actualizado')
+  } catch (error) {
+    destino = conError(base, error, 'no se pudo guardar el producto')
+  }
+
+  redirect(destino)
+}
+
 export async function guardarProducto(datos: FormData): Promise<void> {
   const base = volverA(datos, '/panel/catalogo')
   const id = texto(datos, 'id')

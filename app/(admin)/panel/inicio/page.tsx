@@ -6,13 +6,23 @@ import {
   type BloquePanel,
   type ProductoPanel,
 } from '@/lib/panel'
-import { alternarDestacado, eliminarMedia, guardarBloque, guardarMedia } from '../acciones'
+import {
+  alternarDestacado,
+  anadirFotoProducto,
+  eliminarFotoProducto,
+  eliminarMedia,
+  guardarBloque,
+  guardarMedia,
+  guardarTextoProducto,
+  marcarPortadaProducto,
+} from '../acciones'
 import SubirImagen from '@/componentes/panel/SubirImagen'
 import SinDatos from '@/componentes/panel/SinDatos'
 import SaltarA from '@/componentes/panel/SaltarA'
 import Aviso from '@/componentes/panel/Aviso'
 import s from '@/componentes/panel/SubirImagen.module.css'
 import c from '../catalogo/Catalogo.module.css'
+import f from '../catalogo/Fotos.module.css'
 import e from '../Panel.module.css'
 import p from './Inicio.module.css'
 
@@ -128,26 +138,34 @@ const SECCIONES: Seccion[] = [
 ]
 
 /**
- * Elegir qué productos salen en la portada.
+ * Los productos de la portada: su foto y su texto.
  *
- * Es una lista con interruptor y no un formulario con botón de guardar porque
- * cada cambio es independiente del resto: marcar un producto no tiene nada que
- * ver con los otros nueve, y obligar a "guardar" al final solo añade un paso
- * donde se puede perder el trabajo.
+ * Es un editor y no una lista de casillas. Lo que se quiere cambiar de un
+ * destacado es lo que se ve —la foto y lo que dice—, y hasta ahora eso solo se
+ * podía desde Catálogo, que ya no está en el menú.
  *
- * Enseña TODOS los productos visibles, no solo los marcados. Si solo salieran
- * los marcados, con cero marcados la lista estaría vacía y no habría forma de
- * empezar.
+ * Cada producto se abre y dentro tiene sus fotos y sus textos. Elegir si sale
+ * en la portada sigue estando, pero como un botón que dice lo que hace en vez
+ * de un interruptor que hay que interpretar.
  */
 function Destacados({
   productos,
   explicacion,
+  abierto,
 }: {
   productos: ProductoPanel[]
   explicacion: string
+  /** El producto que se estaba editando, para no cerrarlo al guardar. */
+  abierto?: string
 }) {
   const visibles = productos.filter((prod) => prod.visible)
   const elegidos = visibles.filter((prod) => prod.destacado)
+
+  // Los de la portada primero: son los que se van a querer tocar.
+  const ordenados = [...visibles].sort((a, b) => {
+    if (a.destacado !== b.destacado) return a.destacado ? -1 : 1
+    return a.orden - b.orden
+  })
 
   return (
     <>
@@ -161,61 +179,226 @@ function Destacados({
         <>
           <p className={p.explicacion}>
             {elegidos.length === 0
-              ? 'Ahora mismo la web los reparte sola.'
+              ? 'Ahora mismo la web reparte sola uno por técnica. En cuanto pongas el primero en la portada, manda tu elección.'
               : elegidos.length === 1
-                ? 'Has elegido 1 producto.'
-                : `Has elegido ${elegidos.length} productos.`}
+                ? 'Hay 1 producto puesto en la portada.'
+                : `Hay ${elegidos.length} productos puestos en la portada.`}
             {elegidos.length > 6 &&
-              ' La portada solo tiene sitio para seis: salen los seis primeros por orden.'}
+              ' Solo caben seis: salen los seis primeros por orden.'}
           </p>
 
           <div className={c.tabla}>
-            {visibles.map((prod) => (
-              <div key={prod.id} className={c.fila}>
-                <div className={c.miniatura}>
-                  {prod.foto && <Image src={prod.foto} alt="" fill sizes="52px" />}
-                </div>
-
-                <div style={{ minWidth: 0 }}>
-                  <div className={c.nombre}>{prod.nombre}</div>
-                  <div className={c.meta}>
-                    {prod.categoria}
-                    {prod.tecnica ? ` · ${prod.tecnica}` : ''}
-                    {prod.fotos.length === 0 ? ' · sin foto' : ''}
+            {ordenados.map((prod) => (
+              <div key={prod.id}>
+                <div className={c.fila}>
+                  <div className={c.miniatura}>
+                    {prod.foto && <Image src={prod.foto} alt="" fill sizes="52px" />}
                   </div>
+
+                  <div style={{ minWidth: 0 }}>
+                    <div className={c.nombre}>{prod.nombre}</div>
+                    <div className={c.meta}>
+                      {prod.categoria}
+                      {prod.tecnica ? ` · ${prod.tecnica}` : ''}
+                      {prod.fotos.length === 0 ? ' · sin foto' : ''}
+                      {prod.descripcion ? '' : ' · sin descripción'}
+                    </div>
+                  </div>
+
+                  <span className={c.celda}>
+                    {prod.destacado ? 'En la portada' : 'No sale'}
+                  </span>
+
+                  {/* Un botón con su texto, no un interruptor: dice lo que va a
+                      pasar al pulsarlo en vez de pedir que se interprete el
+                      estado por la posición de una bolita. */}
+                  <form action={alternarDestacado}>
+                    <input
+                      type="hidden"
+                      name="volver"
+                      value={`${RUTA}?abierto=${prod.id}#prod-${prod.id}`}
+                    />
+                    <input type="hidden" name="id" value={prod.id} />
+                    <input
+                      type="hidden"
+                      name="destacado"
+                      value={prod.destacado ? 'false' : 'true'}
+                    />
+                    <button
+                      type="submit"
+                      className={prod.destacado ? e.botonTenue : e.boton}
+                    >
+                      {prod.destacado ? 'Quitar de la portada' : 'Poner en la portada'}
+                    </button>
+                  </form>
                 </div>
 
-                {/* El interruptor es un botón dentro de su propio formulario,
-                    sin JavaScript: el panel sigue funcionando si el JS no
-                    carga, y el estado se ve sin tener que pulsarlo. */}
-                <form action={alternarDestacado}>
-                  <input type="hidden" name="volver" value="/panel/inicio#destacados" />
-                  <input type="hidden" name="id" value={prod.id} />
-                  <input
-                    type="hidden"
-                    name="destacado"
-                    value={prod.destacado ? 'false' : 'true'}
-                  />
-                  <button
-                    type="submit"
-                    className={prod.destacado ? c.interruptorEncendido : c.interruptorApagado}
-                    aria-label={
-                      prod.destacado
-                        ? `Quitar ${prod.nombre} de destacados`
-                        : `Destacar ${prod.nombre}`
-                    }
-                  >
-                    <span className={c.perilla} />
-                  </button>
-                </form>
-
-                <span className={c.celda}>{prod.destacado ? 'En portada' : 'No sale'}</span>
+                <details id={`prod-${prod.id}`} open={abierto === prod.id}>
+                  <summary className={c.filaEditar}>
+                    Cambiar sus fotos y su texto
+                  </summary>
+                  <div className={c.editorCuerpo}>
+                    <FotosDestacado producto={prod} />
+                    <TextosDestacado producto={prod} />
+                  </div>
+                </details>
               </div>
             ))}
           </div>
         </>
       )}
     </>
+  )
+}
+
+/** Las fotos del producto, igual que en la ficha de Catálogo. */
+function FotosDestacado({ producto }: { producto: ProductoPanel }) {
+  const volver = `${RUTA}?abierto=${producto.id}#prod-${producto.id}`
+
+  return (
+    <div style={{ marginBottom: 22 }}>
+      <div className={e.etiqueta} style={{ marginBottom: 4 }}>
+        Fotos
+      </div>
+      <p className={p.explicacion} style={{ marginBottom: 12 }}>
+        {producto.fotos.length === 0
+          ? 'Sin fotos, en la web sale el texto «foto pendiente».'
+          : 'La marcada como portada es la que se ve en la página principal y en el catálogo.'}
+      </p>
+
+      <div className={f.tira}>
+        {producto.fotos.map((foto) => (
+          <div key={foto.id} className={f.foto} data-portada={foto.esPortada}>
+            {/* Imagen del bucket, de dimensiones desconocidas: <img> normal en
+                vez de next/image, que exige tamaño o dominio configurado. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={foto.url} alt="" />
+
+            {foto.esPortada && <span className={f.insignia}>Portada</span>}
+
+            <div className={f.acciones}>
+              {!foto.esPortada && (
+                <form action={marcarPortadaProducto}>
+                  <input type="hidden" name="volver" value={volver} />
+                  <input type="hidden" name="producto_id" value={producto.id} />
+                  <input type="hidden" name="foto_id" value={foto.id} />
+                  <button type="submit" className={f.accion}>
+                    Hacer portada
+                  </button>
+                </form>
+              )}
+
+              <form action={eliminarFotoProducto}>
+                <input type="hidden" name="volver" value={volver} />
+                <input type="hidden" name="producto_id" value={producto.id} />
+                <input type="hidden" name="foto_id" value={foto.id} />
+                <button type="submit" className={`${f.accion} ${f.accionPeligro}`}>
+                  Quitar
+                </button>
+              </form>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ marginTop: 10 }}>
+        <SubirImagen
+          bucket="productos"
+          accion={anadirFotoProducto}
+          campos={{ volver, producto_id: producto.id }}
+          urlActual={null}
+          etiqueta={
+            producto.fotos.length === 0
+              ? 'Sube la primera foto: será la portada'
+              : 'Añadir otra foto'
+          }
+          textoVacio="Añadir foto"
+        />
+      </div>
+    </div>
+  )
+}
+
+/**
+ * El nombre y la descripción, en los dos idiomas.
+ *
+ * Usa guardarTextoProducto y no guardarProducto: el segundo escribe todos los
+ * campos de la ficha, así que desde aquí dejaría sin categoría, sin precio y
+ * sin técnica a cualquier producto que se guardara.
+ */
+function TextosDestacado({ producto }: { producto: ProductoPanel }) {
+  return (
+    <form action={guardarTextoProducto}>
+      <input
+        type="hidden"
+        name="volver"
+        value={`${RUTA}?abierto=${producto.id}#prod-${producto.id}`}
+      />
+      <input type="hidden" name="id" value={producto.id} />
+
+      <div className={e.rejillaCampos}>
+        <div>
+          <label className={e.etiqueta} htmlFor={`nom-${producto.id}`}>
+            Nombre
+          </label>
+          <input
+            className={e.campo}
+            id={`nom-${producto.id}`}
+            name="nombre"
+            required
+            maxLength={160}
+            defaultValue={producto.nombre}
+          />
+        </div>
+
+        <div>
+          <label className={e.etiqueta} htmlFor={`nomen-${producto.id}`}>
+            Nombre en inglés
+          </label>
+          <input
+            className={e.campo}
+            id={`nomen-${producto.id}`}
+            name="nombre_en"
+            maxLength={160}
+            defaultValue={producto.nombreEn ?? ''}
+          />
+        </div>
+
+        <div className={e.completo}>
+          <label className={e.etiqueta} htmlFor={`des-${producto.id}`}>
+            Descripción
+          </label>
+          <textarea
+            className={e.area}
+            id={`des-${producto.id}`}
+            name="descripcion"
+            rows={3}
+            maxLength={600}
+            defaultValue={producto.descripcion ?? ''}
+          />
+        </div>
+
+        <div className={e.completo}>
+          <label className={e.etiqueta} htmlFor={`desen-${producto.id}`}>
+            Descripción en inglés
+          </label>
+          <textarea
+            className={e.area}
+            id={`desen-${producto.id}`}
+            name="descripcion_en"
+            rows={3}
+            maxLength={600}
+            defaultValue={producto.descripcionEn ?? ''}
+          />
+        </div>
+      </div>
+
+      <div className={e.acciones}>
+        <button type="submit" className={e.boton}>
+          Guardar textos
+        </button>
+      </div>
+    </form>
   )
 }
 
@@ -297,13 +480,18 @@ function Textos({ bloque }: { bloque: BloquePanel }) {
 export default async function InicioPanel({
   searchParams,
 }: {
-  searchParams: Promise<{ aviso?: string; error?: string }>
+  searchParams: Promise<{
+    aviso?: string
+    error?: string
+    /** El producto que se estaba editando. Lo pone el volver de sus formularios. */
+    abierto?: string
+  }>
 }) {
-  const { aviso, error: errorUrl } = await searchParams
+  const { aviso, error: errorUrl, abierto } = await searchParams
 
-  // Solo se salta si se viene de tocar un destacado, no al entrar en la
-  // pantalla: entrar tiene que dejar arriba, en la portada.
-  const volverADestacados = Boolean(aviso && aviso.includes('destacados'))
+  // Solo se salta si se viene de tocar algo de los destacados, no al entrar en
+  // la pantalla: entrar tiene que dejar arriba, en la portada.
+  const volverADestacados = Boolean(abierto || (aviso && aviso.includes('portada')))
 
   let bloques: BloquePanel[]
   let productos: ProductoPanel[]
@@ -325,7 +513,7 @@ export default async function InicioPanel({
 
       {/* Marcar un destacado recarga la pantalla. Sin esto se vuelve arriba
           del todo y hay que bajar otra vez por cada producto. */}
-      {volverADestacados && <SaltarA id="destacados" />}
+      {volverADestacados && <SaltarA id={abierto ? `prod-${abierto}` : 'destacados'} />}
 
       <div className={e.cabeceraPantalla}>
         <div>
@@ -362,7 +550,11 @@ export default async function InicioPanel({
               <section key={seccion.nombre} id="destacados" className={e.tarjeta}>
                 <Cabecera nombre={seccion.nombre} posicion={posicion} />
                 <div className={e.tarjetaPad}>
-                  <Destacados productos={productos} explicacion={seccion.explicacion} />
+                  <Destacados
+                    productos={productos}
+                    explicacion={seccion.explicacion}
+                    abierto={abierto}
+                  />
                 </div>
               </section>
             )
