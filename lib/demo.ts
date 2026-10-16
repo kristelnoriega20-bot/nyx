@@ -34,6 +34,13 @@ export interface SubcategoriaVista {
 export interface CategoriaVista {
   slug: string
   nombre: string
+  /**
+   * Una frase que explica la categoría, bajo su título en el catálogo.
+   *
+   * Es para las que no se entienden solas por el nombre. "Tazas" no necesita
+   * explicación; "My 3D Corner" sí.
+   */
+  descripcion: string | null
   imagen: string | null
   cuenta: number
   /**
@@ -84,14 +91,14 @@ export interface FaqVista {
  * del producto no avisa de nada.
  */
 export const CATEGORIAS_DEMO: CategoriaVista[] = [
-  { slug: 'camisas', nombre: 'Camisetas', imagen: '/assets/prod/p015.jpg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, fotos: [] }] },
-  { slug: 'buzos', nombre: 'Buzos', imagen: '/assets/prod/p055.jpg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, fotos: [] }, { nombre: 'Vinil', descripcion: null, fotos: [] }] },
-  { slug: 'termos-y-botellas', nombre: 'Termos y botellas', imagen: '/assets/prod/p035.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }, { nombre: 'Grabado láser', descripcion: null, fotos: [] }] },
-  { slug: 'tazas', nombre: 'Tazas', imagen: '/assets/prod/p043.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }] },
-  { slug: 'gorras', nombre: 'Gorras', imagen: '/assets/prod/p023.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }, { nombre: 'Impresión DTF', descripcion: null, fotos: [] }, { nombre: 'Bordado', descripcion: null, fotos: [] }] },
-  { slug: 'cobijas', nombre: 'Cobijas', imagen: '/assets/prod/p036.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }] },
-  { slug: 'llaveros', nombre: 'Llaveros', imagen: '/assets/prod/p038.jpg', cuenta: 0, subcategorias: [{ nombre: 'Impresión 3D', descripcion: null, fotos: [] }] },
-  { slug: 'libretas-y-kits', nombre: 'Regalos corporativos', imagen: '/assets/prod/p004.jpg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, fotos: [] }] },
+  { slug: 'camisas', nombre: 'Camisetas', descripcion: null, imagen: '/assets/prod/p015.jpg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, fotos: [] }] },
+  { slug: 'buzos', nombre: 'Buzos', descripcion: null, imagen: '/assets/prod/p055.jpg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, fotos: [] }, { nombre: 'Vinil', descripcion: null, fotos: [] }] },
+  { slug: 'termos-y-botellas', nombre: 'Termos y botellas', descripcion: null, imagen: '/assets/prod/p035.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }, { nombre: 'Grabado láser', descripcion: null, fotos: [] }] },
+  { slug: 'tazas', nombre: 'Tazas', descripcion: null, imagen: '/assets/prod/p043.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }] },
+  { slug: 'gorras', nombre: 'Gorras', descripcion: null, imagen: '/assets/prod/p023.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }, { nombre: 'Impresión DTF', descripcion: null, fotos: [] }, { nombre: 'Bordado', descripcion: null, fotos: [] }] },
+  { slug: 'cobijas', nombre: 'Cobijas', descripcion: null, imagen: '/assets/prod/p036.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimación', descripcion: null, fotos: [] }] },
+  { slug: 'llaveros', nombre: 'Llaveros', descripcion: null, imagen: '/assets/prod/p038.jpg', cuenta: 0, subcategorias: [{ nombre: 'Impresión 3D', descripcion: null, fotos: [] }] },
+  { slug: 'libretas-y-kits', nombre: 'Regalos corporativos', descripcion: null, imagen: '/assets/prod/p004.jpg', cuenta: 0, subcategorias: [{ nombre: 'Impresión DTF', descripcion: null, fotos: [] }] },
 ]
 
 export const PRODUCTOS_DEMO: ProductoVista[] = [

@@ -390,3 +390,14 @@
 .galeriaFoto:hover img {
   transform: scale(1.04);
 }
+
+/* La frase que explica la categoría o la subcategoría, justo bajo el título.
+   Más grande que .resumen y con medida de lectura: .resumen es un dato de
+   servicio —"mostrando 1–5 de 5"— y esto es texto que alguien escribió para
+   que se lea. */
+.entradilla {
+  margin: 14px 0 0;
+  max-width: 62ch;
+  font: 300 15px/1.7 var(--fuente-sans), sans-serif;
+  color: var(--gris-claro);
+}

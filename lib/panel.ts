@@ -315,6 +315,8 @@ export interface CategoriaPanel {
   slug: string
   nombreEs: string
   nombreEn: string | null
+  descripcionEs: string | null
+  descripcionEn: string | null
   imagen: string | null
   orden: number
   visible: boolean
@@ -329,7 +331,8 @@ export async function obtenerCategoriasPanel(): Promise<CategoriaPanel[]> {
   const { data, error } = await supabase
     .from('categorias')
     .select(
-      `id, slug, nombre_es, nombre_en, imagen_portada, orden, visible, productos(count),
+      `id, slug, nombre_es, nombre_en, descripcion_es, descripcion_en,
+       imagen_portada, orden, visible, productos(count),
        subcategorias (
          id, nombre_es, nombre_en, descripcion_es, descripcion_en, orden, visible,
          subcategoria_fotos ( id, url, es_portada, orden )
@@ -348,6 +351,8 @@ export async function obtenerCategoriasPanel(): Promise<CategoriaPanel[]> {
     slug: c.slug,
     nombreEs: c.nombre_es,
     nombreEn: c.nombre_en,
+    descripcionEs: c.descripcion_es,
+    descripcionEn: c.descripcion_en,
     imagen: conBarra(c.imagen_portada),
     orden: c.orden,
     visible: c.visible,

@@ -106,11 +106,19 @@ export default async function Catalogo({
           )}
         </h1>
 
+        {/* La descripción de la categoría, bajo su título. Solo cuando no hay
+            una subcategoría abierta: dentro manda la de la subcategoría, que
+            es más concreta, y dos párrafos seguidos diciendo casi lo mismo se
+            leen peor que uno. */}
+        {!parametros.tecnica && categoriaActiva?.descripcion && (
+          <p className={e.entradilla}>{categoriaActiva.descripcion}</p>
+        )}
+
         {/* Dentro de una subcategoría, su descripción. Es el mismo texto que se
             lee en la tarjeta de la categoría: si desapareciera al entrar, lo
             que se escribe en el panel solo se vería de pasada. */}
         {subcategoriaActiva?.descripcion && (
-          <p className={e.resumen}>{subcategoriaActiva.descripcion}</p>
+          <p className={e.entradilla}>{subcategoriaActiva.descripcion}</p>
         )}
 
         {/* Los ejemplos de esta técnica, antes de los productos.

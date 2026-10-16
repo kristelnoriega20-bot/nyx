@@ -26,6 +26,8 @@ interface Categoria {
   slug: string
   nombreEs: string
   nombreEn: string | null
+  descripcionEs: string | null
+  descripcionEn: string | null
   imagen: string | null
   orden: number
   visible: boolean
@@ -113,6 +115,38 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
             maxLength={120}
             defaultValue={categoria?.nombreEn ?? ''}
             placeholder="Tumblers & bottles"
+          />
+        </div>
+
+        {/* Sale bajo el título de la categoría en el catálogo. Para las que
+            no se entienden solas por el nombre: "Tazas" no hace falta
+            explicarla, "My 3D Corner" sí. */}
+        <div className={e.completo}>
+          <label className={e.etiqueta} htmlFor={`des-${prefijo}`}>
+            Descripción, bajo el título
+          </label>
+          <textarea
+            className={e.area}
+            id={`des-${prefijo}`}
+            name="descripcion_es"
+            rows={2}
+            maxLength={400}
+            defaultValue={categoria?.descripcionEs ?? ''}
+            placeholder="Un rincón lleno de creatividad, accesorios originales y pequeños detalles impresos en 3D."
+          />
+        </div>
+
+        <div className={e.completo}>
+          <label className={e.etiqueta} htmlFor={`desen-${prefijo}`}>
+            Descripción en inglés
+          </label>
+          <textarea
+            className={e.area}
+            id={`desen-${prefijo}`}
+            name="descripcion_en"
+            rows={2}
+            maxLength={400}
+            defaultValue={categoria?.descripcionEn ?? ''}
           />
         </div>
 

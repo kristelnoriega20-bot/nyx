@@ -110,7 +110,7 @@ export async function obtenerCategorias(
     const { data, error } = await supabase
       .from('categorias')
       .select(
-        `slug, nombre_es, nombre_en, imagen_portada, productos(count),
+        `slug, nombre_es, nombre_en, descripcion_es, descripcion_en, imagen_portada, productos(count),
          subcategorias (
            nombre_es, nombre_en, descripcion_es, descripcion_en, orden, visible,
            subcategoria_fotos ( url, es_portada, orden )
@@ -135,6 +135,8 @@ export async function obtenerCategorias(
       slug: string
       nombre_es: string
       nombre_en: string | null
+      descripcion_es: string | null
+      descripcion_en: string | null
       imagen_portada: string | null
       // El embed de conteo llega como [{ count: n }].
       productos: { count: number }[] | null
@@ -144,6 +146,7 @@ export async function obtenerCategorias(
     return ((data ?? []) as unknown as FilaCategoria[]).map((c) => ({
       slug: c.slug,
       nombre: enIdioma(c.nombre_es, c.nombre_en, idioma),
+      descripcion: enIdioma(c.descripcion_es, c.descripcion_en, idioma) || null,
       imagen: rutaImagen(c.imagen_portada),
       cuenta: c.productos?.[0]?.count ?? 0,
       subcategorias: [...(c.subcategorias ?? [])]

@@ -376,6 +376,8 @@ export async function guardarCategoria(datos: FormData): Promise<void> {
   const campos = {
     nombre_es: nombreEs,
     nombre_en: texto(datos, 'nombre_en') || null,
+    descripcion_es: texto(datos, 'descripcion_es') || null,
+    descripcion_en: texto(datos, 'descripcion_en') || null,
     imagen_portada: texto(datos, 'imagen') || null,
     orden: entero(datos, 'orden') ?? 0,
     visible: texto(datos, 'visible') !== 'false',
