@@ -9,7 +9,6 @@ import {
   enlaceWhatsapp,
 } from '@/lib/consultas'
 import { ETIQUETA_TIPO } from '@/lib/database.types'
-import { stock as textoStock } from '@/lib/formato'
 import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
 import { IDIOMAS, ruta, esIdioma, type Idioma } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
@@ -110,12 +109,6 @@ export default async function FichaProducto({
                   <div className={e.datoValor}>{producto.categoria}</div>
                 </div>
               )}
-              <div className={e.dato}>
-                <div className={e.datoEtiqueta}>{txt.producto.disponibilidad}</div>
-                <div className={e.datoValor}>
-                  {textoStock(producto.stock, producto.bajoPedido, idioma)}
-                </div>
-              </div>
               {/* La técnica ocupa el sitio donde antes iba el tipo de
                   producto. El tipo distinguía personalizable de entrega
                   inmediata, y esa diferencia ya no existe: todo va por

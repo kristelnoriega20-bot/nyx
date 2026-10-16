@@ -95,7 +95,6 @@ interface Textos {
     referencia: string
     precioNota: string
     categoria: string
-    disponibilidad: string
     tiempoEstimado: string
     diasHabiles: string
     cotizar: string
@@ -252,7 +251,6 @@ const ES: Textos = {
     precioNota:
       'Cada pedido se cotiza: el precio depende de la cantidad, el material y el acabado. Escríbenos y te lo confirmamos.',
     categoria: 'Categoría',
-    disponibilidad: 'Disponibilidad',
     tiempoEstimado: 'Tiempo estimado',
     diasHabiles: '3 a 7 días hábiles',
     cotizar: 'Solicitar cotización',
@@ -422,7 +420,6 @@ const EN: Textos = {
     precioNota:
       'Every order is quoted: the price depends on quantity, material and finish. Write to us and we will confirm it.',
     categoria: 'Category',
-    disponibilidad: 'Availability',
     tiempoEstimado: 'Estimated time',
     diasHabiles: '3 to 7 business days',
     cotizar: 'Request a quote',
