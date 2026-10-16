@@ -265,7 +265,10 @@ function FormularioSubcategoria({
         <FotosSubcategoria sub={sub} volver={volverA(categoriaId, sub.id)} />
       ) : (
         <p style={{ margin: '0 0 16px', ...NOTA }}>
-          Créala primero; después podrás subirle las fotos.
+          <strong style={{ color: '#6d6d6d' }}>Las fotos van después.</strong> Cada foto
+          es una fila que apunta a esta subcategoría, así que hasta que exista no hay a
+          dónde apuntar. En cuanto le des a «Crear subcategoría» volverás aquí mismo,
+          abierta, con el botón para subirlas.
         </p>
       )}
 
@@ -404,7 +407,8 @@ function Subcategorias({
       <p style={{ margin: '0 0 16px', ...NOTA }}>
         Con qué se hace lo de esta categoría: sublimación, DTF, bordado, grabado láser…
         En la web salen como tarjetas con su foto y su texto al abrir la categoría, y al
-        pulsar una se filtran los productos hechos con esa técnica.
+        pulsar una se filtran los productos hechos con esa técnica. Para subirle fotos a
+        una, pulsa su número de fotos en la lista de abajo.
         <br />
         <strong style={{ color: '#6d6d6d' }}>Ojo al cambiar un nombre:</strong> es el
         nombre lo que une la subcategoría con sus productos. Si aquí pone «Bordado» y lo
@@ -433,19 +437,29 @@ function Subcategorias({
                   </div>
                 </div>
 
-                <span className={c.celda}>
+                {/* Enlace y no texto: el botón de subir fotos vivía dentro de
+                    dos acordeones, y "Editar subcategoría" es una línea finita
+                    en medio de una tabla. Quien buscaba dónde añadir una
+                    imagen no lo encontraba. Esto lleva directo, y lo que más se
+                    ve es justo lo que falta. */}
+                <a
+                  href={volverA(categoria.id, sub.id)}
+                  className={sub.fotos.length === 0 ? c.pedirFoto : c.verFotos}
+                >
                   {sub.fotos.length === 0
-                    ? 'sin fotos'
+                    ? '+ Añadir fotos'
                     : sub.fotos.length === 1
                       ? '1 foto'
                       : `${sub.fotos.length} fotos`}
-                </span>
+                </a>
                 <span className={c.celda}>Orden {sub.orden}</span>
                 <span className={c.celda}>{sub.visible ? 'Visible' : 'Oculta'}</span>
               </div>
 
               <details id={`sub-${sub.id}`} open={abierta === sub.id}>
-                <summary className={c.filaEditar}>Editar subcategoría</summary>
+                <summary className={c.filaEditar}>
+                  Editar subcategoría: fotos, nombre y descripción
+                </summary>
                 <div className={c.editorCuerpo}>
                   <FormularioSubcategoria categoriaId={categoria.id} sub={sub} />
                 </div>

@@ -199,3 +199,41 @@
 .tabla > div > details {
   scroll-margin-top: 20px;
 }
+
+/* "+ Añadir fotos" en la fila de una subcategoría sin fotos.
+   Es un enlace con aspecto de botón porque el sitio donde se suben vivía
+   dentro de dos acordeones: quien buscaba dónde añadir una imagen no lo
+   encontraba. Lo que más se ve de la fila pasa a ser justo lo que falta. */
+.pedirFoto {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  padding: 6px 10px;
+  border: 1px solid var(--negro);
+  background: var(--negro);
+  font: 600 9.5px/1.2 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--blanco);
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.pedirFoto:hover {
+  background: var(--blanco);
+  color: var(--negro);
+}
+
+/* Con fotos ya no hace falta llamar la atención: el número basta, y se nota
+   que se puede pulsar al pasar por encima. */
+.verFotos {
+  font: 400 12.5px/1.4 var(--fuente-sans), sans-serif;
+  color: #5c5c5c;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.18);
+}
+
+.verFotos:hover {
+  color: var(--negro);
+  border-bottom-color: var(--negro);
+}
