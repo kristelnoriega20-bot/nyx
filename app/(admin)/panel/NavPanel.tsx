@@ -18,7 +18,13 @@ import e from './Panel.module.css'
 const SECCIONES = [
   { href: '/panel/pedidos', etiqueta: 'Pedidos' },
   { href: '/panel/inicio', etiqueta: 'Página principal' },
-  { href: '/panel/catalogo', etiqueta: 'Catálogo' },
+  // Catálogo fuera del menú por decisión de quien administra el sitio.
+  //
+  // La pantalla SIGUE EXISTIENDO en /panel/catalogo y funciona entera: es solo
+  // que no se enseña. Se devuelve descomentando la línea de abajo, y es a
+  // propósito que sea tan fácil, porque sin ella no hay forma de añadir
+  // productos, cambiar precios ni subirles fotos salvo escribiendo SQL.
+  // { href: '/panel/catalogo', etiqueta: 'Catálogo' },
   { href: '/panel/categorias', etiqueta: 'Categorías' },
   { href: '/panel/preguntas', etiqueta: 'Preguntas frecuentes' },
   { href: '/panel/ajustes', etiqueta: 'Contacto y pie' },

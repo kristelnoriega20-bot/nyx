@@ -56,11 +56,10 @@ const SECCIONES: Seccion[] = [
     texto: 'Editar categorías',
   },
   {
-    tipo: 'enlace',
+    tipo: 'fija',
     nombre: 'Productos destacados',
-    explicacion: 'Los seis primeros productos visibles del catálogo, por orden.',
-    href: '/panel/catalogo',
-    texto: 'Editar catálogo',
+    explicacion:
+      'Los seis primeros productos visibles del catálogo, uno por técnica: sublimación, DTF, grabado láser, bordado e impresión 3D. No se editan desde el panel.',
   },
   {
     tipo: 'fija',
@@ -82,14 +81,6 @@ const SECCIONES: Seccion[] = [
     clave: 'como-funciona',
     nombre: 'Cómo funciona',
     imagenes: [{ clave: 'proceso-muestra', etiqueta: 'Camiseta de muestra con el logotipo' }],
-  },
-  {
-    tipo: 'enlace',
-    nombre: 'Listos para llevar hoy',
-    explicacion:
-      'Solo aparece en la web si hay productos marcados como "entrega inmediata" con stock. Si está vacía, la sección no se dibuja.',
-    href: '/panel/catalogo',
-    texto: 'Editar catálogo',
   },
   {
     tipo: 'bloque',
