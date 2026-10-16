@@ -18,13 +18,23 @@ export default function Cabecera({ idioma }: { idioma: Idioma }) {
   // mitad de navegación, y el fallo es de los que nadie reporta porque parece
   // que la web se estropeó sola.
   //
-  // "Personalizables" y "Entrega inmediata" ya no están aquí: eran el
-  // catálogo con un filtro puesto, así que repetían un enlace que está al
-  // lado. Con el carrito y el idioma en la misma fila, seis enlaces caben y
-  // ocho se apretaban. Siguen en el pie, que tiene sitio de sobra.
+  // "Personalizables" y "Entrega inmediata" se quitaron de aquí: eran el
+  // catálogo con un filtro puesto, así que repetían el enlace de al lado.
+  //
+  // "My 3D Corner" también es el catálogo con un filtro, y aun así se queda.
+  // La diferencia es que tiene nombre propio y se presenta como una sección
+  // aparte: quien lo busca lo busca por ese nombre, no bajando por el
+  // catálogo. El límite real es el ancho — siete enlaces más el idioma y el
+  // botón de cotizar es lo que cabe en un portátil de 1280, y el gap con
+  // clamp de la hoja de estilos es lo que lo sostiene.
   const ENLACES = [
     { texto: t.nav.inicio, href: '/' },
     { texto: t.nav.catalogo, href: '/catalogo' },
+    // Es el catálogo con un filtro puesto, igual que lo eran
+    // "Personalizables" y "Entrega inmediata" antes de quitarlos. Esta se
+    // queda porque no es un filtro cualquiera: tiene nombre propio y se
+    // presenta como una sección aparte.
+    { texto: t.nav.rincon3d, href: '/catalogo?categoria=my-3d-corner' },
     { texto: t.nav.estudio, href: '/estudio' },
     { texto: t.nav.nosotros, href: '/#nosotros' },
     { texto: t.nav.preguntas, href: '/#preguntas' },

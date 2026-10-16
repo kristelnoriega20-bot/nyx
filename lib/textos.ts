@@ -20,6 +20,8 @@ interface Textos {
     inicio: string
     catalogo: string
     estudio: string
+    /** Nombre propio: no se traduce. */
+    rincon3d: string
     nosotros: string
     preguntas: string
     contacto: string
@@ -170,6 +172,7 @@ const ES: Textos = {
     inicio: 'Inicio',
     catalogo: 'Catálogo',
     estudio: 'Design Studio',
+    rincon3d: 'My 3D Corner',
     nosotros: 'Nosotros',
     preguntas: 'Preguntas frecuentes',
     contacto: 'Contacto',
@@ -338,6 +341,7 @@ const EN: Textos = {
     inicio: 'Home',
     catalogo: 'Catalog',
     estudio: 'Design Studio',
+    rincon3d: 'My 3D Corner',
     nosotros: 'About us',
     preguntas: 'FAQ',
     contacto: 'Contact',
