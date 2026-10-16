@@ -11,6 +11,7 @@ import {
 import {
   alternarDestacado,
   anadirFotoProducto,
+  guardarProducto,
   eliminarFotoProducto,
   eliminarMedia,
   guardarBloque,
@@ -251,7 +252,113 @@ function Destacados({
           </div>
         </>
       )}
+
+      <NuevoProducto categorias={categorias} />
     </>
+  )
+}
+
+/**
+ * Crear un producto desde aquí.
+ *
+ * Hacía falta: desde que Catálogo salió del menú no había ninguna forma de
+ * añadir uno, y las categorías vacías no se podían llenar por mucho que se
+ * quisiera.
+ *
+ * Solo pide lo imprescindible. El SKU y la dirección se generan solos, y la
+ * foto se sube después: hasta que el producto exista no hay fila a la que
+ * colgarla, igual que pasa con las subcategorías.
+ */
+function NuevoProducto({ categorias }: { categorias: CategoriaPanel[] }) {
+  const tecnicas = [
+    ...new Set(categorias.flatMap((cat) => cat.subcategorias.map((s) => s.nombreEs))),
+  ].sort()
+
+  return (
+    <details className={c.nuevo} style={{ marginTop: 16 }}>
+      <summary className={c.nuevoResumen}>+ Nuevo producto</summary>
+      <div
+        className={c.editorCuerpo}
+        style={{ marginTop: 12, border: '1px solid rgba(0,0,0,.08)' }}
+      >
+        <form action={guardarProducto}>
+          <input type="hidden" name="volver" value={`${RUTA}#destacados`} />
+
+          <div className={e.rejillaCampos}>
+            <div>
+              <label className={e.etiqueta} htmlFor="nuevo-nombre">
+                Nombre
+              </label>
+              <input
+                className={e.campo}
+                id="nuevo-nombre"
+                name="nombre"
+                required
+                maxLength={160}
+                placeholder="Clickers 3D"
+              />
+            </div>
+
+            <div>
+              <label className={e.etiqueta} htmlFor="nuevo-cat">
+                Categoría
+              </label>
+              <select className={e.select} id="nuevo-cat" name="categoria_id" defaultValue="">
+                <option value="">Sin categoría</option>
+                {categorias.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.nombreEs}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className={e.etiqueta} htmlFor="nuevo-tec">
+                Técnica
+              </label>
+              <input
+                className={e.campo}
+                id="nuevo-tec"
+                name="tecnica"
+                list="tecnicas-nuevo"
+                maxLength={80}
+                placeholder="Impresión 3D"
+              />
+              <datalist id="tecnicas-nuevo">
+                {tecnicas.map((tec) => (
+                  <option key={tec} value={tec} />
+                ))}
+              </datalist>
+            </div>
+
+            <div className={e.completo}>
+              <label className={e.etiqueta} htmlFor="nuevo-des">
+                Descripción
+              </label>
+              <textarea
+                className={e.area}
+                id="nuevo-des"
+                name="descripcion"
+                rows={3}
+                maxLength={600}
+              />
+            </div>
+          </div>
+
+          <p className={p.explicacion}>
+            Se crea visible y sin foto. En cuanto lo guardes aparecerá en la lista de
+            arriba y podrás subirle las fotos.
+          </p>
+
+          <div className={e.acciones}>
+            <button type="submit" className={e.boton}>
+              Crear producto
+            </button>
+          </div>
+        </form>
+      </div>
+    </details>
   )
 }
 

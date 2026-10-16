@@ -201,7 +201,25 @@ export default async function Portada({
                 <div className={s.categoriaPie}>
                   <div>
                     <div className={s.categoriaNombre}>{c.nombre}</div>
-                    <div className={s.categoriaCuenta}>{c.cuenta} {t.portada.productos}</div>
+                    {/* Antes siempre decia "N productos", y con N = 0 la
+                        portada se dedicaba a anunciar que no hay nada. Que una
+                        categoria este vacia es un estado de paso -- se esta
+                        llenando -- y no algo que haya que contarle al visitante.
+
+                        Lo que se enseña en su lugar son las TECNICAS, que es
+                        lo que de verdad contesta "¿que haceis en gorras?" y
+                        sirve igual con cero productos que con veinte. El
+                        recuento queda de reserva para una categoria que tenga
+                        productos pero ninguna subcategoria escrita. */}
+                    {c.subcategorias.length > 0 ? (
+                      <div className={s.categoriaCuenta}>
+                        {c.subcategorias.map((sub) => sub.nombre).join(' · ')}
+                      </div>
+                    ) : c.cuenta > 0 ? (
+                      <div className={s.categoriaCuenta}>
+                        {c.cuenta} {t.portada.productos}
+                      </div>
+                    ) : null}
                   </div>
                   <span className={s.flecha} aria-hidden="true">
                     →
