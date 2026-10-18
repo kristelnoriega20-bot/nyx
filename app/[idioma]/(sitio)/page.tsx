@@ -130,11 +130,11 @@ export default async function Portada({
         <div className={s.heroVelo} />
 
         <div className={s.heroContenido}>
-          <span className={s.etiqueta}>{portada.etiqueta ?? (idioma === 'en' ? 'NYX sublimation' : 'Sublimación NYX')}</span>
+          <span className={s.etiqueta}>{portada.etiqueta ?? 'NYX sublimation'}</span>
           <h1 className={s.heroTitulo}>
-            {portada.titular ?? (idioma === 'en' ? 'Anything you imagine,' : 'Todo lo que imagines,')}
+            {portada.titular ?? 'Anything you imagine,'}
             <br />
-            <em>{portada.titularEnfasis ?? (idioma === 'en' ? 'personalized' : 'personalizado')}</em>
+            <em>{portada.titularEnfasis ?? 'personalized'}</em>
           </h1>
 
           <div className={s.botones}>
@@ -339,7 +339,7 @@ export default async function Portada({
                   'como-funciona',
                   'proceso-muestra',
                   '/assets/tee-max.jpeg',
-                  'Vista previa de un logotipo sobre camiseta'
+                  'Logo preview on a t-shirt'
                 )}
                 fill
                 sizes="(max-width: 900px) 100vw, 45vw"
@@ -416,7 +416,7 @@ export default async function Portada({
               {t.portada.empresasAntetitulo}
             </span>
             <h2 className="titulo-seccion">
-              {empresas.titular ?? (idioma === 'en' ? 'We personalize your company identity' : 'Personalizamos la identidad de tu empresa')}
+              {empresas.titular ?? 'We personalize your company identity'}
             </h2>
             <p className={s.parrafoIzquierda} style={{ color: 'var(--gris-texto)' }}>
               {empresas.parrafo}
@@ -449,7 +449,7 @@ export default async function Portada({
             />
             <span className="antetitulo">{t.portada.nosotrosAntetitulo}</span>
             <h2 className="titulo-seccion">
-              {nosotros.titular ?? (idioma === 'en' ? 'Detail, craft and rebirth' : 'Detalle, oficio y renacimiento')}
+              {nosotros.titular ?? 'Detail, craft and rebirth'}
             </h2>
             <p className={s.parrafoIzquierda} style={{ color: 'var(--gris-fuerte)' }}>
               {nosotros.parrafo}
@@ -457,13 +457,13 @@ export default async function Portada({
 
             <div className={s.cifras}>
               <div>
-                <div className={s.cifra}>{nosotros.cifra1 ?? (idioma === 'en' ? '6 years' : '6 años')}</div>
-                <div className={s.cifraDetalle}>{nosotros.cifra1Detalle ?? (idioma === 'en' ? 'of experience' : 'de experiencia')}</div>
+                <div className={s.cifra}>{nosotros.cifra1 ?? '6 years'}</div>
+                <div className={s.cifraDetalle}>{nosotros.cifra1Detalle ?? 'of experience'}</div>
               </div>
               <div>
-                <div className={s.cifra}>{nosotros.cifra2 ?? (idioma === 'en' ? '1 to 1' : '1 a 1')}</div>
+                <div className={s.cifra}>{nosotros.cifra2 ?? '1 to 1'}</div>
                 <div className={s.cifraDetalle}>
-                  {nosotros.cifra2Detalle ?? (idioma === 'en' ? 'design review' : 'revisión de diseño')}
+                  {nosotros.cifra2Detalle ?? 'design review'}
                 </div>
               </div>
             </div>

@@ -33,16 +33,14 @@ export async function generateMetadata({
   const producto = await obtenerProducto(slug, idioma)
 
   if (!producto) {
-    return { title: idioma === 'en' ? 'Product not found' : 'Producto no encontrado' }
+    return { title: 'Product not found' }
   }
 
   return {
     title: producto.nombre,
     description:
       producto.descripcion ??
-      (idioma === 'en'
-        ? `${producto.nombre}, personalized by NYX. Request a quote by quantity, material and finish.`
-        : `${producto.nombre} personalizable por NYX. Pide tu cotización según cantidad, material y acabado.`),
+      `${producto.nombre}, personalized by NYX. Request a quote by quantity, material and finish.`,
     openGraph: producto.imagen ? { images: [{ url: producto.imagen }] } : undefined,
   }
 }

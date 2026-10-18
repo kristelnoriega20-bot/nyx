@@ -9,7 +9,7 @@ export default function Galeria({ fotos, nombre }: { fotos: string[]; nombre: st
 
   if (fotos.length === 0) {
     return (
-      <div className={estilos.principal} aria-label={`Sin fotos de ${nombre}`}>
+      <div className={estilos.principal} aria-label={`No photos of ${nombre}`}>
         <span
           style={{
             position: 'absolute',
@@ -47,7 +47,7 @@ export default function Galeria({ fotos, nombre }: { fotos: string[]; nombre: st
               className={estilos.miniatura}
               data-activa={i === activa}
               onClick={() => setActiva(i)}
-              aria-label={`Ver foto ${i + 1} de ${nombre}`}
+              aria-label={`View photo ${i + 1} of ${nombre}`}
               aria-pressed={i === activa}
             >
               <Image src={foto} alt="" fill sizes="120px" />

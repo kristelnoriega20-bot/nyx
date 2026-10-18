@@ -28,7 +28,7 @@ export async function guardarDisenoEstudio(datos: {
   if (!hayBaseDeDatos()) {
     return {
       ok: false,
-      mensaje: 'El estudio no está conectado a la base de datos, así que no se puede guardar.',
+      mensaje: 'The studio is not connected to the database, so it cannot save.',
     }
   }
 
@@ -51,14 +51,14 @@ export async function guardarDisenoEstudio(datos: {
         mensaje:
           error.code === '22023'
             ? error.message
-            : 'No se pudo guardar el diseño. Inténtalo de nuevo.',
+            : 'We could not save the design. Please try again.',
       }
     }
 
     return { ok: true, token: String(data) }
   } catch (error) {
     console.error('[nyx] error inesperado al guardar el diseño', error)
-    return { ok: false, mensaje: 'Algo falló al guardar. Inténtalo de nuevo en un momento.' }
+    return { ok: false, mensaje: 'Something went wrong while saving. Please try again in a moment.' }
   }
 }
 
