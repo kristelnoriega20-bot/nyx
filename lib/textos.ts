@@ -233,7 +233,7 @@ const ES: Textos = {
       'Camisas, buzos, gorras, tazas, termos, pulseras, llaveros y kits corporativos personalizados.',
     migas: 'Catálogo',
     mostrando: (desde, hasta, total) =>
-      `Mostrando ${desde}–${hasta} de ${total} productos · precios referenciales`,
+      `Mostrando ${desde}–${hasta} de ${total} productos`,
     buscar: 'Buscar',
     buscarPlaceholder: 'Buscar producto, categoría o código',
     todos: 'Todos',
@@ -269,7 +269,7 @@ const ES: Textos = {
     comoFunciona: 'Cómo funciona',
     puntos: [
       'Respondemos en un máximo de 24 horas hábiles.',
-      'El precio de la web es referencial; el final depende de cantidad, material y acabado.',
+      'El precio depende de la cantidad, el material y el acabado: te lo confirmamos aquí.',
       'Revisamos tu arte antes de producir y te avisamos si la resolución no alcanza.',
       'Sin mínimo para productos individuales. Corporativo desde 10 unidades.',
     ],
@@ -402,7 +402,7 @@ const EN: Textos = {
       'Personalized shirts, hoodies, caps, mugs, tumblers, wristbands, keychains and corporate kits.',
     migas: 'Catalog',
     mostrando: (desde, hasta, total) =>
-      `Showing ${desde}–${hasta} of ${total} products · reference prices`,
+      `Showing ${desde}–${hasta} of ${total} products`,
     buscar: 'Search',
     buscarPlaceholder: 'Search product, category or code',
     todos: 'All',
@@ -438,7 +438,7 @@ const EN: Textos = {
     comoFunciona: 'How it works',
     puntos: [
       'We reply within 24 business hours.',
-      'Website prices are for reference; the final one depends on quantity, material and finish.',
+      'The price depends on quantity, material and finish: we confirm it here.',
       'We review your artwork before producing and tell you if the resolution falls short.',
       'No minimum for individual products. Corporate orders from 10 units.',
     ],

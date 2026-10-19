@@ -70,7 +70,13 @@ from (values
   ('Vinil',                     'Vinyl'),
   ('Acrílico',                  'Acrylic'),
   ('Mostrador uñas 3D',         '3D nail displays'),
-  ('Letreros 3D redes sociales', '3D social media signs')
+  ('Letreros 3D redes sociales', '3D social media signs'),
+  ('Destapador con logo',       'Bottle opener with logo'),
+  -- Con y sin tilde: en el panel se escribio de las dos formas.
+  ('Imanes destapadores grabado laser', 'Laser-engraved opener magnets'),
+  ('Imanes destapadores grabado láser', 'Laser-engraved opener magnets'),
+  ('Vasos para vino sublimación', 'Sublimated wine tumblers'),
+  ('Vasos para vino sublimacion', 'Sublimated wine tumblers')
 ) as v(es, en)
 where btrim(nyx.subcategorias.nombre_es) = v.es;
 
@@ -94,7 +100,13 @@ from (values
   ('Vinil',                     'Vinyl'),
   ('Acrílico',                  'Acrylic'),
   ('Mostrador uñas 3D',         '3D nail displays'),
-  ('Letreros 3D redes sociales', '3D social media signs')
+  ('Letreros 3D redes sociales', '3D social media signs'),
+  ('Destapador con logo',       'Bottle opener with logo'),
+  -- Con y sin tilde: en el panel se escribio de las dos formas.
+  ('Imanes destapadores grabado laser', 'Laser-engraved opener magnets'),
+  ('Imanes destapadores grabado láser', 'Laser-engraved opener magnets'),
+  ('Vasos para vino sublimación', 'Sublimated wine tumblers'),
+  ('Vasos para vino sublimacion', 'Sublimated wine tumblers')
 ) as v(es, en)
 where btrim(nyx.productos.tecnica) = v.es;
 
