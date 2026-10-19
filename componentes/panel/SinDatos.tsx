@@ -41,11 +41,11 @@ export default function SinDatos({ error }: { error: unknown }) {
   if (faltaConfigurar) {
     return (
       <div className={e.aviso}>
-        <strong>Supabase todavía no está conectado.</strong>
+        <strong>Supabase is not connected yet.</strong>
         <br />
-        Crea un proyecto en supabase.com, copia la URL y la clave anon a{' '}
-        <code>.env.local</code> y aplica el esquema con <code>npm run db:push</code>. El
-        panel funcionará en cuanto existan esas variables.
+        Create a project at supabase.com, copy the URL and the anon key into{' '}
+        <code>.env.local</code> and apply the schema with <code>npm run db:push</code>. The
+        panel works as soon as those variables exist.
       </div>
     )
   }
@@ -56,7 +56,7 @@ export default function SinDatos({ error }: { error: unknown }) {
 
   return (
     <div className={`${e.aviso} ${e.avisoError}`}>
-      <strong>No pudimos leer la base de datos.</strong>
+      <strong>We could not read the database.</strong>
 
       {detalle && (
         <>
@@ -86,8 +86,8 @@ function Pista({ detalle }: { detalle: string | null }) {
   if (!detalle) {
     return (
       <>
-        Comprueba que el proyecto de Supabase esté activo y que tu usuario tenga fila en{' '}
-        <code>perfiles</code>: sin ella, las políticas RLS no devuelven nada.
+        Check that the Supabase project is running and that your user has a row in{' '}
+        <code>perfiles</code>: without it, the RLS policies return nothing.
       </>
     )
   }
@@ -99,10 +99,10 @@ function Pista({ detalle }: { detalle: string | null }) {
   if (/schema cache|could not find (a relationship|the table)/i.test(detalle)) {
     return (
       <>
-        Falta una tabla, o la API todavía no la ve. Pega{' '}
-        <code>supabase/instalacion-completa.sql</code> en el editor SQL de Supabase —se
-        puede repetir y no borra nada— y después esta línea, que es la que le dice a la
-        API que vuelva a mirar el esquema:
+        A table is missing, or the API cannot see it yet. Paste{' '}
+        <code>supabase/instalacion-completa.sql</code> into the Supabase SQL editor —it can
+        be repeated and deletes nothing— and then this line, which tells the API to look at
+        the schema again:
         <br />
         <code>notify pgrst, &apos;reload schema&apos;;</code>
       </>
@@ -122,14 +122,14 @@ function Pista({ detalle }: { detalle: string | null }) {
 
     return (
       <>
-        El esquema de la base está por detrás del código. Pega{' '}
-        <code>supabase/instalacion-completa.sql</code> en el editor SQL de Supabase —se
-        puede repetir y no borra nada— y vuelve a cargar esta página.
+        The database schema is behind the code. Paste{' '}
+        <code>supabase/instalacion-completa.sql</code> into the Supabase SQL editor —it can
+        be repeated and deletes nothing— and reload this page.
         {esContenido && (
           <>
             {' '}
-            Después, <code>supabase/contenido-inicial.sql</code>, que es el que llena esa
-            parte.
+            Then <code>supabase/contenido-inicial.sql</code>, which is what fills that
+            part.
           </>
         )}
       </>

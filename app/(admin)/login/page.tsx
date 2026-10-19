@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Acceso from './Acceso'
 
 export const metadata: Metadata = {
-  title: 'Acceso al panel',
+  title: 'Panel sign in',
   robots: { index: false, follow: false },
 }
 

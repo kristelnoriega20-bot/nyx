@@ -65,78 +65,78 @@ const SECCIONES: Seccion[] = [
   {
     tipo: 'bloque',
     clave: 'portada',
-    nombre: 'Lo primero que se ve',
+    nombre: 'The first thing you see',
     imagenes: [
-      { clave: 'hero-1', etiqueta: 'Foto 1 · la única que se ve en el móvil' },
-      { clave: 'hero-2', etiqueta: 'Foto 2 · centro' },
-      { clave: 'hero-3', etiqueta: 'Foto 3 · derecha' },
+      { clave: 'hero-1', etiqueta: 'Photo 1 · the only one shown on mobile' },
+      { clave: 'hero-2', etiqueta: 'Photo 2 · center' },
+      { clave: 'hero-3', etiqueta: 'Photo 3 · right' },
     ],
   },
   {
     tipo: 'enlace',
-    nombre: 'Categorías',
-    explicacion: 'La fila de categorías con su foto y el número de productos.',
+    nombre: 'Categories',
+    explicacion: 'The row of categories with their photo and product count.',
     href: '/panel/categorias',
-    texto: 'Editar categorías',
+    texto: 'Edit categories',
   },
   {
     tipo: 'destacados',
-    nombre: 'Productos destacados',
+    nombre: 'Featured products',
     explicacion:
-      'Los seis productos que salen en la portada. Marca los que quieras enseñar; mientras no marques ninguno, la web reparte sola uno por técnica —sublimación, DTF, grabado láser, bordado e impresión 3D— para que se vea todo lo que haces.',
+      'The six products shown on the home page. Pick the ones you want; while none are picked, the site spreads one per technique on its own —sublimation, DTF, laser engraving, embroidery and 3D printing— so everything you do is visible.',
   },
   {
     tipo: 'fija',
-    nombre: 'Cinta de palabras',
+    nombre: 'Scrolling word strip',
     explicacion:
-      'La tira dorada que se desplaza sola (Sublimación · Camisas · Buzos…). Forma parte del diseño y no se edita desde aquí.',
+      'The gold strip that scrolls on its own (Sublimation · T-shirts · Hoodies…). It is part of the design and is not edited here.',
   },
   {
     tipo: 'bloque',
     clave: 'trabajos-reales',
-    nombre: 'Trabajos reales',
+    nombre: 'Real work',
     imagenes: Array.from({ length: 12 }, (_, i) => ({
       clave: `mosaico-${String(i + 1).padStart(2, '0')}`,
-      etiqueta: `Foto ${i + 1}`,
+      etiqueta: `Photo ${i + 1}`,
     })),
   },
   {
     tipo: 'bloque',
     clave: 'como-funciona',
-    nombre: 'Cómo funciona',
-    imagenes: [{ clave: 'proceso-muestra', etiqueta: 'Camiseta de muestra con el logotipo' }],
+    nombre: 'How it works',
+    imagenes: [{ clave: 'proceso-muestra', etiqueta: 'Sample t-shirt with the logo' }],
   },
   {
     tipo: 'bloque',
     clave: 'empresas',
-    nombre: 'Empresas',
+    nombre: 'Companies',
     imagenes: [
-      { clave: 'empresas-foto', etiqueta: 'Foto vertical' },
-      { clave: 'empresas-video', etiqueta: 'Vídeo del proceso · MP4', video: true },
+      { clave: 'empresas-foto', etiqueta: 'Vertical photo' },
+      { clave: 'empresas-video', etiqueta: 'Process video · MP4', video: true },
     ],
   },
   {
     tipo: 'bloque',
     clave: 'nosotros',
-    nombre: 'Sobre nosotros',
+    nombre: 'About us',
     imagenes: [
-      { clave: 'nosotros-logo', etiqueta: 'Logotipo sobre el texto' },
-      { clave: 'nosotros-foto', etiqueta: 'Foto vertical' },
+      { clave: 'nosotros-logo', etiqueta: 'Logo above the text' },
+      { clave: 'nosotros-foto', etiqueta: 'Vertical photo' },
     ],
   },
   {
     tipo: 'enlace',
-    nombre: 'Preguntas frecuentes',
-    explicacion: 'El acordeón del final. Se muestran en el orden que tengan.',
+    nombre: 'FAQ',
+    explicacion: 'The accordion at the end. They show in whatever order they have.',
     href: '/panel/preguntas',
-    texto: 'Editar preguntas',
+    texto: 'Edit questions',
   },
   {
     tipo: 'enlace',
-    nombre: 'Cierre y pie de página',
-    explicacion: 'El botón de WhatsApp, el correo, la ciudad y el horario.',
+    nombre: 'Closing and footer',
+    explicacion: 'The WhatsApp button, the email, the city and the opening hours.',
     href: '/panel/ajustes',
-    texto: 'Editar contacto',
+    texto: 'Edit contact',
   },
 ]
 
@@ -178,18 +178,18 @@ function Destacados({
 
       {visibles.length === 0 ? (
         <p className={p.explicacion}>
-          No hay productos visibles, así que la portada no puede enseñar ninguno.
+          No visible products, so the home page has none to show.
         </p>
       ) : (
         <>
           <p className={p.explicacion}>
             {elegidos.length === 0
-              ? 'Ahora mismo la web reparte sola uno por técnica. En cuanto pongas el primero en la portada, manda tu elección.'
+              ? 'Right now the site spreads one per technique on its own. As soon as you put the first one on the home page, your choice takes over.'
               : elegidos.length === 1
-                ? 'Hay 1 producto puesto en la portada.'
-                : `Hay ${elegidos.length} productos puestos en la portada.`}
+                ? '1 product is on the home page.'
+                : `${elegidos.length} products are on the home page.`}
             {elegidos.length > 6 &&
-              ' Solo caben seis: salen los seis primeros por orden.'}
+              ' Only six fit: the first six by order are shown.'}
           </p>
 
           <div className={c.tabla}>
@@ -205,13 +205,13 @@ function Destacados({
                     <div className={c.meta}>
                       {prod.categoria}
                       {prod.tecnica ? ` · ${prod.tecnica}` : ''}
-                      {prod.fotos.length === 0 ? ' · sin foto' : ''}
-                      {prod.descripcion ? '' : ' · sin descripción'}
+                      {prod.fotos.length === 0 ? ' · no photo' : ''}
+                      {prod.descripcion ? '' : ' · no description'}
                     </div>
                   </div>
 
                   <span className={c.celda}>
-                    {prod.destacado ? 'En la portada' : 'No sale'}
+                    {prod.destacado ? 'On the home page' : 'Not shown'}
                   </span>
 
                   {/* Un botón con su texto, no un interruptor: dice lo que va a
@@ -233,14 +233,14 @@ function Destacados({
                       type="submit"
                       className={prod.destacado ? e.botonTenue : e.boton}
                     >
-                      {prod.destacado ? 'Quitar de la portada' : 'Poner en la portada'}
+                      {prod.destacado ? 'Remove from home page' : 'Put on home page'}
                     </button>
                   </form>
                 </div>
 
                 <details id={`prod-${prod.id}`} open={abierto === prod.id}>
                   <summary className={c.filaEditar}>
-                    Cambiar sus fotos y su texto
+                    Change its photos and text
                   </summary>
                   <div className={c.editorCuerpo}>
                     <FotosDestacado producto={prod} />
@@ -276,7 +276,7 @@ function NuevoProducto({ categorias }: { categorias: CategoriaPanel[] }) {
 
   return (
     <details className={c.nuevo} style={{ marginTop: 16 }}>
-      <summary className={c.nuevoResumen}>+ Nuevo producto</summary>
+      <summary className={c.nuevoResumen}>+ New product</summary>
       <div
         className={c.editorCuerpo}
         style={{ marginTop: 12, border: '1px solid rgba(0,0,0,.08)' }}
@@ -287,7 +287,7 @@ function NuevoProducto({ categorias }: { categorias: CategoriaPanel[] }) {
           <div className={e.rejillaCampos}>
             <div>
               <label className={e.etiqueta} htmlFor="nuevo-nombre">
-                Nombre
+                Name
               </label>
               <input
                 className={e.campo}
@@ -301,10 +301,10 @@ function NuevoProducto({ categorias }: { categorias: CategoriaPanel[] }) {
 
             <div>
               <label className={e.etiqueta} htmlFor="nuevo-cat">
-                Categoría
+                Category
               </label>
               <select className={e.select} id="nuevo-cat" name="categoria_id" defaultValue="">
-                <option value="">Sin categoría</option>
+                <option value="">No category</option>
                 {categorias.map((cat) => (
                   <option key={cat.id} value={cat.id}>
                     {cat.nombreEs}
@@ -315,7 +315,7 @@ function NuevoProducto({ categorias }: { categorias: CategoriaPanel[] }) {
 
             <div>
               <label className={e.etiqueta} htmlFor="nuevo-tec">
-                Técnica
+                Technique
               </label>
               <input
                 className={e.campo}
@@ -323,7 +323,7 @@ function NuevoProducto({ categorias }: { categorias: CategoriaPanel[] }) {
                 name="tecnica"
                 list="tecnicas-nuevo"
                 maxLength={80}
-                placeholder="Impresión 3D"
+                placeholder="3D printing"
               />
               <datalist id="tecnicas-nuevo">
                 {tecnicas.map((tec) => (
@@ -334,7 +334,7 @@ function NuevoProducto({ categorias }: { categorias: CategoriaPanel[] }) {
 
             <div className={e.completo}>
               <label className={e.etiqueta} htmlFor="nuevo-des">
-                Descripción
+                Description
               </label>
               <textarea
                 className={e.area}
@@ -347,13 +347,13 @@ function NuevoProducto({ categorias }: { categorias: CategoriaPanel[] }) {
           </div>
 
           <p className={p.explicacion}>
-            Se crea visible y sin foto. En cuanto lo guardes aparecerá en la lista de
-            arriba y podrás subirle las fotos.
+            It is created visible and without a photo. As soon as you save it, it shows
+            in the list above and you can upload its photos.
           </p>
 
           <div className={e.acciones}>
             <button type="submit" className={e.boton}>
-              Crear producto
+              Create product
             </button>
           </div>
         </form>
@@ -369,12 +369,12 @@ function FotosDestacado({ producto }: { producto: ProductoPanel }) {
   return (
     <div style={{ marginBottom: 22 }}>
       <div className={e.etiqueta} style={{ marginBottom: 4 }}>
-        Fotos
+        Photos
       </div>
       <p className={p.explicacion} style={{ marginBottom: 12 }}>
         {producto.fotos.length === 0
-          ? 'Sin fotos, en la web sale el texto «foto pendiente».'
-          : 'La marcada como portada es la que se ve en la página principal y en el catálogo.'}
+          ? 'With no photos, the site shows the words “photo pending”.'
+          : 'The one marked as cover is what shows on the home page and in the catalog.'}
       </p>
 
       <div className={f.tira}>
@@ -385,7 +385,7 @@ function FotosDestacado({ producto }: { producto: ProductoPanel }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={foto.url} alt="" />
 
-            {foto.esPortada && <span className={f.insignia}>Portada</span>}
+            {foto.esPortada && <span className={f.insignia}>Cover</span>}
 
             <div className={f.acciones}>
               {!foto.esPortada && (
@@ -394,7 +394,7 @@ function FotosDestacado({ producto }: { producto: ProductoPanel }) {
                   <input type="hidden" name="producto_id" value={producto.id} />
                   <input type="hidden" name="foto_id" value={foto.id} />
                   <button type="submit" className={f.accion}>
-                    Hacer portada
+                    Make cover
                   </button>
                 </form>
               )}
@@ -404,7 +404,7 @@ function FotosDestacado({ producto }: { producto: ProductoPanel }) {
                 <input type="hidden" name="producto_id" value={producto.id} />
                 <input type="hidden" name="foto_id" value={foto.id} />
                 <button type="submit" className={`${f.accion} ${f.accionPeligro}`}>
-                  Quitar
+                  Remove
                 </button>
               </form>
             </div>
@@ -420,10 +420,10 @@ function FotosDestacado({ producto }: { producto: ProductoPanel }) {
           urlActual={null}
           etiqueta={
             producto.fotos.length === 0
-              ? 'Sube la primera foto: será la portada'
-              : 'Añadir otra foto'
+              ? 'Upload the first photo: it will be the cover'
+              : 'Add another photo'
           }
-          textoVacio="Añadir foto"
+          textoVacio="Add photo"
         />
       </div>
     </div>
@@ -463,7 +463,7 @@ function TextosDestacado({
       <div className={e.rejillaCampos}>
         <div>
           <label className={e.etiqueta} htmlFor={`nom-${producto.id}`}>
-            Nombre
+            Name
           </label>
           <input
             className={e.campo}
@@ -480,7 +480,7 @@ function TextosDestacado({
             etiqueta que no cuadra desaparezca sin inventarse una categoría. */}
         <div>
           <label className={e.etiqueta} htmlFor={`cat-${producto.id}`}>
-            Categoría
+            Category
           </label>
           <select
             className={e.select}
@@ -488,7 +488,7 @@ function TextosDestacado({
             name="categoria_id"
             defaultValue={producto.categoriaId ?? ''}
           >
-            <option value="">Sin categoría (no sale la etiqueta)</option>
+            <option value="">No category (the label is not shown)</option>
             {categorias.map((cat) => (
               <option key={cat.id} value={cat.id}>
                 {cat.nombreEs}
@@ -499,7 +499,7 @@ function TextosDestacado({
 
         <div>
           <label className={e.etiqueta} htmlFor={`tec-${producto.id}`}>
-            Técnica
+            Technique
           </label>
           <input
             className={e.campo}
@@ -508,7 +508,7 @@ function TextosDestacado({
             list={`tecnicas-${producto.id}`}
             maxLength={80}
             defaultValue={producto.tecnica ?? ''}
-            placeholder="Déjalo vacío para que no salga"
+            placeholder="Leave it empty so it is not shown"
           />
           <datalist id={`tecnicas-${producto.id}`}>
             {tecnicas.map((t) => (
@@ -519,7 +519,7 @@ function TextosDestacado({
 
         <div className={e.completo}>
           <label className={e.etiqueta} htmlFor={`des-${producto.id}`}>
-            Descripción
+            Description
           </label>
           <textarea
             className={e.area}
@@ -535,7 +535,7 @@ function TextosDestacado({
 
       <div className={e.acciones}>
         <button type="submit" className={e.boton}>
-          Guardar textos
+          Save texts
         </button>
       </div>
     </form>
@@ -587,7 +587,7 @@ function Textos({ bloque }: { bloque: BloquePanel }) {
 
       <div className={e.acciones}>
         <button type="submit" className={e.boton}>
-          Guardar textos
+          Save texts
         </button>
       </div>
     </form>
@@ -636,18 +636,18 @@ export default async function InicioPanel({
 
       <div className={e.cabeceraPantalla}>
         <div>
-          <span className={e.antetituloPantalla}>Inicio</span>
-          <h1 className={e.tituloPantalla}>La página principal</h1>
+          <span className={e.antetituloPantalla}>Home</span>
+          <h1 className={e.tituloPantalla}>The home page</h1>
           <p className={e.pistaPantalla}>
-            Las secciones están en el mismo orden en que se ven en la web. Los cambios
-            aparecen en el sitio en unos minutos.
+            The sections are in the same order you see them on the site. Changes appear
+            there within a few minutes.
             <br />
-            Escribe en inglés: es el idioma en el que se publica la web.
+            Write in English: it is the language the site is published in.
           </p>
         </div>
 
         <Link href="/" target="_blank" rel="noopener noreferrer" className={e.botonTenue}>
-          Ver la web
+          See the site
         </Link>
       </div>
 
@@ -704,9 +704,9 @@ export default async function InicioPanel({
                 <Cabecera nombre={seccion.nombre} posicion={posicion} />
                 <div className={e.tarjetaPad}>
                   <p className={p.explicacion}>
-                    Esta sección todavía no está en la base de datos, así que la web muestra
-                    los valores de ejemplo. Ejecuta <code>supabase/contenido-inicial.sql</code>{' '}
-                    en Supabase para poder editarla.
+                    This section is not in the database yet, so the site shows the sample
+                    values. Run <code>supabase/contenido-inicial.sql</code> in Supabase to be
+                    able to edit it.
                   </p>
                 </div>
               </section>
@@ -725,7 +725,7 @@ export default async function InicioPanel({
                 {seccion.imagenes && seccion.imagenes.length > 0 && (
                   <div style={{ marginBottom: 26 }}>
                     <div className={e.etiqueta} style={{ marginBottom: 10 }}>
-                      {seccion.imagenes.length === 1 ? 'Imagen' : 'Imágenes'}
+                      {seccion.imagenes.length === 1 ? 'Image' : 'Images'}
                     </div>
 
                     <div className={s.rejilla}>

@@ -37,11 +37,11 @@ export type TipoMedia = 'imagen' | 'video'
 
 /** Etiquetas visibles, para no repetir el mapeo por toda la interfaz. */
 export const ETIQUETA_ESTADO: Record<EstadoPedido, string> = {
-  nuevo: 'Nuevo',
-  en_revision: 'En revisión',
-  en_produccion: 'En producción',
-  entregado: 'Entregado',
-  cancelado: 'Cancelado',
+  nuevo: 'New',
+  en_revision: 'In review',
+  en_produccion: 'In production',
+  entregado: 'Delivered',
+  cancelado: 'Canceled',
 }
 
 export const ETIQUETA_TIPO: Record<TipoProducto, string> = {
@@ -50,9 +50,9 @@ export const ETIQUETA_TIPO: Record<TipoProducto, string> = {
 }
 
 export const ETIQUETA_ENTREGA: Record<MetodoEntrega, string> = {
-  envio_nacional: 'Envío nacional',
-  retiro_taller: 'Retiro en taller',
-  entrega_local: 'Entrega local coordinada',
+  envio_nacional: 'Nationwide shipping',
+  retiro_taller: 'Pickup at the workshop',
+  entrega_local: 'Arranged local delivery',
 }
 
 /** Colores de cada estado en el panel, tal como los define la maqueta. */

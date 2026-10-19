@@ -5,7 +5,7 @@ import Aviso from '@/componentes/panel/Aviso'
 import c from '../catalogo/Catalogo.module.css'
 import e from '../Panel.module.css'
 
-export const metadata = { title: 'Preguntas frecuentes' }
+export const metadata = { title: 'FAQ' }
 
 function FormularioPregunta({ pregunta }: { pregunta?: FaqPanel }) {
   const prefijo = pregunta?.id ?? 'nueva'
@@ -26,7 +26,7 @@ function FormularioPregunta({ pregunta }: { pregunta?: FaqPanel }) {
             required
             maxLength={300}
             defaultValue={pregunta?.preguntaEs}
-            placeholder="¿Cuánto tarda un pedido?"
+            placeholder="How long does an order take?"
           />
         </div>
 
@@ -46,7 +46,7 @@ function FormularioPregunta({ pregunta }: { pregunta?: FaqPanel }) {
 
         <div>
           <label className={e.etiqueta} htmlFor={`orden-${prefijo}`}>
-            Orden
+            Order
           </label>
           <input
             className={e.campo}
@@ -60,7 +60,7 @@ function FormularioPregunta({ pregunta }: { pregunta?: FaqPanel }) {
 
         <div>
           <label className={e.etiqueta} htmlFor={`visible-${prefijo}`}>
-            Visibilidad
+            Visibility
           </label>
           <select
             className={e.select}
@@ -68,15 +68,15 @@ function FormularioPregunta({ pregunta }: { pregunta?: FaqPanel }) {
             name="visible"
             defaultValue={pregunta?.visible === false ? 'false' : 'true'}
           >
-            <option value="true">Se muestra en la web</option>
-            <option value="false">Oculta</option>
+            <option value="true">Shown on the site</option>
+            <option value="false">Hidden</option>
           </select>
         </div>
       </div>
 
       <div className={e.acciones}>
         <button type="submit" className={e.boton}>
-          {pregunta ? 'Guardar cambios' : 'Añadir pregunta'}
+          {pregunta ? 'Save changes' : 'Add question'}
         </button>
       </div>
     </form>
@@ -104,13 +104,13 @@ export default async function PreguntasPanel({
 
       <div className={e.cabeceraPantalla}>
         <div>
-          <span className={e.antetituloPantalla}>Contenido</span>
-          <h1 className={e.tituloPantalla}>Preguntas frecuentes</h1>
+          <span className={e.antetituloPantalla}>Content</span>
+          <h1 className={e.tituloPantalla}>FAQ</h1>
           <p className={e.pistaPantalla}>
             Añade, reordena o elimina preguntas. El orden controla cómo se listan en la
             portada.
             <br />
-            Escribe en inglés: es el idioma en el que se publica la web.
+            Write in English: it is the language the site is published in.
           </p>
         </div>
       </div>
@@ -123,7 +123,7 @@ export default async function PreguntasPanel({
       </details>
 
       {preguntas.length === 0 ? (
-        <div className={e.vacio}>Todavía no hay preguntas publicadas.</div>
+        <div className={e.vacio}>No questions published yet.</div>
       ) : (
         <div className={c.tabla}>
           {preguntas.map((pregunta) => (
@@ -143,18 +143,18 @@ export default async function PreguntasPanel({
                   <div className={c.meta}>{pregunta.respuestaEs.slice(0, 110)}…</div>
                 </div>
 
-                <span className={c.celda}>{pregunta.visible ? 'Visible' : 'Oculta'}</span>
+                <span className={c.celda}>{pregunta.visible ? 'Visible' : 'Hidden'}</span>
               </div>
 
               <details>
-                <summary className={c.filaEditar}>Editar pregunta</summary>
+                <summary className={c.filaEditar}>Edit question</summary>
                 <div className={c.editorCuerpo}>
                   <FormularioPregunta pregunta={pregunta} />
 
                   <form action={eliminarPregunta} style={{ marginTop: 20 }}>
                     <input type="hidden" name="id" value={pregunta.id} />
                     <button type="submit" className={e.botonPeligro}>
-                      Eliminar pregunta
+                      Delete question
                     </button>
                   </form>
                 </div>

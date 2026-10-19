@@ -4,7 +4,7 @@ import SinDatos from '@/componentes/panel/SinDatos'
 import Aviso from '@/componentes/panel/Aviso'
 import e from '../Panel.module.css'
 
-export const metadata = { title: 'Contacto y ajustes' }
+export const metadata = { title: 'Contact & settings' }
 
 interface Contacto {
   email?: string
@@ -73,11 +73,10 @@ export default async function AjustesPanel({
 
       <div className={e.cabeceraPantalla}>
         <div>
-          <span className={e.antetituloPantalla}>Ajustes</span>
-          <h1 className={e.tituloPantalla}>Contacto y notificaciones</h1>
+          <span className={e.antetituloPantalla}>Settings</span>
+          <h1 className={e.tituloPantalla}>Contact and notifications</h1>
           <p className={e.pistaPantalla}>
-            Datos que aparecen en el pie de página del sitio y a dónde llegan los avisos de
-            pedidos nuevos.
+            What shows in the site footer, and where notices about new orders are sent.
           </p>
         </div>
       </div>
@@ -92,7 +91,7 @@ export default async function AjustesPanel({
                 color: 'var(--negro)',
               }}
             >
-              Contacto público
+              Public contact
             </h2>
             <p
               style={{
@@ -108,7 +107,7 @@ export default async function AjustesPanel({
               <div className={e.rejillaCampos}>
                 <div>
                   <label className={e.etiqueta} htmlFor="email">
-                    Correo electrónico
+                    Email
                   </label>
                   <input
                     className={e.campo}
@@ -122,7 +121,7 @@ export default async function AjustesPanel({
 
                 <div>
                   <label className={e.etiqueta} htmlFor="telefono">
-                    Teléfono
+                    Phone
                   </label>
                   <input
                     className={e.campo}
@@ -148,34 +147,34 @@ export default async function AjustesPanel({
 
                 <div>
                   <label className={e.etiqueta} htmlFor="ciudad">
-                    Ciudad
+                    City
                   </label>
                   <input
                     className={e.campo}
                     id="ciudad"
                     name="ciudad"
                     defaultValue={contacto.ciudad ?? ''}
-                    placeholder="Estados Unidos"
+                    placeholder="United States"
                   />
                 </div>
 
                 <div className={e.completo}>
                   <label className={e.etiqueta} htmlFor="horario">
-                    Horario de atención
+                    Opening hours
                   </label>
                   <input
                     className={e.campo}
                     id="horario"
                     name="horario"
                     defaultValue={contacto.horario ?? ''}
-                    placeholder="Lun a Vie 9:00–18:00 · Sáb 9:00–13:00"
+                    placeholder="Mon to Fri 9:00–18:00 · Sat 9:00–13:00"
                   />
                 </div>
               </div>
 
               <div className={e.acciones}>
                 <button type="submit" className={e.boton}>
-                  Guardar contacto
+                  Save contact
                 </button>
               </div>
             </form>
@@ -191,7 +190,7 @@ export default async function AjustesPanel({
                 color: 'var(--negro)',
               }}
             >
-              Notificaciones internas
+              Internal notifications
             </h2>
             <p
               style={{
@@ -200,12 +199,12 @@ export default async function AjustesPanel({
                 color: '#8a8a8a',
               }}
             >
-              Privado: esta lista nunca sale en la web.
+              Private: this list never shows on the site.
             </p>
 
             <form action={guardarNotificaciones}>
               <label className={e.etiqueta} htmlFor="destinatarios">
-                Correos que reciben los avisos
+                Emails that receive the notices
               </label>
               <textarea
                 className={e.area}
@@ -228,24 +227,24 @@ export default async function AjustesPanel({
               <div style={{ marginTop: 20 }}>
                 <Casilla
                   nombre="avisar_pedido_nuevo"
-                  etiqueta="Avisar cuando llegue un pedido nuevo"
+                  etiqueta="Notify when a new order arrives"
                   marcada={avisos.avisar_pedido_nuevo}
                 />
                 <Casilla
                   nombre="avisar_resumen_diario"
-                  etiqueta="Enviar un resumen diario de la bandeja"
+                  etiqueta="Send a daily summary of the inbox"
                   marcada={avisos.avisar_resumen_diario}
                 />
                 <Casilla
                   nombre="avisar_stock_bajo"
-                  etiqueta="Avisar cuando un producto baje de stock"
+                  etiqueta="Notify when a product runs low on stock"
                   marcada={avisos.avisar_stock_bajo}
                 />
               </div>
 
               <div className={e.acciones}>
                 <button type="submit" className={e.boton}>
-                  Guardar notificaciones
+                  Save notifications
                 </button>
               </div>
             </form>

@@ -19,7 +19,7 @@ import c from '../catalogo/Catalogo.module.css'
 import f from '../catalogo/Fotos.module.css'
 import e from '../Panel.module.css'
 
-export const metadata = { title: 'Categorías' }
+export const metadata = { title: 'Categories' }
 
 interface Categoria {
   id: string
@@ -63,20 +63,20 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
       {categoria ? (
         <div style={{ marginBottom: 20 }}>
           <div className={e.etiqueta} style={{ marginBottom: 10 }}>
-            Foto de portada
+            Cover photo
           </div>
           <SubirImagen
             bucket="productos"
             accion={guardarFotoCategoria}
             campos={{ volver: volverA(categoria.id), id: categoria.id }}
             urlActual={categoria.imagen}
-            etiqueta="Se ve en la portada y en el catálogo"
+            etiqueta="Shown on the home page and in the catalog"
             alQuitar={quitarFotoCategoria}
           />
         </div>
       ) : (
         <p style={{ margin: '0 0 18px', ...NOTA }}>
-          Crea primero la categoría; después podrás subirle la foto.
+          Create the category first; then you can upload its photo.
         </p>
       )}
 
@@ -91,7 +91,7 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
       <div className={e.rejillaCampos}>
         <div>
           <label className={e.etiqueta} htmlFor={`es-${prefijo}`}>
-            Nombre en español
+            Name
           </label>
           <input
             className={e.campo}
@@ -100,7 +100,7 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
             required
             maxLength={120}
             defaultValue={categoria?.nombreEs}
-            placeholder="Termos y botellas"
+            placeholder="Tumblers & bottles"
           />
         </div>
 
@@ -109,7 +109,7 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
             explicarla, "My 3D Corner" sí. */}
         <div className={e.completo}>
           <label className={e.etiqueta} htmlFor={`des-${prefijo}`}>
-            Descripción, bajo el título
+            Description, under the title
           </label>
           <textarea
             className={e.area}
@@ -118,13 +118,13 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
             rows={2}
             maxLength={400}
             defaultValue={categoria?.descripcionEs ?? ''}
-            placeholder="Un rincón lleno de creatividad, accesorios originales y pequeños detalles impresos en 3D."
+            placeholder="A corner full of creativity, original accessories and small details printed in 3D."
           />
         </div>
 
         <div>
           <label className={e.etiqueta} htmlFor={`orden-${prefijo}`}>
-            Orden en la web
+            Order on the site
           </label>
           <input
             className={e.campo}
@@ -138,7 +138,7 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
 
         <div>
           <label className={e.etiqueta} htmlFor={`visible-${prefijo}`}>
-            Visibilidad
+            Visibility
           </label>
           <select
             className={e.select}
@@ -146,8 +146,8 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
             name="visible"
             defaultValue={categoria?.visible === false ? 'false' : 'true'}
           >
-            <option value="true">Se muestra en la web</option>
-            <option value="false">Oculta</option>
+            <option value="true">Shown on the site</option>
+            <option value="false">Hidden</option>
           </select>
         </div>
 
@@ -160,7 +160,7 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
 
       <div className={e.acciones}>
         <button type="submit" className={e.boton}>
-          {categoria ? 'Guardar cambios' : 'Crear categoría'}
+          {categoria ? 'Save changes' : 'Create category'}
         </button>
       </div>
       </form>
@@ -188,12 +188,12 @@ function FotosSubcategoria({
   return (
     <div style={{ marginBottom: 20 }}>
       <div className={e.etiqueta} style={{ marginBottom: 4 }}>
-        Fotos
+        Photos
       </div>
       <p style={{ margin: '0 0 12px', ...NOTA, fontSize: 11 }}>
         {sub.fotos.length === 0
-          ? 'Sin fotos, en la web sale solo el nombre.'
-          : 'La marcada como portada es la que se ve en la tarjeta de la categoría. Las demás salen al entrar en la subcategoría.'}
+          ? 'With no photos, the site shows only the name.'
+          : 'The one marked as cover shows on the category card. The rest show when you open the subcategory.'}
       </p>
 
       <div className={f.tira}>
@@ -204,7 +204,7 @@ function FotosSubcategoria({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={foto.url} alt="" />
 
-            {foto.esPortada && <span className={f.insignia}>Portada</span>}
+            {foto.esPortada && <span className={f.insignia}>Cover</span>}
 
             <div className={f.acciones}>
               {!foto.esPortada && (
@@ -213,7 +213,7 @@ function FotosSubcategoria({
                   <input type="hidden" name="subcategoria_id" value={sub.id} />
                   <input type="hidden" name="foto_id" value={foto.id} />
                   <button type="submit" className={f.accion}>
-                    Hacer portada
+                    Make cover
                   </button>
                 </form>
               )}
@@ -223,7 +223,7 @@ function FotosSubcategoria({
                 <input type="hidden" name="subcategoria_id" value={sub.id} />
                 <input type="hidden" name="foto_id" value={foto.id} />
                 <button type="submit" className={`${f.accion} ${f.accionPeligro}`}>
-                  Quitar
+                  Remove
                 </button>
               </form>
             </div>
@@ -239,10 +239,10 @@ function FotosSubcategoria({
           urlActual={null}
           etiqueta={
             sub.fotos.length === 0
-              ? 'Sube la primera foto: será la portada'
-              : 'Añadir otra foto'
+              ? 'Upload the first photo: it will be the cover'
+              : 'Add another photo'
           }
-          textoVacio="Añadir foto"
+          textoVacio="Add photo"
         />
       </div>
     </div>
@@ -271,10 +271,10 @@ function FormularioSubcategoria({
         <FotosSubcategoria sub={sub} volver={volverA(categoriaId, sub.id)} />
       ) : (
         <p style={{ margin: '0 0 16px', ...NOTA }}>
-          <strong style={{ color: '#6d6d6d' }}>Las fotos van después.</strong> Cada foto
-          es una fila que apunta a esta subcategoría, así que hasta que exista no hay a
-          dónde apuntar. En cuanto le des a «Crear subcategoría» volverás aquí mismo,
-          abierta, con el botón para subirlas.
+          <strong style={{ color: '#6d6d6d' }}>Photos come after.</strong> Each photo is
+          a row pointing at this subcategory, so until it exists there is nothing to point
+          at. As soon as you press “Create subcategory” you come back right here, open, with
+          the button to upload them.
         </p>
       )}
 
@@ -289,7 +289,7 @@ function FormularioSubcategoria({
         <div className={e.rejillaCampos}>
           <div>
             <label className={e.etiqueta} htmlFor={`sub-es-${prefijo}`}>
-              Nombre en español
+              Name
             </label>
             <input
               className={e.campo}
@@ -298,13 +298,13 @@ function FormularioSubcategoria({
               required
               maxLength={120}
               defaultValue={sub?.nombreEs}
-              placeholder="Bordado"
+              placeholder="Embroidery"
             />
           </div>
 
           <div className={e.completo}>
             <label className={e.etiqueta} htmlFor={`sub-des-${prefijo}`}>
-              Descripción en español
+              Description
             </label>
             <textarea
               className={e.area}
@@ -313,13 +313,13 @@ function FormularioSubcategoria({
               rows={2}
               maxLength={400}
               defaultValue={sub?.descripcionEs ?? ''}
-              placeholder="Hilo cosido a la prenda. Aguanta lavados y no se despega."
+              placeholder="Thread stitched into the fabric. Survives washing and never peels."
             />
           </div>
 
           <div>
             <label className={e.etiqueta} htmlFor={`sub-orden-${prefijo}`}>
-              Orden
+              Order
             </label>
             <input
               className={e.campo}
@@ -333,7 +333,7 @@ function FormularioSubcategoria({
 
           <div>
             <label className={e.etiqueta} htmlFor={`sub-visible-${prefijo}`}>
-              Visibilidad
+              Visibility
             </label>
             <select
               className={e.select}
@@ -341,8 +341,8 @@ function FormularioSubcategoria({
               name="visible"
               defaultValue={sub?.visible === false ? 'false' : 'true'}
             >
-              <option value="true">Se muestra en la web</option>
-              <option value="false">Oculta</option>
+              <option value="true">Shown on the site</option>
+              <option value="false">Hidden</option>
             </select>
           </div>
 
@@ -350,7 +350,7 @@ function FormularioSubcategoria({
 
         <div className={e.acciones}>
           <button type="submit" className={e.boton}>
-            {sub ? 'Guardar subcategoría' : 'Crear subcategoría'}
+            {sub ? 'Save subcategory' : 'Create subcategory'}
           </button>
         </div>
       </form>
@@ -360,7 +360,7 @@ function FormularioSubcategoria({
           <input type="hidden" name="volver" value={volverA(categoriaId)} />
           <input type="hidden" name="id" value={sub.id} />
           <button type="submit" className={e.botonTenue}>
-            Eliminar subcategoría
+            Delete subcategory
           </button>
         </form>
       )}
@@ -379,23 +379,23 @@ function Subcategorias({
   return (
     <div style={{ marginTop: 26, paddingTop: 22, borderTop: '1px solid rgba(0,0,0,.08)' }}>
       <div className={e.etiqueta} style={{ marginBottom: 6 }}>
-        Subcategorías
+        Subcategories
       </div>
       <p style={{ margin: '0 0 16px', ...NOTA }}>
-        Con qué se hace lo de esta categoría: sublimación, DTF, bordado, grabado láser…
-        En la web salen como tarjetas con su foto y su texto al abrir la categoría, y al
-        pulsar una se filtran los productos hechos con esa técnica. Para subirle fotos a
-        una, pulsa su número de fotos en la lista de abajo.
+        How the things in this category are made: sublimation, DTF, embroidery, laser
+        engraving… On the site they show as cards with their photo and text when the
+        category is opened, and pressing one filters the products made with that
+        technique. To upload photos to one, press its photo count in the list below.
         <br />
-        <strong style={{ color: '#6d6d6d' }}>Ojo al cambiar un nombre:</strong> es el
-        nombre lo que une la subcategoría con sus productos. Si aquí pone «Bordado» y lo
-        cambias a «Bordado premium», los productos que decían «Bordado» dejan de salir al
-        filtrar hasta que les cambies la técnica en Catálogo.
+        <strong style={{ color: '#6d6d6d' }}>Careful when renaming:</strong> the name is
+        what ties a subcategory to its products. If this says “Embroidery” and you change
+        it to “Premium embroidery”, the products that said “Embroidery” stop showing when
+        filtering until you change their technique in Catalog.
       </p>
 
       {categoria.subcategorias.length === 0 ? (
         <p style={{ margin: '0 0 14px', ...NOTA }}>
-          Esta categoría todavía no tiene subcategorías.
+          This category has no subcategories yet.
         </p>
       ) : (
         <div className={c.tabla} style={{ marginBottom: 14 }}>
@@ -409,8 +409,8 @@ function Subcategorias({
                 <div style={{ minWidth: 0 }}>
                   <div className={c.nombre}>{sub.nombreEs}</div>
                   <div className={c.meta}>
-                    {sub.nombreEn ?? 'sin traducción'}
-                    {sub.descripcionEs ? '' : ' · sin descripción'}
+                    {sub.nombreEn ?? 'no translation'}
+                    {sub.descripcionEs ? '' : ' · no description'}
                   </div>
                 </div>
 
@@ -424,18 +424,18 @@ function Subcategorias({
                   className={sub.fotos.length === 0 ? c.pedirFoto : c.verFotos}
                 >
                   {sub.fotos.length === 0
-                    ? '+ Añadir fotos'
+                    ? '+ Add photos'
                     : sub.fotos.length === 1
-                      ? '1 foto'
-                      : `${sub.fotos.length} fotos`}
+                      ? '1 photo'
+                      : `${sub.fotos.length} photos`}
                 </a>
-                <span className={c.celda}>Orden {sub.orden}</span>
-                <span className={c.celda}>{sub.visible ? 'Visible' : 'Oculta'}</span>
+                <span className={c.celda}>Order {sub.orden}</span>
+                <span className={c.celda}>{sub.visible ? 'Visible' : 'Hidden'}</span>
               </div>
 
               <details id={`sub-${sub.id}`} open={abierta === sub.id}>
                 <summary className={c.filaEditar}>
-                  Editar subcategoría: fotos, nombre y descripción
+                  Edit subcategory: photos, name and description
                 </summary>
                 <div className={c.editorCuerpo}>
                   <FormularioSubcategoria categoriaId={categoria.id} sub={sub} />
@@ -447,7 +447,7 @@ function Subcategorias({
       )}
 
       <details className={c.nuevo}>
-        <summary className={c.nuevoResumen}>+ Nueva subcategoría</summary>
+        <summary className={c.nuevoResumen}>+ New subcategory</summary>
         <div
           className={c.editorCuerpo}
           style={{ marginTop: 12, border: '1px solid rgba(0,0,0,.08)' }}
@@ -494,19 +494,19 @@ export default async function CategoriasPanel({
 
       <div className={e.cabeceraPantalla}>
         <div>
-          <span className={e.antetituloPantalla}>Catálogo</span>
-          <h1 className={e.tituloPantalla}>Categorías</h1>
+          <span className={e.antetituloPantalla}>Catalog</span>
+          <h1 className={e.tituloPantalla}>Categories</h1>
           <p className={e.pistaPantalla}>
-            Nombre, foto de portada, orden en el que aparecen en la web y las
-            subcategorías de cada una con su propia foto y descripción.
+            Name, cover photo, the order they appear in on the site, and each one's
+            subcategories with their own photo and description.
             <br />
-            Escribe en inglés: es el idioma en el que se publica la web.
+            Write in English: it is the language the site is published in.
           </p>
         </div>
       </div>
 
       <details className={c.nuevo}>
-        <summary className={c.nuevoResumen}>+ Nueva categoría</summary>
+        <summary className={c.nuevoResumen}>+ New category</summary>
         <div className={c.editorCuerpo} style={{ marginTop: 12, border: '1px solid rgba(0,0,0,.08)' }}>
           <FormularioCategoria />
         </div>
@@ -514,7 +514,7 @@ export default async function CategoriasPanel({
 
       {categorias.length === 0 ? (
         <div className={e.vacio}>
-          Todavía no hay categorías. Crea la primera para poder clasificar los productos.
+          No categories yet. Create the first one so products can be grouped.
         </div>
       ) : (
         <div className={c.tabla}>
@@ -528,16 +528,16 @@ export default async function CategoriasPanel({
                 <div style={{ minWidth: 0 }}>
                   <div className={c.nombre}>{cat.nombreEs}</div>
                   <div className={c.meta}>
-                    {cat.nombreEn ?? 'sin traducción'} · {cat.slug}
+                    {cat.slug}
                     {cat.subcategorias.length > 0 && (
                       <> · {cat.subcategorias.map((s) => s.nombreEs).join(', ')}</>
                     )}
                   </div>
                 </div>
 
-                <span className={c.celda}>{cat.productos} productos</span>
-                <span className={c.celda}>Orden {cat.orden}</span>
-                <span className={c.celda}>{cat.visible ? 'Visible' : 'Oculta'}</span>
+                <span className={c.celda}>{cat.productos} products</span>
+                <span className={c.celda}>Order {cat.orden}</span>
+                <span className={c.celda}>{cat.visible ? 'Visible' : 'Hidden'}</span>
               </div>
 
               {/* Abierta si es la que estabas editando. Con una subcategoría
@@ -548,7 +548,7 @@ export default async function CategoriasPanel({
                 open={abierta === cat.id || cat.subcategorias.some((s) => s.id === subAbierta)}
               >
                 <summary className={c.filaEditar}>
-                  Editar categoría y subcategorías
+                  Edit category and subcategories
                 </summary>
                 <div className={c.editorCuerpo}>
                   <FormularioCategoria categoria={cat} />
@@ -558,7 +558,7 @@ export default async function CategoriasPanel({
                   <form action={eliminarCategoria} style={{ marginTop: 26 }}>
                     <input type="hidden" name="id" value={cat.id} />
                     <button type="submit" className={e.botonPeligro}>
-                      Eliminar categoría
+                      Delete category
                     </button>
                     <p style={{ marginTop: 10, ...NOTA, fontSize: 11 }}>
                       Los {cat.productos} productos no se borran: quedan sin categoría.

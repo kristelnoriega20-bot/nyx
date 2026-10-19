@@ -9,7 +9,7 @@ import Volver from './Volver'
 import e from './Panel.module.css'
 
 export const metadata: Metadata = {
-  title: { default: 'Panel', template: '%s · Panel NYX' },
+  title: { default: 'Panel', template: '%s · NYX Panel' },
   robots: { index: false, follow: false },
 }
 
@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic'
 export default async function LayoutPanel({ children }: { children: React.ReactNode }) {
   // Si la base no responde, el panel sigue navegable y es cada pantalla la que
   // explica el problema; la barra lateral no debe tumbar toda la sección.
-  let nombre = 'Equipo NYX'
+  let nombre = 'NYX team'
   let rol = 'editor'
   let nuevos = 0
 
@@ -39,7 +39,7 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
           <Image src="/assets/nyx-logo-dark.png" alt="NYX" width={110} height={34} />
           <div>
             <div className={e.marcaTexto}>Panel</div>
-            <div className={e.marcaSub}>Administración</div>
+            <div className={e.marcaSub}>Admin</div>
           </div>
         </div>
 
@@ -55,16 +55,16 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
               secciones: ese menú sigue el recorrido de la web, y la contraseña
               no forma parte de la web. */}
           <Link href="/panel/cuenta" className={e.enlaceSecundario}>
-            Tu cuenta
+            Your account
           </Link>
 
           <Link href="/" className={e.enlaceSecundario}>
-            Ver el sitio
+            See the site
           </Link>
 
           <form action={cerrarSesion}>
             <button type="submit" className={e.enlaceSecundario} style={{ width: '100%' }}>
-              Cerrar sesión
+              Sign out
             </button>
           </form>
         </div>

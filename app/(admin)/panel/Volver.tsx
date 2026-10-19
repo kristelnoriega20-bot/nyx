@@ -44,7 +44,7 @@ export default function Volver() {
           strokeLinejoin="round"
         />
       </svg>
-      Volver
+      Back
     </button>
   )
 }

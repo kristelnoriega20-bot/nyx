@@ -11,7 +11,7 @@ function BotonEntrar() {
   const { pending } = useFormStatus()
   return (
     <button type="submit" className={e.entrar} disabled={pending}>
-      {pending ? 'Entrando…' : 'Entrar al panel'}
+      {pending ? 'Signing in…' : 'Sign in'}
     </button>
   )
 }
@@ -31,8 +31,8 @@ export default function Acceso({ volver }: { volver: string }) {
           priority
         />
 
-        <div className={e.antetituloAcceso}>Acceso privado</div>
-        <h1 className={e.titulo}>Panel de administración</h1>
+        <div className={e.antetituloAcceso}>Private access</div>
+        <h1 className={e.titulo}>Admin panel</h1>
         <p className={e.subtitulo}>
           Pedidos, catálogo y contenido del sitio. Solo para el equipo de NYX.
         </p>
@@ -46,7 +46,7 @@ export default function Acceso({ volver }: { volver: string }) {
 
           <div>
             <label className={e.etiqueta} htmlFor="email">
-              Correo electrónico
+              Email
             </label>
             <input
               className={e.campo}
@@ -61,7 +61,7 @@ export default function Acceso({ volver }: { volver: string }) {
 
           <div>
             <label className={e.etiqueta} htmlFor="password">
-              Contraseña
+              Password
             </label>
             <input
               className={e.campo}

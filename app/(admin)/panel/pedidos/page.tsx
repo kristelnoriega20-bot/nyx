@@ -20,14 +20,14 @@ import Aviso from '@/componentes/panel/Aviso'
 import p from './Pedidos.module.css'
 import e from '../Panel.module.css'
 
-export const metadata = { title: 'Pedidos' }
+export const metadata = { title: 'Orders' }
 
 const FILTROS: { id: string; etiqueta: string }[] = [
-  { id: 'todos', etiqueta: 'Todos' },
-  { id: 'nuevo', etiqueta: 'Nuevos' },
-  { id: 'en_revision', etiqueta: 'En revisión' },
-  { id: 'en_produccion', etiqueta: 'En producción' },
-  { id: 'entregado', etiqueta: 'Entregados' },
+  { id: 'todos', etiqueta: 'All' },
+  { id: 'nuevo', etiqueta: 'New' },
+  { id: 'en_revision', etiqueta: 'In review' },
+  { id: 'en_produccion', etiqueta: 'In production' },
+  { id: 'entregado', etiqueta: 'Delivered' },
 ]
 
 const ESTADOS_ORDENADOS: EstadoPedido[] = [
@@ -62,7 +62,7 @@ async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string
       <div className={p.detalleCabecera}>
         <div>
           <span className={p.referencia}>{pedido.ref}</span>
-          <h2 className={p.detalleTitulo}>{pedido.cliente?.nombre ?? 'Cliente sin nombre'}</h2>
+          <h2 className={p.detalleTitulo}>{pedido.cliente?.nombre ?? 'Customer without a name'}</h2>
           <div className={p.contacto}>
             {pedido.cliente?.empresa && <>{pedido.cliente.empresa}<br /></>}
             {pedido.cliente?.email && (
@@ -86,8 +86,8 @@ async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string
           ) : (
             <p className={p.whatsappNo}>
               {pedido.cliente?.telefono
-                ? `No se puede abrir WhatsApp: "${pedido.cliente.telefono}" no parece un numero completo.`
-                : 'Esta clienta no dejo telefono.'}
+                ? `WhatsApp cannot be opened: "${pedido.cliente.telefono}" does not look like a complete number.`
+                : 'This customer did not leave a phone number.'}
             </p>
           )}
         </div>
@@ -95,7 +95,7 @@ async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string
       </div>
 
       <div className={p.seccion}>
-        <div className={p.tituloSeccion}>Productos solicitados</div>
+        <div className={p.tituloSeccion}>Products requested</div>
         {pedido.items.map((i) => (
           <div key={i.id} className={p.linea}>
             <div className={p.lineaFoto}>
@@ -111,24 +111,24 @@ async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string
       </div>
 
       <div className={p.seccion}>
-        <div className={p.tituloSeccion}>Detalles del pedido</div>
+        <div className={p.tituloSeccion}>Order details</div>
         <div className={p.campos}>
           <div className={p.campoCelda}>
-            <div className={p.campoEtiqueta}>Recibido</div>
+            <div className={p.campoEtiqueta}>Received</div>
             <div className={p.campoValor}>{fechaRelativa(pedido.creadoEn)}</div>
           </div>
           <div className={p.campoCelda}>
-            <div className={p.campoEtiqueta}>Entrega requerida</div>
+            <div className={p.campoEtiqueta}>Delivery needed by</div>
             <div className={p.campoValor}>{fecha(pedido.fechaRequerida)}</div>
           </div>
           <div className={p.campoCelda}>
-            <div className={p.campoEtiqueta}>Método</div>
+            <div className={p.campoEtiqueta}>Method</div>
             <div className={p.campoValor}>
-              {pedido.metodoEntrega ? ETIQUETA_ENTREGA[pedido.metodoEntrega] : 'Sin definir'}
+              {pedido.metodoEntrega ? ETIQUETA_ENTREGA[pedido.metodoEntrega] : 'Not set'}
             </div>
           </div>
           <div className={p.campoCelda}>
-            <div className={p.campoEtiqueta}>Referencia de precio</div>
+            <div className={p.campoEtiqueta}>Price reference</div>
             <div className={p.campoValor}>{precio(pedido.precioReferencia)}</div>
           </div>
         </div>
@@ -136,7 +136,7 @@ async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string
 
       {pedido.diseno && (
         <div className={p.seccion}>
-          <div className={p.tituloSeccion}>Diseño del estudio</div>
+          <div className={p.tituloSeccion}>Studio design</div>
 
           {pedido.diseno.vistaPrevia ? (
             <a
@@ -174,14 +174,14 @@ async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string
             className={p.archivoEnlace}
             style={{ display: 'inline-block', marginTop: 12 }}
           >
-            Abrir en el estudio
+            Open in the studio
           </a>
         </div>
       )}
 
       {archivos.length > 0 && (
         <div className={p.seccion}>
-          <div className={p.tituloSeccion}>Archivos del cliente</div>
+          <div className={p.tituloSeccion}>Customer files</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {archivos.map((a) => (
               <div key={a.id} className={p.archivo}>
@@ -196,11 +196,11 @@ async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Abrir
+                    Open
                   </a>
                 ) : (
                   <span className={p.archivoEnlace} style={{ color: '#9a9a9a' }}>
-                    No disponible
+                    Not available
                   </span>
                 )}
               </div>
@@ -210,7 +210,7 @@ async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string
       )}
 
       <div className={p.seccion}>
-        <div className={p.tituloSeccion}>Cambiar estado</div>
+        <div className={p.tituloSeccion}>Change status</div>
         <div className={p.estados}>
           {ESTADOS_ORDENADOS.map((estado) => (
             <form key={estado} action={cambiarEstadoPedido}>
@@ -230,7 +230,7 @@ async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string
       </div>
 
       <form action={guardarNotasPedido} className={p.seccion}>
-        <div className={p.tituloSeccion}>Notas y precio confirmado</div>
+        <div className={p.tituloSeccion}>Notes and confirmed price</div>
         <input type="hidden" name="id" value={pedido.id} />
         <input type="hidden" name="volver" value={volver} />
 
@@ -252,7 +252,7 @@ async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string
           htmlFor={`obs-${pedido.id}`}
           style={{ marginTop: 16 }}
         >
-          Observaciones
+          Notes
         </label>
         <textarea
           className={e.area}
@@ -263,7 +263,7 @@ async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string
 
         <div className={e.acciones}>
           <button type="submit" className={e.boton}>
-            Guardar
+            Save
           </button>
         </div>
       </form>
@@ -308,11 +308,11 @@ export default async function Pedidos({
 
       <div className={e.cabeceraPantalla}>
         <div>
-          <span className={e.antetituloPantalla}>Bandeja</span>
-          <h1 className={e.tituloPantalla}>Pedidos recibidos</h1>
+          <span className={e.antetituloPantalla}>Inbox</span>
+          <h1 className={e.tituloPantalla}>Orders received</h1>
           <p className={e.pistaPantalla}>
-            Cada solicitud enviada desde la web llega aquí con producto, cantidad, archivo del
-            cliente y fecha requerida.
+            Every request sent from the site arrives here with the product, quantity,
+            customer file and the date it is needed.
           </p>
         </div>
       </div>
@@ -320,19 +320,19 @@ export default async function Pedidos({
       <div className={p.resumen}>
         <div className={p.dato}>
           <div className={p.datoCifra}>{cuenta.nuevo}</div>
-          <div className={p.datoEtiqueta}>Nuevos</div>
+          <div className={p.datoEtiqueta}>New</div>
         </div>
         <div className={p.dato}>
           <div className={p.datoCifra}>{cuenta.en_revision}</div>
-          <div className={p.datoEtiqueta}>En revisión</div>
+          <div className={p.datoEtiqueta}>In review</div>
         </div>
         <div className={p.dato}>
           <div className={p.datoCifra}>{cuenta.en_produccion}</div>
-          <div className={p.datoEtiqueta}>En producción</div>
+          <div className={p.datoEtiqueta}>In production</div>
         </div>
         <div className={p.dato}>
           <div className={p.datoCifra}>{cuenta.entregado}</div>
-          <div className={p.datoEtiqueta}>Entregados</div>
+          <div className={p.datoEtiqueta}>Delivered</div>
         </div>
       </div>
 
@@ -375,12 +375,12 @@ export default async function Pedidos({
                 <div style={{ minWidth: 0 }}>
                   <span className={p.referencia}>{pedido.ref}</span>
                   <div className={p.clienteNombre}>
-                    {pedido.cliente?.nombre ?? 'Cliente sin nombre'}
+                    {pedido.cliente?.nombre ?? 'Customer without a name'}
                   </div>
                   <div className={p.resumenLinea}>
                     {pedido.items
                       .map((i) => `${i.cantidad} × ${i.nombre}`)
-                      .join(' · ') || 'Sin líneas'}
+                      .join(' · ') || 'No lines'}
                   </div>
                 </div>
                 <div className={p.meta}>

@@ -64,7 +64,7 @@ export default function MenuLateral({ children }: { children: React.ReactNode })
           <span />
           <span />
         </span>
-        Menú
+        Menu
       </button>
 
       {abierto && (

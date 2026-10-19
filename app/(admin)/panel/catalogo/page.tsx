@@ -22,7 +22,7 @@ import c from './Catalogo.module.css'
 import f from './Fotos.module.css'
 import e from '../Panel.module.css'
 
-export const metadata = { title: 'Catálogo' }
+export const metadata = { title: 'Catalog' }
 
 interface CategoriaOpcion {
   id: string
@@ -37,14 +37,14 @@ interface CategoriaOpcion {
  * campo quede sin ninguna sugerencia en una base recién montada.
  */
 const TECNICAS_RESERVA = [
-  'Impresión DTF',
-  'Sublimación',
-  'Vinil',
-  'Grabado láser',
-  'Bordado',
-  'Impresión 3D',
+  'DTF printing',
+  'Sublimation',
+  'Vinyl',
+  'Laser engraving',
+  'Embroidery',
+  '3D printing',
   'NFC',
-  'Acrílico',
+  'Acrylic',
 ]
 
 /**
@@ -114,7 +114,7 @@ function FormularioProducto({
       <div className={e.rejillaCampos}>
         <div>
           <label className={e.etiqueta} htmlFor={`nombre-${prefijo}`}>
-            Nombre
+            Name
           </label>
           <input
             className={e.campo}
@@ -123,7 +123,7 @@ function FormularioProducto({
             required
             maxLength={160}
             defaultValue={producto?.nombre}
-            placeholder="Termo Signature 750 ml"
+            placeholder="Signature tumbler 750 ml"
           />
         </div>
 
@@ -147,7 +147,7 @@ function FormularioProducto({
 
         <div>
           <label className={e.etiqueta} htmlFor={`categoria-${prefijo}`}>
-            Categoría
+            Category
           </label>
           <select
             className={e.select}
@@ -155,7 +155,7 @@ function FormularioProducto({
             name="categoria_id"
             defaultValue={producto?.categoriaId ?? ''}
           >
-            <option value="">Sin categoría</option>
+            <option value="">No category</option>
             {categorias.map((cat) => (
               <option key={cat.id} value={cat.id}>
                 {cat.nombreEs}
@@ -190,7 +190,7 @@ function FormularioProducto({
             type="number"
             min="0"
             defaultValue={producto?.stock ?? ''}
-            placeholder="Vacío = consultar"
+            placeholder="Empty = ask us"
           />
         </div>
 
@@ -222,7 +222,7 @@ function FormularioProducto({
             y "dtf" como si fueran dos cosas distintas. */}
         <div className={e.completo}>
           <label className={e.etiqueta} htmlFor={`tecnica-${prefijo}`}>
-            Técnica con la que se hace
+            Technique it is made with
           </label>
           <input
             className={e.campo}
@@ -231,7 +231,7 @@ function FormularioProducto({
             list="tecnicas-nyx"
             maxLength={80}
             defaultValue={producto?.tecnica ?? ''}
-            placeholder="Impresión DTF"
+            placeholder="DTF printing"
           />
           <datalist id="tecnicas-nyx">
             {tecnicas.map((t) => (
@@ -242,7 +242,7 @@ function FormularioProducto({
 
         <div className={e.completo}>
           <label className={e.etiqueta} htmlFor={`descripcion-${prefijo}`}>
-            Descripción para la web
+            Description for the site
           </label>
           <textarea
             className={e.area}
@@ -256,7 +256,7 @@ function FormularioProducto({
 
       <div className={e.acciones}>
         <button type="submit" className={e.boton}>
-          {producto ? 'Guardar cambios' : 'Crear producto'}
+          {producto ? 'Save changes' : 'Create product'}
         </button>
       </div>
     </form>
@@ -277,7 +277,7 @@ function FotosProducto({ producto }: { producto: ProductoPanel }) {
   return (
     <div style={{ marginBottom: 24 }}>
       <div className={e.etiqueta} style={{ marginBottom: 4 }}>
-        Fotos
+        Photos
       </div>
       <p
         style={{
@@ -287,8 +287,8 @@ function FotosProducto({ producto }: { producto: ProductoPanel }) {
         }}
       >
         {producto.fotos.length === 0
-          ? 'Sin fotos, este producto sale en la web con el texto «foto pendiente».'
-          : 'La marcada como portada es la que se ve en el catálogo. Las demás salen en la ficha.'}
+          ? 'With no photos, this product shows on the site with the words “photo pending”.'
+          : 'The one marked as cover shows in the catalog. The rest show on the product page.'}
       </p>
 
       <div className={f.tira}>
@@ -299,7 +299,7 @@ function FotosProducto({ producto }: { producto: ProductoPanel }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={foto.url} alt="" />
 
-            {foto.esPortada && <span className={f.insignia}>Portada</span>}
+            {foto.esPortada && <span className={f.insignia}>Cover</span>}
 
             <div className={f.acciones}>
               {!foto.esPortada && (
@@ -308,7 +308,7 @@ function FotosProducto({ producto }: { producto: ProductoPanel }) {
                   <input type="hidden" name="producto_id" value={producto.id} />
                   <input type="hidden" name="foto_id" value={foto.id} />
                   <button type="submit" className={f.accion}>
-                    Hacer portada
+                    Make cover
                   </button>
                 </form>
               )}
@@ -318,7 +318,7 @@ function FotosProducto({ producto }: { producto: ProductoPanel }) {
                 <input type="hidden" name="producto_id" value={producto.id} />
                 <input type="hidden" name="foto_id" value={foto.id} />
                 <button type="submit" className={`${f.accion} ${f.accionPeligro}`}>
-                  Quitar
+                  Remove
                 </button>
               </form>
             </div>
@@ -334,10 +334,10 @@ function FotosProducto({ producto }: { producto: ProductoPanel }) {
           urlActual={null}
           etiqueta={
             producto.fotos.length === 0
-              ? 'Sube la primera foto: será la portada'
-              : 'Añadir otra foto'
+              ? 'Upload the first photo: it will be the cover'
+              : 'Add another photo'
           }
-          textoVacio="Añadir foto"
+          textoVacio="Add photo"
         />
       </div>
     </div>
@@ -379,8 +379,8 @@ export default async function CatalogoPanel({
 
       <div className={e.cabeceraPantalla}>
         <div>
-          <span className={e.antetituloPantalla}>Catálogo</span>
-          <h1 className={e.tituloPantalla}>Productos y precios</h1>
+          <span className={e.antetituloPantalla}>Catalog</span>
+          <h1 className={e.tituloPantalla}>Products and prices</h1>
           <p className={e.pistaPantalla}>
             Edita nombre, categoría, precio, técnica y stock. El interruptor controla si el
             producto se ve en la web.
@@ -404,10 +404,10 @@ export default async function CatalogoPanel({
         <div className={c.tabla}>
           <div className={c.encabezado}>
             <span />
-            <span>Producto</span>
-            <span>Categoría</span>
-            <span>Precio</span>
-            <span>Tipo</span>
+            <span>Product</span>
+            <span>Category</span>
+            <span>Price</span>
+            <span>Type</span>
             <span>Stock</span>
             <span style={{ textAlign: 'right' }}>Visible</span>
           </div>
@@ -454,7 +454,7 @@ export default async function CatalogoPanel({
               {/* El editor es hermano de la fila, no hijo, para ocupar todo el
                   ancho. <details> nativo: se despliega sin JavaScript. */}
               <details id={`prod-${prod.id}`} open={abierto === prod.id}>
-                <summary className={c.filaEditar}>Editar ficha</summary>
+                <summary className={c.filaEditar}>Edit product</summary>
                 <div className={c.editorCuerpo}>
                   {/* Las fotos primero: es lo que más se cambia de un producto
                       ya creado, y lo que decide si se ve bien en la web. */}
@@ -465,7 +465,7 @@ export default async function CatalogoPanel({
                   <form action={eliminarProducto} style={{ marginTop: 20 }}>
                     <input type="hidden" name="id" value={prod.id} />
                     <button type="submit" className={e.botonPeligro}>
-                      Eliminar producto
+                      Delete product
                     </button>
                   </form>
                 </div>

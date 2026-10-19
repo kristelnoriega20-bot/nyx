@@ -60,7 +60,7 @@ export default function SubirImagen({
   urlActual,
   etiqueta,
   admiteVideo = false,
-  textoVacio = 'Subir imagen',
+  textoVacio = 'Upload image',
   alQuitar,
 }: Props) {
   const formRef = useRef<HTMLFormElement>(null)
@@ -79,8 +79,8 @@ export default function SubirImagen({
     if (!admitidos.includes(archivo.type)) {
       setError(
         admiteVideo
-          ? 'Usa una imagen JPG, PNG, WEBP o AVIF, o un vídeo MP4.'
-          : 'Usa una imagen JPG, PNG, WEBP o AVIF.'
+          ? 'Use a JPG, PNG, WEBP or AVIF image, or an MP4 video.'
+          : 'Use a JPG, PNG, WEBP or AVIF image.'
       )
       return
     }
@@ -119,7 +119,7 @@ export default function SubirImagen({
     } catch (fallo) {
       console.error('[nyx] no se pudo subir la imagen', fallo)
       setError(
-        'No se pudo subir. Comprueba tu conexión; si sigue fallando, puede que tu cuenta no tenga permisos.'
+        'Upload failed. Check your connection; if it keeps failing, your account may not have permission.'
       )
       setSubiendo(false)
     }
@@ -140,7 +140,7 @@ export default function SubirImagen({
             <img src={urlActual} alt="" />
           )
         ) : (
-          <span className={s.vacia}>Sin imagen</span>
+          <span className={s.vacia}>No image</span>
         )}
       </div>
 
@@ -177,7 +177,7 @@ export default function SubirImagen({
             disabled={subiendo}
             onClick={() => entradaRef.current?.click()}
           >
-            {subiendo ? 'Subiendo…' : urlActual ? 'Reemplazar' : textoVacio}
+            {subiendo ? 'Uploading…' : urlActual ? 'Replace' : textoVacio}
           </button>
 
           {/* Solo cuando hay algo que quitar. Un botón de quitar sobre un
@@ -188,7 +188,7 @@ export default function SubirImagen({
                 <input key={nombre} type="hidden" name={nombre} value={valor} />
               ))}
               <button type="submit" className={s.quitar} disabled={subiendo}>
-                Quitar
+                Remove
               </button>
             </form>
           )}

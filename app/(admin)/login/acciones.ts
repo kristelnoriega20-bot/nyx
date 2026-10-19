@@ -16,7 +16,7 @@ export async function iniciarSesion(
   if (!hayBaseDeDatos()) {
     return {
       error:
-        'Supabase todavía no está configurado. Añade NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en .env.local.',
+        'Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local.',
     }
   }
 
@@ -25,7 +25,7 @@ export async function iniciarSesion(
   const volver = String(datos.get('volver') ?? '/panel/pedidos')
 
   if (!email || !password) {
-    return { error: 'Escribe tu correo y tu contraseña.' }
+    return { error: 'Enter your email and password.' }
   }
 
   const supabase = await crearClienteServidor()
@@ -35,7 +35,7 @@ export async function iniciarSesion(
     // No se distingue "usuario no existe" de "contraseña incorrecta": decirlo
     // permitiría averiguar qué correos tienen cuenta.
     console.error('[nyx] acceso denegado', error.message)
-    return { error: 'Correo o contraseña incorrectos.' }
+    return { error: 'Wrong email or password.' }
   }
 
   // Solo el staff entra al panel. Alguien puede tener cuenta en Auth sin fila
@@ -44,7 +44,7 @@ export async function iniciarSesion(
 
   if (!esStaff) {
     await supabase.auth.signOut()
-    return { error: 'Tu cuenta no tiene acceso al panel. Pide a un administrador que te dé de alta.' }
+    return { error: 'Your account does not have panel access. Ask an administrator to add you.' }
   }
 
   // El panel es lo unico que cambia al entrar o salir; el sitio publico no

@@ -52,19 +52,19 @@ export async function cambiarContrasena(datos: FormData): Promise<void> {
     }
 
     if (!actual || !nueva) {
-      redirect(conError('Rellena los tres campos.'))
+      redirect(conError('Fill in the three fields.'))
     }
 
     if (nueva !== repetida) {
-      redirect(conError('Las dos contraseñas nuevas no coinciden.'))
+      redirect(conError('The two new passwords do not match.'))
     }
 
     if (nueva.length < MINIMO) {
-      redirect(conError(`La contraseña nueva necesita al menos ${MINIMO} caracteres.`))
+      redirect(conError(`The new password needs at least ${MINIMO} characters.`))
     }
 
     if (nueva === actual) {
-      redirect(conError('La contraseña nueva es igual que la actual.'))
+      redirect(conError('The new password is the same as the current one.'))
     }
 
     // Cliente de usar y tirar: comprueba la contraseña actual sin tocar la
@@ -81,7 +81,7 @@ export async function cambiarContrasena(datos: FormData): Promise<void> {
     })
 
     if (errorActual) {
-      redirect(conError('La contraseña actual no es correcta.'))
+      redirect(conError('The current password is not correct.'))
     }
 
     const { error } = await supabase.auth.updateUser({ password: nueva })
@@ -93,14 +93,14 @@ export async function cambiarContrasena(datos: FormData): Promise<void> {
       redirect(conError(error.message))
     }
 
-    destino = conAviso('Contraseña cambiada. Úsala la próxima vez que entres.')
+    destino = conAviso('Password changed. Use it next time you sign in.')
   } catch (error) {
     // redirect() lanza por dentro: si es suyo, hay que dejarlo pasar o el
     // formulario se quedaría sin respuesta.
     if (error && typeof error === 'object' && 'digest' in error) throw error
 
     console.error('[nyx] error inesperado al cambiar la contraseña', error)
-    destino = conError('No se pudo cambiar la contraseña. Inténtalo de nuevo.')
+    destino = conError('The password could not be changed. Please try again.')
   }
 
   redirect(destino)

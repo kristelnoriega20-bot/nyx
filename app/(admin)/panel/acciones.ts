@@ -76,7 +76,7 @@ function conAviso(ruta: string, aviso: string): string {
 
 function conError(ruta: string, error: unknown, contexto: string): string {
   console.error(`[nyx] ${contexto}`, error)
-  const mensaje = error instanceof Error ? error.message : 'Error desconocido'
+  const mensaje = error instanceof Error ? error.message : 'Unknown error'
   return conParametro(ruta, 'error', mensaje)
 }
 
@@ -133,7 +133,7 @@ export async function cambiarEstadoPedido(datos: FormData): Promise<void> {
   const estado = texto(datos, 'estado') as EstadoPedido
 
   if (!id || !ESTADOS.includes(estado)) {
-    redirect(conError(base, new Error('Estado no válido.'), 'estado de pedido inválido'))
+    redirect(conError(base, new Error('Not a valid status.'), 'estado de pedido inválido'))
   }
 
   let destino: string
@@ -144,7 +144,7 @@ export async function cambiarEstadoPedido(datos: FormData): Promise<void> {
     if (error) throw error
 
     revalidatePath('/panel/pedidos')
-    destino = conAviso(base, 'Estado actualizado')
+    destino = conAviso(base, 'Status updated')
   } catch (error) {
     destino = conError(base, error, 'no se pudo cambiar el estado del pedido')
   }
@@ -156,7 +156,7 @@ export async function guardarNotasPedido(datos: FormData): Promise<void> {
   const base = volverA(datos, '/panel/pedidos')
   const id = texto(datos, 'id')
 
-  if (!id) redirect(conError(base, new Error('Falta el pedido.'), 'pedido sin id'))
+  if (!id) redirect(conError(base, new Error('The order is missing.'), 'pedido sin id'))
 
   let destino: string
   try {
@@ -172,7 +172,7 @@ export async function guardarNotasPedido(datos: FormData): Promise<void> {
     if (error) throw error
 
     revalidatePath('/panel/pedidos')
-    destino = conAviso(base, 'Pedido guardado')
+    destino = conAviso(base, 'Order saved')
   } catch (error) {
     destino = conError(base, error, 'no se pudieron guardar las notas del pedido')
   }
@@ -196,7 +196,7 @@ export async function alternarVisibilidad(datos: FormData): Promise<void> {
 
     revalidatePath('/panel/catalogo')
     refrescarPublico()
-    destino = conAviso('/panel/catalogo', visible ? 'Producto visible' : 'Producto oculto')
+    destino = conAviso('/panel/catalogo', visible ? 'Product visible' : 'Product hidden')
   } catch (error) {
     destino = conError('/panel/catalogo', error, 'no se pudo cambiar la visibilidad')
   }
@@ -225,7 +225,7 @@ export async function alternarDestacado(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, destacado ? 'Añadido a destacados' : 'Quitado de destacados')
+    destino = conAviso(base, destacado ? 'Added to featured' : 'Removed from featured')
   } catch (error) {
     destino = conError(base, error, 'no se pudo cambiar el destacado')
   }
@@ -254,10 +254,10 @@ export async function guardarTextoProducto(datos: FormData): Promise<void> {
   const id = texto(datos, 'id')
   const nombre = texto(datos, 'nombre')
 
-  if (!id) redirect(conError(base, new Error('Falta el producto.'), 'producto sin id'))
+  if (!id) redirect(conError(base, new Error('The product is missing.'), 'producto sin id'))
 
   if (!nombre) {
-    redirect(conError(base, new Error('El nombre es obligatorio.'), 'producto sin nombre'))
+    redirect(conError(base, new Error('The name is required.'), 'producto sin nombre'))
   }
 
   let destino: string
@@ -278,7 +278,7 @@ export async function guardarTextoProducto(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Producto actualizado')
+    destino = conAviso(base, 'Product updated')
   } catch (error) {
     destino = conError(base, error, 'no se pudo guardar el producto')
   }
@@ -291,7 +291,7 @@ export async function guardarProducto(datos: FormData): Promise<void> {
   const id = texto(datos, 'id')
   const nombre = texto(datos, 'nombre')
   if (!nombre) {
-    redirect(conError(base, new Error('El nombre es obligatorio.'), 'producto sin nombre'))
+    redirect(conError(base, new Error('The name is required.'), 'producto sin nombre'))
   }
 
   const campos = {
@@ -328,7 +328,7 @@ export async function guardarProducto(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, id ? 'Producto actualizado' : 'Producto creado')
+    destino = conAviso(base, id ? 'Product updated' : 'Product created')
   } catch (error) {
     destino = conError(base, error, 'no se pudo guardar el producto')
   }
@@ -340,7 +340,7 @@ export async function eliminarProducto(datos: FormData): Promise<void> {
   const base = volverA(datos, '/panel/catalogo')
   const id = texto(datos, 'id')
 
-  if (!id) redirect(conError(base, new Error('Falta el producto.'), 'producto sin id'))
+  if (!id) redirect(conError(base, new Error('The product is missing.'), 'producto sin id'))
 
   let destino: string
   try {
@@ -350,7 +350,7 @@ export async function eliminarProducto(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Producto eliminado')
+    destino = conAviso(base, 'Product deleted')
   } catch (error) {
     destino = conError(base, error, 'no se pudo eliminar el producto')
   }
@@ -368,7 +368,7 @@ export async function guardarCategoria(datos: FormData): Promise<void> {
   const nombreEs = texto(datos, 'nombre_es')
 
   if (!nombreEs) {
-    redirect(conError(base, new Error('El nombre en español es obligatorio.'), 'categoría sin nombre'))
+    redirect(conError(base, new Error('The name is required.'), 'categoría sin nombre'))
   }
 
   // Un solo texto por campo, escrito en inglés desde el panel. Las columnas
@@ -388,7 +388,7 @@ export async function guardarCategoria(datos: FormData): Promise<void> {
     if (id) {
       const { error } = await supabase.from('categorias').update(campos).eq('id', id)
       if (error) throw error
-      destino = conAviso(base, 'Categoría actualizada')
+      destino = conAviso(base, 'Category updated')
     } else {
       // Igual que las subcategorías: se pide el id de vuelta para caer dentro
       // de la que se acaba de crear, abierta y con la foto y las
@@ -404,7 +404,7 @@ export async function guardarCategoria(datos: FormData): Promise<void> {
 
       destino = conAviso(
         `/panel/categorias?abierta=${data.id}#cat-${data.id}`,
-        'Categoría creada. Ya puedes subirle la foto y sus subcategorías.'
+        'Category created. You can now upload its photo and its subcategories.'
       )
     }
 
@@ -421,7 +421,7 @@ export async function eliminarCategoria(datos: FormData): Promise<void> {
   const base = '/panel/categorias'
   const id = texto(datos, 'id')
 
-  if (!id) redirect(conError(base, new Error('Falta la categoría.'), 'categoría sin id'))
+  if (!id) redirect(conError(base, new Error('The category is missing.'), 'categoría sin id'))
 
   let destino: string
   try {
@@ -432,7 +432,7 @@ export async function eliminarCategoria(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Categoría eliminada')
+    destino = conAviso(base, 'Category deleted')
   } catch (error) {
     destino = conError(base, error, 'no se pudo eliminar la categoría')
   }
@@ -457,12 +457,12 @@ export async function guardarSubcategoria(datos: FormData): Promise<void> {
 
   if (!nombreEs) {
     redirect(
-      conError(base, new Error('El nombre en español es obligatorio.'), 'subcategoría sin nombre')
+      conError(base, new Error('The name is required.'), 'subcategoría sin nombre')
     )
   }
 
   if (!id && !categoriaId) {
-    redirect(conError(base, new Error('Falta la categoría.'), 'subcategoría sin categoría'))
+    redirect(conError(base, new Error('The category is missing.'), 'subcategoría sin categoría'))
   }
 
   const campos = {
@@ -479,7 +479,7 @@ export async function guardarSubcategoria(datos: FormData): Promise<void> {
     if (id) {
       const { error } = await supabase.from('subcategorias').update(campos).eq('id', id)
       if (error) throw error
-      destino = conAviso(base, 'Subcategoría actualizada')
+      destino = conAviso(base, 'Subcategory updated')
     } else {
       // Se pide el id de vuelta para caer DENTRO de la que se acaba de crear,
       // abierta y con su bloque de fotos a la vista.
@@ -498,7 +498,7 @@ export async function guardarSubcategoria(datos: FormData): Promise<void> {
 
       destino = conAviso(
         `/panel/categorias?abierta=${categoriaId}&sub=${data.id}#sub-${data.id}`,
-        'Subcategoría creada. Ya puedes subirle fotos.'
+        'Subcategory created. You can now upload its photos.'
       )
     }
 
@@ -525,7 +525,7 @@ export async function eliminarSubcategoria(datos: FormData): Promise<void> {
   const base = volverA(datos, '/panel/categorias')
   const id = texto(datos, 'id')
 
-  if (!id) redirect(conError(base, new Error('Falta la subcategoría.'), 'subcategoría sin id'))
+  if (!id) redirect(conError(base, new Error('The subcategory is missing.'), 'subcategoría sin id'))
 
   let destino: string
   try {
@@ -535,7 +535,7 @@ export async function eliminarSubcategoria(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Subcategoría eliminada')
+    destino = conAviso(base, 'Subcategory deleted')
   } catch (error) {
     destino = conError(base, error, 'no se pudo eliminar la subcategoría')
   }
@@ -557,7 +557,7 @@ export async function anadirFotoSubcategoria(datos: FormData): Promise<void> {
   const subcategoriaId = texto(datos, 'subcategoria_id')
   const url = texto(datos, 'url')
 
-  if (!subcategoriaId || !url) redirect(conAviso(base, 'No se recibió ninguna imagen'))
+  if (!subcategoriaId || !url) redirect(conAviso(base, 'No image came through'))
 
   let destino: string
   try {
@@ -584,7 +584,7 @@ export async function anadirFotoSubcategoria(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Foto añadida')
+    destino = conAviso(base, 'Photo added')
   } catch (error) {
     destino = conError(base, error, 'no se pudo añadir la foto de la subcategoría')
   }
@@ -623,7 +623,7 @@ export async function marcarPortadaSubcategoria(datos: FormData): Promise<void> 
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Portada cambiada')
+    destino = conAviso(base, 'Cover changed')
   } catch (error) {
     destino = conError(base, error, 'no se pudo cambiar la portada de la subcategoría')
   }
@@ -668,7 +668,7 @@ export async function eliminarFotoSubcategoria(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Foto eliminada')
+    destino = conAviso(base, 'Photo deleted')
   } catch (error) {
     destino = conError(base, error, 'no se pudo eliminar la foto de la subcategoría')
   }
@@ -690,7 +690,7 @@ export async function guardarPregunta(datos: FormData): Promise<void> {
     redirect(
       conError(
         base,
-        new Error('La pregunta y la respuesta en español son obligatorias.'),
+        new Error('The question and the answer are required.'),
         'faq incompleta'
       )
     )
@@ -717,7 +717,7 @@ export async function guardarPregunta(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, id ? 'Pregunta actualizada' : 'Pregunta añadida')
+    destino = conAviso(base, id ? 'Question updated' : 'Pregunta añadida')
   } catch (error) {
     destino = conError(base, error, 'no se pudo guardar la pregunta')
   }
@@ -729,7 +729,7 @@ export async function eliminarPregunta(datos: FormData): Promise<void> {
   const base = '/panel/preguntas'
   const id = texto(datos, 'id')
 
-  if (!id) redirect(conError(base, new Error('Falta la pregunta.'), 'faq sin id'))
+  if (!id) redirect(conError(base, new Error('The question is missing.'), 'faq sin id'))
 
   let destino: string
   try {
@@ -739,7 +739,7 @@ export async function eliminarPregunta(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Pregunta eliminada')
+    destino = conAviso(base, 'Question deleted')
   } catch (error) {
     destino = conError(base, error, 'no se pudo eliminar la pregunta')
   }
@@ -779,7 +779,7 @@ export async function guardarBloque(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Contenido publicado')
+    destino = conAviso(base, 'Content published')
   } catch (error) {
     destino = conError(base, error, 'no se pudo guardar el bloque de contenido')
   }
@@ -806,7 +806,7 @@ export async function guardarMedia(datos: FormData): Promise<void> {
   const alt = texto(datos, 'alt')
 
   if (!bloqueId || !clave || !url) {
-    redirect(conAviso(base, 'No se recibió ninguna imagen'))
+    redirect(conAviso(base, 'No image came through'))
   }
 
   let destino: string
@@ -824,7 +824,7 @@ export async function guardarMedia(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Imagen actualizada')
+    destino = conAviso(base, 'Image updated')
   } catch (error) {
     destino = conError(base, error, 'no se pudo guardar la imagen del sitio')
   }
@@ -852,7 +852,7 @@ export async function anadirFotoProducto(datos: FormData): Promise<void> {
   const productoId = texto(datos, 'producto_id')
   const url = texto(datos, 'url')
 
-  if (!productoId || !url) redirect(conAviso(base, 'No se recibió ninguna imagen'))
+  if (!productoId || !url) redirect(conAviso(base, 'No image came through'))
 
   let destino: string
   try {
@@ -881,7 +881,7 @@ export async function anadirFotoProducto(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Foto añadida')
+    destino = conAviso(base, 'Photo added')
   } catch (error) {
     destino = conError(base, error, 'no se pudo añadir la foto del producto')
   }
@@ -920,7 +920,7 @@ export async function marcarPortadaProducto(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Portada cambiada')
+    destino = conAviso(base, 'Cover changed')
   } catch (error) {
     destino = conError(base, error, 'no se pudo cambiar la portada del producto')
   }
@@ -965,7 +965,7 @@ export async function eliminarFotoProducto(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Foto eliminada')
+    destino = conAviso(base, 'Photo deleted')
   } catch (error) {
     destino = conError(base, error, 'no se pudo eliminar la foto del producto')
   }
@@ -1005,7 +1005,7 @@ export async function eliminarMedia(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Imagen quitada. La web vuelve a la de por defecto.')
+    destino = conAviso(base, 'Image removed. The site goes back to the default one.')
   } catch (error) {
     destino = conError(base, error, 'no se pudo quitar la imagen del sitio')
   }
@@ -1039,7 +1039,7 @@ export async function quitarFotoCategoria(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Foto quitada')
+    destino = conAviso(base, 'Photo removed')
   } catch (error) {
     destino = conError(base, error, 'no se pudo quitar la foto de la categoría')
   }
@@ -1061,7 +1061,7 @@ export async function guardarFotoCategoria(datos: FormData): Promise<void> {
   const id = texto(datos, 'id')
   const url = texto(datos, 'url')
 
-  if (!id || !url) redirect(conAviso(base, 'No se recibió ninguna imagen'))
+  if (!id || !url) redirect(conAviso(base, 'No image came through'))
 
   let destino: string
   try {
@@ -1076,7 +1076,7 @@ export async function guardarFotoCategoria(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Foto de la categoría actualizada')
+    destino = conAviso(base, 'Category photo updated')
   } catch (error) {
     destino = conError(base, error, 'no se pudo guardar la foto de la categoría')
   }
@@ -1109,7 +1109,7 @@ export async function guardarContacto(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Contacto guardado')
+    destino = conAviso(base, 'Contact saved')
   } catch (error) {
     destino = conError(base, error, 'no se pudieron guardar los datos de contacto')
   }
@@ -1142,7 +1142,7 @@ export async function guardarNotificaciones(datos: FormData): Promise<void> {
     if (error) throw error
 
     revalidatePath(soloRuta(base))
-    destino = conAviso(base, 'Notificaciones guardadas')
+    destino = conAviso(base, 'Notifications saved')
   } catch (error) {
     destino = conError(base, error, 'no se pudieron guardar las notificaciones')
   }
@@ -1171,15 +1171,15 @@ export async function guardarModelo3D(datos: FormData): Promise<void> {
   const mapeo = texto(datos, 'mapeo')
 
   if (!nombre || !archivoUrl) {
-    redirect(conError(base, new Error('Falta el nombre o el archivo.'), 'modelo incompleto'))
+    redirect(conError(base, new Error('The name or the file is missing.'), 'modelo incompleto'))
   }
   if (mapeo !== 'original' && mapeo !== 'proyeccion') {
-    redirect(conError(base, new Error('Mapeo no valido.'), 'mapeo invalido'))
+    redirect(conError(base, new Error('Not a valid mapping.'), 'mapeo invalido'))
   }
 
   const escala = numero(datos, 'escala')
   if (!escala || escala <= 0) {
-    redirect(conError(base, new Error('La escala medida no es valida.'), 'escala invalida'))
+    redirect(conError(base, new Error('The measured scale is not valid.'), 'escala invalida'))
   }
 
   const excluidos = texto(datos, 'materiales_excluidos')
@@ -1209,7 +1209,7 @@ export async function guardarModelo3D(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     revalidatePath('/[idioma]/estudio', 'page')
-    destino = conAviso(base, `Modelo "${nombre}" anadido`)
+    destino = conAviso(base, `Model "${nombre}" added`)
   } catch (error) {
     destino = conError(base, error, 'no se pudo guardar el modelo 3D')
   }
@@ -1230,7 +1230,7 @@ export async function alternarVisibilidadModelo(datos: FormData): Promise<void> 
 
     revalidatePath(soloRuta(base))
     revalidatePath('/[idioma]/estudio', 'page')
-    destino = conAviso(base, visible ? 'Modelo visible' : 'Modelo oculto')
+    destino = conAviso(base, visible ? 'Model visible' : 'Model hidden')
   } catch (error) {
     destino = conError(base, error, 'no se pudo cambiar la visibilidad del modelo')
   }
@@ -1242,7 +1242,7 @@ export async function eliminarModelo3D(datos: FormData): Promise<void> {
   const base = '/panel/modelos'
   const id = texto(datos, 'id')
 
-  if (!id) redirect(conError(base, new Error('Falta el modelo.'), 'modelo sin id'))
+  if (!id) redirect(conError(base, new Error('The model is missing.'), 'modelo sin id'))
 
   let destino: string
   try {
@@ -1256,7 +1256,7 @@ export async function eliminarModelo3D(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     revalidatePath('/[idioma]/estudio', 'page')
-    destino = conAviso(base, 'Modelo eliminado')
+    destino = conAviso(base, 'Model deleted')
   } catch (error) {
     destino = conError(base, error, 'no se pudo eliminar el modelo')
   }
@@ -1270,7 +1270,7 @@ export async function cambiarMapeoModelo(datos: FormData): Promise<void> {
   const mapeo = texto(datos, 'mapeo')
 
   if (!id || (mapeo !== 'original' && mapeo !== 'proyeccion')) {
-    redirect(conError(base, new Error('Mapeo no valido.'), 'mapeo invalido'))
+    redirect(conError(base, new Error('Not a valid mapping.'), 'mapeo invalido'))
   }
 
   let destino: string
@@ -1283,7 +1283,7 @@ export async function cambiarMapeoModelo(datos: FormData): Promise<void> {
     revalidatePath('/[idioma]/estudio', 'page')
     destino = conAviso(
       base,
-      mapeo === 'proyeccion' ? 'Ahora se regeneran las UVs' : 'Ahora se respetan las UVs del archivo'
+      mapeo === 'proyeccion' ? 'UVs are now regenerated' : 'The file UVs are now respected'
     )
   } catch (error) {
     destino = conError(base, error, 'no se pudo cambiar el mapeo')
@@ -1303,7 +1303,7 @@ export async function guardarMaterialesExcluidos(datos: FormData): Promise<void>
   const base = '/panel/modelos'
   const id = texto(datos, 'id')
 
-  if (!id) redirect(conError(base, new Error('Falta el modelo.'), 'modelo sin id'))
+  if (!id) redirect(conError(base, new Error('The model is missing.'), 'modelo sin id'))
 
   const excluidos = texto(datos, 'materiales_excluidos')
     .split(',')
@@ -1325,8 +1325,8 @@ export async function guardarMaterialesExcluidos(datos: FormData): Promise<void>
     destino = conAviso(
       base,
       excluidos.length === 0
-        ? 'Ahora se pinta la prenda entera'
-        : `${excluidos.length} parte(s) quedan sin pintar`
+        ? 'The whole garment is now painted'
+        : `${excluidos.length} part(s) left unpainted`
     )
   } catch (error) {
     destino = conError(base, error, 'no se pudieron guardar los materiales excluidos')

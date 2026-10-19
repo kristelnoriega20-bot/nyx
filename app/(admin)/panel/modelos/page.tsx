@@ -13,7 +13,7 @@ import SubirModelo from '@/componentes/panel/SubirModelo'
 import c from '../catalogo/Catalogo.module.css'
 import e from '../Panel.module.css'
 
-export const metadata = { title: 'Modelos 3D' }
+export const metadata = { title: '3D models' }
 
 export default async function ModelosPanel({
   searchParams,
@@ -36,8 +36,8 @@ export default async function ModelosPanel({
 
       <div className={e.cabeceraPantalla}>
         <div>
-          <span className={e.antetituloPantalla}>Estudio</span>
-          <h1 className={e.tituloPantalla}>Modelos 3D</h1>
+          <span className={e.antetituloPantalla}>Studio</span>
+          <h1 className={e.tituloPantalla}>3D models</h1>
           <p className={e.pistaPantalla}>
             Las prendas que el cliente puede personalizar en el{' '}
             <Link href="/estudio" style={{ borderBottom: '1px solid var(--oro)' }}>
@@ -70,13 +70,13 @@ export default async function ModelosPanel({
                   <div style={{ minWidth: 0 }}>
                     <div className={c.nombre}>{m.nombre}</div>
                     <div className={c.meta}>
-                      {m.slug} · subido el {fecha(m.creadoEn)}
+                      {m.slug} · uploaded on {fecha(m.creadoEn)}
                     </div>
                   </div>
 
                   <div style={{ minWidth: 0 }}>
                     <div className={c.celda}>
-                      {m.mapeo === 'proyeccion' ? 'UVs regeneradas' : 'UVs del archivo'}
+                      {m.mapeo === 'proyeccion' ? 'Regenerated UVs' : 'File UVs'}
                     </div>
                     <div className={c.meta}>
                       {uvPct !== null && m.uvVertices !== null
@@ -110,11 +110,11 @@ export default async function ModelosPanel({
                 </div>
 
                 <details>
-                  <summary className={c.filaEditar}>Detalles y archivo</summary>
+                  <summary className={c.filaEditar}>Details and file</summary>
                   <div className={c.editorCuerpo}>
                     <div className={e.rejillaCampos}>
                       <div>
-                        <span className={e.etiqueta}>Archivo</span>
+                        <span className={e.etiqueta}>File</span>
                         <a
                           href={m.archivoUrl}
                           target="_blank"
@@ -129,7 +129,7 @@ export default async function ModelosPanel({
                         </a>
                       </div>
                       <div>
-                        <span className={e.etiqueta}>Partes sin pintar</span>
+                        <span className={e.etiqueta}>Unpainted parts</span>
                         <div style={{ font: '400 12.5px/1.6 var(--fuente-sans), sans-serif' }}>
                           {m.materialesExcluidos.length > 0
                             ? m.materialesExcluidos.join(', ')
@@ -166,7 +166,7 @@ export default async function ModelosPanel({
                         id={`excl-${m.id}`}
                         name="materiales_excluidos"
                         defaultValue={m.materialesExcluidos.join(', ')}
-                        placeholder="Vacío = se pinta la prenda entera"
+                        placeholder="Empty = the whole garment is painted"
                       />
                       <p
                         style={{
@@ -181,7 +181,7 @@ export default async function ModelosPanel({
 
                       <div className={e.acciones}>
                         <button type="submit" className={e.boton}>
-                          Guardar
+                          Save
                         </button>
                       </div>
                     </form>
@@ -201,7 +201,7 @@ export default async function ModelosPanel({
                         name="mapeo"
                         value={m.mapeo === 'proyeccion' ? 'original' : 'proyeccion'}
                       />
-                      <span className={e.etiqueta}>Mapeo de la textura</span>
+                      <span className={e.etiqueta}>Texture mapping</span>
                       <p
                         style={{
                           margin: '0 0 12px',
@@ -225,15 +225,15 @@ export default async function ModelosPanel({
                       </p>
                       <button type="submit" className={e.botonTenue}>
                         {m.mapeo === 'proyeccion'
-                          ? 'Respetar las UVs del archivo'
-                          : 'Regenerar las UVs por proyección'}
+                          ? 'Respect the file UVs'
+                          : 'Regenerate the UVs by projection'}
                       </button>
                     </form>
 
                     <form action={eliminarModelo3D} style={{ marginTop: 20 }}>
                       <input type="hidden" name="id" value={m.id} />
                       <button type="submit" className={e.botonPeligro}>
-                        Eliminar modelo
+                        Delete model
                       </button>
                       <p
                         style={{
@@ -242,8 +242,8 @@ export default async function ModelosPanel({
                           color: '#8a8a8a',
                         }}
                       >
-                        El archivo se queda en el bucket: un diseño ya guardado puede seguir
-                        apuntando a él.
+                        The file stays in the bucket: a saved design may still point at
+                        it.
                       </p>
                     </form>
                   </div>

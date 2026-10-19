@@ -3,7 +3,7 @@ import { cambiarContrasena } from './acciones'
 import Aviso from '@/componentes/panel/Aviso'
 import e from '../Panel.module.css'
 
-export const metadata = { title: 'Tu cuenta' }
+export const metadata = { title: 'Your account' }
 
 export default async function CuentaPanel({
   searchParams,
@@ -31,11 +31,11 @@ export default async function CuentaPanel({
 
       <div className={e.cabeceraPantalla}>
         <div>
-          <span className={e.antetituloPantalla}>Tu cuenta</span>
-          <h1 className={e.tituloPantalla}>Contraseña y acceso</h1>
+          <span className={e.antetituloPantalla}>Your account</span>
+          <h1 className={e.tituloPantalla}>Password and access</h1>
           <p className={e.pistaPantalla}>
-            Esto solo afecta a tu acceso al panel. Los datos que ve el público se cambian en
-            Contacto y pie.
+            This only affects your access to the panel. What the public sees is changed in
+            Contact & footer.
           </p>
         </div>
       </div>
@@ -61,7 +61,7 @@ export default async function CuentaPanel({
             <div className={e.rejillaCampos}>
               <div className={e.completo}>
                 <label className={e.etiqueta} htmlFor="actual">
-                  Contraseña actual
+                  Current password
                 </label>
                 <input
                   className={e.campo}
@@ -81,14 +81,14 @@ export default async function CuentaPanel({
                     color: '#8a8a8a',
                   }}
                 >
-                  La pedimos para asegurarnos de que eres tú, no solo alguien con esta
-                  pantalla delante.
+                  We ask for it to make sure it is you, and not just whoever has this
+                  screen in front of them.
                 </p>
               </div>
 
               <div>
                 <label className={e.etiqueta} htmlFor="nueva">
-                  Contraseña nueva
+                  New password
                 </label>
                 <input
                   className={e.campo}
@@ -103,7 +103,7 @@ export default async function CuentaPanel({
 
               <div>
                 <label className={e.etiqueta} htmlFor="repetida">
-                  Repite la nueva
+                  Repeat the new one
                 </label>
                 <input
                   className={e.campo}
@@ -125,14 +125,14 @@ export default async function CuentaPanel({
                 maxWidth: '62ch',
               }}
             >
-              Al menos 10 caracteres. Mejor tres o cuatro palabras que recuerdes que una
-              palabra con símbolos raros: es más larga, más difícil de adivinar y no hace
-              falta apuntarla en un papel.
+              At least 10 characters. Three or four words you can remember beat one word
+              with odd symbols: it is longer, harder to guess and you do not need to write
+              it down on paper.
             </p>
 
             <div className={e.acciones}>
               <button type="submit" className={e.boton}>
-                Cambiar contraseña
+                Change password
               </button>
             </div>
           </form>
