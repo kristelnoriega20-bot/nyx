@@ -333,8 +333,8 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
           </span>
           <h1 className={e.titulo}>Design your garment</h1>
           <p className={e.pista}>
-            Elige el color de la prenda, coloca tu logotipo y añade texto. Gíralo en 3D
-            para verlo antes de pedirlo.
+            Pick the garment color, place your logo and add text. Spin it in 3D to see it
+            before you order.
           </p>
         </div>
 
@@ -360,7 +360,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
             <FlechaDeshacer invertida />
           </button>
           <button type="button" className={e.botonTenue} onClick={exportar}>
-            Exportar 4 vistas
+            Export 4 views
           </button>
           <button
             type="button"
@@ -405,13 +405,13 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
           que es cuando hace falta verla. */}
       <div className={e.guia}>
         <span className={e.guiaPaso}>
-          <span className={e.guiaNumero}>1</span> Elige el color de la prenda
+          <span className={e.guiaNumero}>1</span> Pick the garment color
         </span>
         <span className={e.guiaPaso}>
-          <span className={e.guiaNumero}>2</span> Sube un logotipo o añade texto
+          <span className={e.guiaNumero}>2</span> Upload a logo or add text
         </span>
         <span className={e.guiaPaso}>
-          <span className={e.guiaNumero}>3</span> Colócalo con los controles y gira la prenda
+          <span className={e.guiaNumero}>3</span> Place it with the controls and spin the garment
         </span>
       </div>
 
@@ -491,8 +491,8 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
           <div className={e.bloque}>
             <div className={e.tituloBloque}>Garment color</div>
             <p className={e.notaBloque}>
-              El color es el mismo por delante y por detrás: la prenda se compra ya
-              hecha y encima se estampa.
+              The color is the same front and back: the garment is bought ready-made and
+              printed on top.
             </p>
 
             {modelos.length > 1 && (
@@ -567,8 +567,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
 
             {diseno.logos.length === 0 ? (
               <p className={e.vacio}>
-                Todavía no hay ninguno. PNG con fondo transparente o SVG dan el mejor
-                resultado.
+                None yet. PNG with a transparent background or SVG give the best result.
               </p>
             ) : (
               <div className={e.listaCapas}>
@@ -653,7 +652,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                   color: 'var(--gris-suave)',
                 }}
               >
-                Salta de línea para poner varias.
+                Break the line to add more than one.
               </p>
 
               {/* Cada botón se muestra con SU tipografía: es la única forma de
@@ -704,7 +703,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                   color: 'var(--gris-suave)',
                 }}
               >
-                Gira la prenda para comprobar cómo queda por cada lado.
+                Spin the garment to check how it looks on each side.
               </p>
 
               <div className={e.fila}>
@@ -964,7 +963,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                 className={e.botonBorrar}
                 onClick={() => borrarLogo(logoActivo.id)}
               >
-                Eliminar logotipo
+                Remove logo
               </button>
             </div>
           )}
@@ -972,8 +971,8 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
           {!hayAlmacenamiento() && (
             <div className={e.bloque}>
               <p className={e.vacio}>
-                Supabase no está conectado. Puedes diseñar y exportar la imagen, pero las
-                imágenes que subas no se guardan y se pierden al recargar.
+                Supabase is not connected. You can design and export the image, but the
+                images you upload are not saved and are lost on reload.
               </p>
             </div>
           )}

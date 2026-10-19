@@ -1,6 +1,14 @@
-/** Formateo compartido entre el sitio público y el panel. */
-
-import { IDIOMA_POR_DEFECTO, type Idioma } from './i18n'
+/**
+ * Formateo del PANEL.
+ *
+ * Lo era a medias y ahora del todo: el sitio público dejó de enseñar precios y
+ * disponibilidad, así que no queda una sola llamada desde fuera de /panel.
+ *
+ * Por eso las palabras van en español, que es el idioma del panel, y ya no
+ * reciben un idioma. Lo recibían, con el valor por defecto, y desde que ese
+ * valor por defecto es 'en' el panel en español enseñaba "Made to order": una
+ * mezcla que no queria nadie.
+ */
 
 /**
  * El precio se escribe a la estadounidense: $11.20, no $11,20.
@@ -23,29 +31,24 @@ const PRECIO = new Intl.NumberFormat('en-US', {
   minimumFractionDigits: 2,
 })
 
-const FECHA_CORTA = new Intl.DateTimeFormat('es-EC', {
+const FECHA_CORTA = new Intl.DateTimeFormat('es-US', {
   day: '2-digit',
   month: 'short',
 })
 
-const FECHA_LARGA = new Intl.DateTimeFormat('es-EC', {
+const FECHA_LARGA = new Intl.DateTimeFormat('es-US', {
   day: '2-digit',
   month: '2-digit',
   year: 'numeric',
 })
 
-const HORA = new Intl.DateTimeFormat('es-EC', {
+const HORA = new Intl.DateTimeFormat('es-US', {
   hour: '2-digit',
   minute: '2-digit',
 })
 
-export function precio(
-  valor: number | null | undefined,
-  idioma: Idioma = IDIOMA_POR_DEFECTO
-): string {
-  if (valor === null || valor === undefined) {
-    return idioma === 'en' ? 'Quote on request' : 'A cotizar'
-  }
+export function precio(valor: number | null | undefined): string {
+  if (valor === null || valor === undefined) return 'A cotizar'
   return PRECIO.format(valor)
 }
 
@@ -82,18 +85,12 @@ export function pesoArchivo(bytes: number | null | undefined): string {
 /**
  * Texto de stock tal como lo muestra la maqueta: "18 en stock", "Bajo pedido".
  */
-export function stock(
-  unidades: number | null,
-  bajoPedido: boolean,
-  idioma: Idioma = IDIOMA_POR_DEFECTO
-): string {
-  const en = idioma === 'en'
+export function stock(unidades: number | null, bajoPedido: boolean): string {
+  if (bajoPedido) return 'Bajo pedido'
+  if (unidades === null) return 'Consultar'
+  if (unidades === 0) return 'Agotado'
 
-  if (bajoPedido) return en ? 'Made to order' : 'Bajo pedido'
-  if (unidades === null) return en ? 'Ask us' : 'Consultar'
-  if (unidades === 0) return en ? 'Sold out' : 'Agotado'
-
-  return en ? `${unidades} in stock` : `${unidades} en stock`
+  return `${unidades} en stock`
 }
 
 /** Convierte un texto libre en slug utilizable en una URL. */

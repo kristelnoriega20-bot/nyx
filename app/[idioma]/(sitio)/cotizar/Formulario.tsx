@@ -282,7 +282,7 @@ export default function Formulario({
             <input
               type="hidden"
               name="producto_nombre"
-              value={producto?.nombre ?? 'Producto a definir'}
+              value={producto?.nombre ?? 'Product to be defined'}
             />
           </div>
 

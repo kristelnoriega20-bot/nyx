@@ -53,7 +53,7 @@ class LimiteDeError extends Component<
 
   componentDidCatch(error: Error) {
     console.error('[nyx] el visor 3D fallo al cargar el modelo', error)
-    this.props.alFallar(error.message || 'Error desconocido al cargar el modelo')
+    this.props.alFallar(error.message || 'Unknown error while loading the model')
   }
 
   render() {

@@ -150,7 +150,7 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
   {
     id: 'demo-6', sku: 'NYX-006', slug: 'gorra-bordada', nombre: 'Embroidered cap',
     categoria: 'Caps', categoriaSlug: 'gorras',
-    descripcion: 'Gorra con bordado frontal. Varios colores disponibles, entrega inmediata.',
+    descripcion: 'Cap with front embroidery. Available in several colors.',
     precio: 8.40, tipo: 'entrega_inmediata', stock: 14, bajoPedido: false,
     imagen: '/assets/prod/p023.jpg',
     fotos: ['/assets/prod/p023.jpg', '/assets/prod/p024.jpg', '/assets/prod/p010.jpg'],
@@ -171,7 +171,7 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
   {
     id: 'demo-8', sku: 'NYX-008', slug: 'pulsera-de-silicona', nombre: 'Silicone wristband',
     categoria: 'Wristbands', categoriaSlug: 'pulseras',
-    descripcion: 'Pulsera de silicona con texto grabado. Pensada para eventos, conciertos y bodas.',
+    descripcion: 'Silicone wristband with engraved text. Made for events, concerts and weddings.',
     precio: 1.40, tipo: 'entrega_inmediata', stock: 180, bajoPedido: false,
     imagen: null,
     fotos: [],
