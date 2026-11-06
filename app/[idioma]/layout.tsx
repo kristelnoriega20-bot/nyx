@@ -25,7 +25,7 @@ const DESCRIPCION: Record<Idioma, string> = {
 }
 
 const TITULO: Record<Idioma, string> = {
-  en: 'NYX — Sublimation and personalized products',
+  en: 'NYX Creations — Personalized products',
 }
 
 export function generateStaticParams() {
@@ -49,7 +49,7 @@ export async function generateMetadata({
           ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
           : 'http://localhost:3000')
     ),
-    title: { default: TITULO[idioma], template: '%s · NYX' },
+    title: { default: TITULO[idioma], template: '%s · NYX Creations' },
     description: DESCRIPCION[idioma],
     // Sin hreflang: ya no hay dos versiones que distinguir. Dejar el de
     // español apuntando a / le diría a Google que existe una página que ahora
