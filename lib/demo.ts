@@ -213,7 +213,7 @@ export const FAQ_DEMO: FaqVista[] = [
 /** Textos de los bloques editables, con los valores por defecto de la maqueta. */
 export const CONTENIDO_DEMO: Record<string, Record<string, string>> = {
   portada: {
-    etiqueta: 'NYX sublimation',
+    etiqueta: 'NYX Creations',
     titular: 'Anything you imagine,',
     titularEnfasis: 'personalized',
     apoyo: 'We personalize every detail to create products that represent your brand, event or idea.',

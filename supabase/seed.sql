@@ -161,7 +161,7 @@ insert into nyx.contenido_bloques (clave, seccion, titulo, nota, orden) values
 insert into nyx.contenido_campos (bloque_id, clave, etiqueta, valor_es, valor_en, multilinea, orden)
 select b.id, d.clave, d.etiqueta, d.es, d.en, d.multi, d.orden
 from (values
-  ('portada', 'etiqueta', 'Etiqueta',        'Sublimación NYX', 'NYX sublimation', false, 1),
+  ('portada', 'etiqueta', 'Etiqueta',        'NYX Creations', 'NYX Creations', false, 1),
   ('portada', 'titular',  'Titular',         'Todo lo que imagines, personalizado', 'Anything you imagine, personalized', false, 2),
   ('portada', 'apoyo',    'Texto de apoyo',  'Camisas · Tazas · Termos · Gorras · Kits', 'Shirts · Mugs · Tumblers · Caps · Kits', false, 3),
   ('portada', 'botones',  'Botones',         'Ver catálogo / Solicitar cotización', 'View catalog / Request a quote', false, 4),

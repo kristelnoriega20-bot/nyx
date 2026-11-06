@@ -83,7 +83,7 @@ from (values
   -- Portada. El titular va partido en dos porque la web pinta la segunda
   -- mitad en cursiva dorada; si fuera un solo campo no habría forma de decir
   -- qué parte se resalta.
-  ('portada', 'etiqueta',       'Etiqueta pequeña',      'Sublimación NYX',      'NYX sublimation',           false, 1),
+  ('portada', 'etiqueta',       'Etiqueta pequeña',      'NYX Creations',      'NYX Creations',           false, 1),
   ('portada', 'titular',        'Titular',               'Todo lo que imagines,','Anything you imagine,',     false, 2),
   ('portada', 'titularEnfasis', 'Titular resaltado',     'personalizado',        'personalized',              false, 3),
 

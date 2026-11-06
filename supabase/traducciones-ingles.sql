@@ -30,7 +30,7 @@ set search_path to nyx, public;
 update nyx.contenido_campos c
 set valor_en = d.en
 from (values
-  ('portada', 'etiqueta',       'NYX sublimation'),
+  ('portada', 'etiqueta',       'NYX Creations'),
   ('portada', 'titular',        'Anything you imagine,'),
   ('portada', 'titularEnfasis', 'personalized'),
 

@@ -130,7 +130,7 @@ export default async function Portada({
         <div className={s.heroVelo} />
 
         <div className={s.heroContenido}>
-          <span className={s.etiqueta}>{portada.etiqueta ?? 'NYX sublimation'}</span>
+          <span className={s.etiqueta}>{portada.etiqueta ?? 'NYX Creations'}</span>
           <h1 className={s.heroTitulo}>
             {portada.titular ?? 'Anything you imagine,'}
             <br />
