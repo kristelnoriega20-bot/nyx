@@ -337,3 +337,20 @@
   font: 300 11px/1.6 var(--fuente-sans), sans-serif;
   color: #9a9a9a;
 }
+
+/* El plegable de borrar. Reusa .tituloSeccion como resumen para que se lea
+   igual que los demás títulos de la ficha, pero sin el triángulo del
+   navegador, que en una lista de secciones iguales desentona. */
+.seccion summary::-webkit-details-marker {
+  display: none;
+}
+
+.seccion summary {
+  list-style: none;
+}
+
+/* Al abrirlo cambia de color: deja de ser un título más y pasa a ser lo que
+   es, la zona de la que no se vuelve. */
+.seccion[open] > summary {
+  color: #7a2020;
+}

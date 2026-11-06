@@ -180,6 +180,70 @@ export async function guardarNotasPedido(datos: FormData): Promise<void> {
   redirect(destino)
 }
 
+/**
+ * Borra un pedido para siempre.
+ *
+ * CANCELAR SUELE SER MEJOR, y la pantalla lo dice: un pedido cancelado se
+ * queda en la bandeja con su historial, y de ahi se puede aprender que se
+ * pidio y por que no salio. Esto es para lo otro: la prueba que se hizo uno
+ * mismo, el formulario de spam, el duplicado.
+ *
+ * Se lleva por delante, en cascada desde la base, las lineas del pedido, sus
+ * archivos y su historial de estados.
+ *
+ * EL DISEÑO DEL ESTUDIO NO SE BORRA. disenos.pedido_id es ON DELETE SET NULL
+ * a proposito: el diseño es del cliente, vive bajo su propio token y el
+ * enlace que tenga guardado tiene que seguir abriendo. Lo unico que pierde es
+ * la referencia a un pedido que ya no existe.
+ *
+ * LOS ARCHIVOS SE BORRAN DEL BUCKET A MANO. Postgres no sabe nada de Storage,
+ * asi que al borrar la fila el archivo se quedaria ahi para siempre: ocupando
+ * sitio y, peor, guardando el logotipo de un cliente que pidio que se borrara
+ * su pedido.
+ */
+export async function eliminarPedido(datos: FormData): Promise<void> {
+  const base = volverA(datos, '/panel/pedidos')
+  const id = texto(datos, 'id')
+
+  if (!id) redirect(conError(base, new Error('The order is missing.'), 'pedido sin id'))
+
+  let destino: string
+  try {
+    const supabase = await crearClienteServidor()
+
+    // Primero las rutas, que despues de borrar la fila ya no se pueden leer.
+    const { data: archivos, error: errorArchivos } = await supabase
+      .from('pedido_archivos')
+      .select('ruta_storage')
+      .eq('pedido_id', id)
+
+    if (errorArchivos) throw errorArchivos
+
+    const rutas = (archivos ?? []).map((a) => a.ruta_storage).filter(Boolean)
+
+    if (rutas.length > 0) {
+      const { error: errorBorrado } = await supabase.storage.from('pedidos').remove(rutas)
+
+      // Que falle el borrado de un archivo no impide borrar el pedido: queda
+      // un archivo huerfano, que es molesto, pero dejar el pedido a medias
+      // -- con sus archivos fuera y su fila dentro -- seria peor.
+      if (errorBorrado) {
+        console.error('[nyx] no se pudieron borrar los archivos del pedido', errorBorrado)
+      }
+    }
+
+    const { error } = await supabase.from('pedidos').delete().eq('id', id)
+    if (error) throw error
+
+    revalidatePath(soloRuta(base))
+    destino = conAviso('/panel/pedidos', 'Order deleted')
+  } catch (error) {
+    destino = conError(base, error, 'no se pudo eliminar el pedido')
+  }
+
+  redirect(destino)
+}
+
 // ---------------------------------------------------------------------------
 // Catálogo
 // ---------------------------------------------------------------------------

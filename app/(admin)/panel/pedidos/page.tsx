@@ -14,7 +14,7 @@ import {
 } from '@/lib/database.types'
 import { fecha, fechaRelativa, pesoArchivo, precio } from '@/lib/formato'
 import { enlaceWhatsApp, mensajePedido } from '@/lib/whatsapp'
-import { cambiarEstadoPedido, guardarNotasPedido } from '../acciones'
+import { cambiarEstadoPedido, eliminarPedido, guardarNotasPedido } from '../acciones'
 import SinDatos from '@/componentes/panel/SinDatos'
 import Aviso from '@/componentes/panel/Aviso'
 import p from './Pedidos.module.css'
@@ -235,7 +235,7 @@ async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string
         <input type="hidden" name="volver" value={volver} />
 
         <label className={e.etiqueta} htmlFor={`precio-${pedido.id}`}>
-          Precio unitario de referencia (USD)
+          Reference unit price (USD)
         </label>
         <input
           className={e.campo}
@@ -267,6 +267,40 @@ async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string
           </button>
         </div>
       </form>
+
+      {/* Plegado, y el último de la ficha. Borrar un pedido no se deshace, y
+          un botón rojo suelto entre "Guardar" y el siguiente pedido se acaba
+          pulsando por error algún día. Hay que abrirlo a propósito. */}
+      <details className={p.seccion}>
+        <summary className={p.tituloSeccion} style={{ cursor: 'pointer' }}>
+          Delete this order
+        </summary>
+
+        <p
+          style={{
+            margin: '12px 0 16px',
+            font: '300 12px/1.7 var(--fuente-sans), sans-serif',
+            color: '#8a8a8a',
+          }}
+        >
+          <strong style={{ color: '#6d6d6d' }}>Cancelling is usually better.</strong> A
+          cancelled order stays in the inbox with its history, and you can still see what
+          was asked for. Deleting is for the other case: your own test, a spam form, a
+          duplicate.
+          <br />
+          This also deletes its lines, its status history and the files the customer
+          uploaded. It cannot be undone. The studio design, if there is one, is kept: it
+          belongs to the customer and their link has to keep working.
+        </p>
+
+        <form action={eliminarPedido}>
+          <input type="hidden" name="id" value={pedido.id} />
+          <input type="hidden" name="volver" value={volver} />
+          <button type="submit" className={e.botonPeligro}>
+            Delete order {pedido.ref}
+          </button>
+        </form>
+      </details>
     </div>
   )
 }
