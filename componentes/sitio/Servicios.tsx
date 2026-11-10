@@ -9,12 +9,13 @@ import { textos } from '@/lib/textos'
 import s from './Servicios.module.css'
 
 /**
- * Cuántas fotos caben en la rejilla sin que la sección crezca sin medida.
+ * Cuántas fotos se enseñan de cada servicio.
  *
- * Ocho son dos filas llenas en un portátil. Más obligaría a bajar para ver el
- * resto de los servicios, que son el motivo de la sección.
+ * CUATRO, NO OCHO. Ocho cuadrados pequeños son un muestrario; cuatro altas y
+ * grandes son un escaparate. Como van en una fila flexible, dos se reparten el
+ * ancho igual de bien que cuatro: nunca queda un hueco al final.
  */
-const MAXIMO_FOTOS = 8
+const MAXIMO_FOTOS = 4
 
 interface Props {
   servicios: ServicioVista[]
@@ -27,15 +28,14 @@ interface Props {
  * POR QUÉ NO ES UNA REJILLA DE TARJETAS. La portada ya tiene dos rejillas de
  * fotos antes de esta sección —categorías y destacados— y una tercera se lee
  * como más de lo mismo. Aquí lo que hay que entender es otra cosa: no QUÉ
- * vende NYX, sino CON QUÉ lo hace. Una lista de nombres grandes, con las fotos
- * de uno solo al lado, deja leer los ocho de un vistazo y mirar el que
- * interese; ocho tarjetas iguales obligan a leerlas todas.
+ * vende NYX, sino CON QUÉ lo hace. Una lista de nombres, con las fotos de uno
+ * solo al lado, deja leer los ocho de un vistazo y mirar el que interese.
  *
  * ES CLIENTE porque hay que tocar. Es el único trozo interactivo de la
  * portada: el resto se renderiza en el servidor y así se queda.
  *
  * SIN ESTADO EN LA DIRECCIÓN a propósito. Cambiar de servicio no toca la URL
- * ni hace una consulta: las fotos de los ocho vienen en el HTML y cambiar solo
+ * ni hace una consulta: las fotos de todos vienen en el HTML y cambiar solo
  * decide cuál se ve. Mover la URL aquí haría que el botón «atrás» del
  * navegador recorriera los servicios en lugar de volver a la página anterior.
  */
@@ -66,8 +66,7 @@ export default function Servicios({ servicios, idioma }: Props) {
             className={`${s.nombre} ${i === activo ? s.nombreActivo : ''}`}
             onClick={() => setActivo(i)}
           >
-            <span className={s.indice}>{String(i + 1).padStart(2, '0')}</span>
-            <span className={s.nombreTexto}>{item.nombre}</span>
+            {item.nombre}
           </button>
         ))}
       </div>
@@ -105,18 +104,23 @@ export default function Servicios({ servicios, idioma }: Props) {
         )}
 
         {servicio.categorias.length > 0 && (
-          <div className={s.categorias}>
-            <span className={s.categoriasEtiqueta}>{t.servicios.disponibleEn}</span>
-            {servicio.categorias.map((c) => (
-              <Link
-                key={c.slug}
-                href={ruta(`/catalogo?categoria=${c.slug}&tecnica=${encodeURIComponent(servicio.nombre)}`, idioma)}
-                className={s.categoriaEnlace}
-              >
-                {c.nombre}
-              </Link>
+          <p className={s.categorias}>
+            {t.servicios.disponibleEn}{' '}
+            {servicio.categorias.map((c, i) => (
+              <span key={c.slug}>
+                {i > 0 && <span className={s.separador}> · </span>}
+                <Link
+                  href={ruta(
+                    `/catalogo?categoria=${c.slug}&tecnica=${encodeURIComponent(servicio.nombre)}`,
+                    idioma
+                  )}
+                  className={s.categoriaEnlace}
+                >
+                  {c.nombre}
+                </Link>
+              </span>
             ))}
-          </div>
+          </p>
         )}
 
         <Link
@@ -124,7 +128,6 @@ export default function Servicios({ servicios, idioma }: Props) {
           className={s.enlaceVer}
         >
           {t.servicios.ver(servicio.nombre)}
-          <span aria-hidden="true"> →</span>
         </Link>
       </div>
     </div>

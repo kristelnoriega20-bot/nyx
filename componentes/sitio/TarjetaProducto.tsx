@@ -15,20 +15,20 @@ interface Props {
 /**
  * Una ficha de producto en una rejilla.
  *
- * Ya no distingue entre personalizable y entrega inmediata: NYX trabaja por
- * encargo y todo pasa por una cotización, así que esa diferencia dejó de
- * existir. Lo que sí se enseña es la TÉCNICA, que es lo que de verdad cambia
- * de un producto a otro.
+ * SIN CAJA. Antes era una tarjeta de verdad: recuadro, fondo propio, una
+ * etiqueta con la técnica encima de la foto, una raya y un botón «Ver
+ * producto». Seis adornos alrededor de una foto, repetidos doce veces en el
+ * catálogo. Lo que se miraba eran los recuadros.
  *
- * UN SOLO ENLACE, Y ES TODA LA TARJETA. Antes había tres —la foto, el nombre y
- * el botón— los tres al mismo sitio. Para quien ve la pantalla da igual, pero
- * con el tabulador son tres paradas para un producto, y un lector de pantalla
- * lee el mismo destino tres veces. Ahora el enlace es el nombre y se estira
- * por encima de la tarjeta con un ::after, que es lo que la hace clicable
- * entera: una parada, un destino, y se puede pulsar en cualquier parte.
+ * Ahora queda la foto sobre el fondo de la sección y, debajo, el nombre y una
+ * línea con la categoría y la técnica. Nada más. Es lo que hacen los catálogos
+ * caros, y no por gusto: cuando se quita el marco, lo único que queda para
+ * mirar es el producto, que es lo que se vende.
  *
- * Por eso «Ver producto» es un <span> y no un enlace. No es un botón de
- * verdad: es la señal de que la tarjeta lleva a algún sitio.
+ * UN SOLO ENLACE, Y ES TODA LA TARJETA. El enlace es el nombre y se estira por
+ * encima con un ::after. Antes había tres al mismo sitio —la foto, el nombre y
+ * el botón—: tres paradas del tabulador y el mismo destino leído tres veces
+ * por un lector de pantalla.
  */
 export default function TarjetaProducto({
   producto,
@@ -37,6 +37,10 @@ export default function TarjetaProducto({
 }: Props) {
   const href = ruta(`/catalogo/${producto.slug}`, idioma)
   const t = textos(idioma)
+
+  // Categoría y técnica en la misma línea, separadas por un punto medio. Si
+  // falta una, no queda ni el separador suelto ni la línea vacía.
+  const pie = [producto.categoria, producto.tecnica].filter(Boolean).join(' · ')
 
   return (
     <article className={`${estilos.tarjeta} ${estilos[variante]} al-entrar`}>
@@ -49,42 +53,19 @@ export default function TarjetaProducto({
             sizes="(max-width: 720px) 50vw, 25vw"
           />
         ) : (
-          <span className={estilos.sinFoto}>
-            {t.catalogo.fotoPendiente} · {producto.slug}
-          </span>
+          <span className={estilos.sinFoto}>{t.catalogo.fotoPendiente}</span>
         )}
-
-        {/* La técnica, encima de la foto y no en una línea de texto debajo.
-            Es el dato que distingue dos productos que se parecen —una taza
-            sublimada de una grabada— y sobre la foto se lee al mirarla, que es
-            cuando hace falta. Abajo competía con el nombre por el mismo
-            renglón. */}
-        {producto.tecnica && <span className={estilos.tecnica}>{producto.tecnica}</span>}
       </div>
 
-      <div className={estilos.cuerpo}>
-        {producto.categoria && <div className={estilos.categoria}>{producto.categoria}</div>}
+      <Link href={href} className={estilos.nombre}>
+        {producto.nombre}
+      </Link>
 
-        <Link href={href} className={estilos.nombre}>
-          {producto.nombre}
-        </Link>
+      {pie && <div className={estilos.meta}>{pie}</div>}
 
-        {variante === 'clara' && producto.descripcion && (
-          <div className={estilos.detalle}>{producto.descripcion}</div>
-        )}
-
-        {/* Sin precio: NYX trabaja por encargo y el valor depende de cantidad,
-            material y acabado. Un numero aqui seria una promesa que la
-            cotizacion no puede cumplir. */}
-        <div className={estilos.pie}>
-          <span className={estilos.accion}>
-            {t.catalogo.verProducto}
-            <span className={estilos.flecha} aria-hidden="true">
-              →
-            </span>
-          </span>
-        </div>
-      </div>
+      {variante === 'clara' && producto.descripcion && (
+        <div className={estilos.detalle}>{producto.descripcion}</div>
+      )}
     </article>
   )
 }

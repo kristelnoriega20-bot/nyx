@@ -167,13 +167,16 @@
 .rejilla {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 20px;
+  /* Mas entre filas que entre columnas: las fichas ya no llevan recuadro, y
+     el nombre de un producto tiene que quedar claramente debajo de SU foto y
+     no encima de la siguiente. */
+  gap: 40px 26px;
 }
 
 .vacio {
   padding: 60px 20px;
   text-align: center;
-  border: 1px dashed var(--linea);
+  border: 1px solid var(--linea-tenue);
 }
 
 .vacioTitulo {

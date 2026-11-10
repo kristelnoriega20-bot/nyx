@@ -202,7 +202,6 @@ export default async function Portada({
                   )}
                 </div>
                 <div className={s.categoriaPie}>
-                  <div>
                     <div className={s.categoriaNombre}>{c.nombre}</div>
                     {/* Antes siempre decia "N productos", y con N = 0 la
                         portada se dedicaba a anunciar que no hay nada. Que una
@@ -223,10 +222,6 @@ export default async function Portada({
                         {c.cuenta} {t.portada.productos}
                       </div>
                     ) : null}
-                  </div>
-                  <span className={s.flecha} aria-hidden="true">
-                    →
-                  </span>
                 </div>
               </Link>
             ))}

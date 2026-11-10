@@ -12,11 +12,23 @@
   --negro-4: #151515;
   --negro-5: #161616;
 
-  /* Dorado NYX */
-  --oro: #c99a2e;
-  --oro-claro: #e2bd63;
+  /* Dorado NYX
+
+     SIN DEGRADADO. Era `linear-gradient(180deg, #e2bd63, #c99a2e)`, y un
+     degradado sobre un dorado es la diferencia entre oro y plástico dorado:
+     imita un brillo que ninguna superficie real tiene. El oro de verdad se
+     pinta plano y se deja que la luz la ponga otra cosa.
+
+     La variable se queda con su nombre aunque ahora sea un color liso, porque
+     se usa en una docena de sitios y lo que significa —"el fondo dorado"— no
+     ha cambiado.
+
+     El tono baja un punto de saturación: #c99a2e tiraba a mostaza y en un
+     botón de 30px de ancho llenaba media pantalla de amarillo. */
+  --oro: #c29a45;
+  --oro-claro: #ddc189;
   --oro-oscuro: #8a6b1c;
-  --oro-degradado: linear-gradient(180deg, #e2bd63, #c99a2e);
+  --oro-degradado: #c29a45;
 
   /* Grises */
   --gris-texto: #a7a7a7;
@@ -249,24 +261,31 @@ select {
 }
 
 /* Botón dorado principal */
+/* Botones.
+
+   ESQUINAS RECTAS Y SIN SALTO AL PASAR POR ENCIMA. El `border-radius: 2px`
+   no llega a ser una esquina redonda ni se queda recta: se lee como un
+   descuido. Y el `translateY(-2px)` con sombra dorada al pasar el ratón era
+   el gesto de un botón de oferta; aquí basta con que el color responda.
+
+   Menos espaciado entre letras: 0.12em sobre doce caracteres en mayúscula
+   separa tanto las letras que la palabra deja de leerse de una vez. */
 .boton-oro {
   display: inline-block;
-  font: 600 12px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.12em;
+  font: 500 11.5px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--negro);
   background: var(--oro-degradado);
-  padding: 17px 30px;
+  padding: 18px 32px;
   border: none;
-  border-radius: 2px;
+  border-radius: 0;
   cursor: pointer;
-  transition: 0.3s var(--curva);
+  transition: background 0.3s var(--curva);
 }
 
 .boton-oro:hover {
-  filter: brightness(1.08);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 26px rgba(201, 154, 46, 0.28);
+  background: var(--oro-claro);
 }
 
 .boton-oro:disabled {
@@ -277,36 +296,48 @@ select {
 }
 
 /* Botón fantasma sobre fondo oscuro */
+/* Botón fantasma sobre fondo oscuro.
+
+   El borde pasa de dorado a blanco muy tenue: dos botones dorados uno al lado
+   del otro competían, y el segundo es justo el que no manda. */
 .boton-linea {
   display: inline-block;
-  font: 600 12px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.12em;
+  font: 500 11.5px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--blanco);
   background: none;
-  border: 1px solid rgba(201, 154, 46, 0.5);
-  padding: 17px 30px;
-  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 18px 32px;
+  border-radius: 0;
   cursor: pointer;
-  transition: 0.3s var(--curva);
+  transition: border-color 0.3s var(--curva);
 }
 
 .boton-linea:hover {
-  background: rgba(201, 154, 46, 0.1);
-  transform: translateY(-2px);
+  border-color: var(--blanco);
 }
 
-/* Antetítulo en versalitas que precede a cada h2 */
+/* Antetítulo en versalitas que precede a cada h2.
+
+   De 0.28em de separación a 0.14em. Un cuarto de cuadratín entre letras es lo
+   que se le pone a una palabra suelta de cinco letras; en "TRABAJOS REALES"
+   deja de leerse una frase y se leen dos filas de letras sueltas. */
 .antetitulo {
-  font: 500 10.5px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.28em;
+  font: 500 10px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-/* Titulares de sección */
+/* Titulares de sección.
+
+   Un poco más grandes y con las letras un punto más juntas: una serif de
+   display se dibujó para ir apretada, y el espaciado de serie la deja floja.
+   Es el mismo tipo de antes, puesto como pide. */
 .titulo-seccion {
-  margin: 16px 0 0;
-  font: 400 clamp(26px, 4vw, 42px) / 1.1 var(--fuente-serif), Georgia, serif;
+  margin: 14px 0 0;
+  font: 400 clamp(28px, 4.2vw, 46px) / 1.08 var(--fuente-serif), Georgia, serif;
+  letter-spacing: -0.012em;
 }
 
 /* Relleno vertical de sección, responsivo */

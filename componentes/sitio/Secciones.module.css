@@ -131,8 +131,8 @@
 }
 
 .enlaceVerTodo {
-  font: 600 11.5px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.12em;
+  font: 500 11px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--oro);
   padding-bottom: 6px;
@@ -169,7 +169,10 @@
 .rejillaCategorias {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
+  /* Mas aire, y mas entre filas que entre columnas: las fichas ya no llevan
+     recuadro, asi que el nombre tiene que quedar claramente debajo de SU foto
+     y no encima de la de abajo. */
+  gap: 34px 24px;
 }
 
 @media (min-width: 720px) {
@@ -184,25 +187,26 @@
   }
 }
 
+/* Sin recuadro ni fondo blanco, igual que las fichas de producto.
+   Eran ocho cajas blancas sobre un fondo casi blanco: ocho bordes que no
+   separaban nada, porque para eso ya estaba el hueco entre una y otra. */
 .categoria {
   position: relative;
   display: block;
-  background: var(--blanco);
-  border: 1px solid rgba(0, 0, 0, 0.07);
-  overflow: hidden;
-  transition: 0.35s var(--curva);
 }
 
-.categoria:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.1);
+/* Sin salto ni sombra al pasar por encima: el gesto del boton de oferta.
+   La foto se acerca sola y el nombre se pone dorado, que es respuesta de
+   sobra. */
+.categoria:hover .categoriaNombre {
+  color: var(--oro-oscuro);
 }
 
 .categoriaFoto {
   position: relative;
   aspect-ratio: 1;
   overflow: hidden;
-  background: repeating-linear-gradient(135deg, #efefef 0 10px, #e6e6e6 10px 20px);
+  background: var(--hueso-2);
 }
 
 .categoriaFoto img {
@@ -219,27 +223,21 @@
 }
 
 .categoriaPie {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 16px 16px 18px;
+  padding: 14px 0 0;
 }
 
+/* En la serif de la casa, como el nombre de un producto. Las dos rejillas de
+   la portada se leen ahora igual. */
 .categoriaNombre {
-  font: 500 14px/1.2 var(--fuente-sans), sans-serif;
+  font: 400 17px/1.3 var(--fuente-serif), Georgia, serif;
   color: var(--negro);
+  transition: color 0.3s ease;
 }
 
 .categoriaCuenta {
   margin-top: 5px;
-  font: 400 11px/1 var(--fuente-sans), sans-serif;
-  color: var(--gris-texto);
-}
-
-.flecha {
-  font: 400 16px/1 var(--fuente-sans), sans-serif;
-  color: var(--oro);
+  font: 300 11.5px/1.5 var(--fuente-sans), sans-serif;
+  color: var(--gris-medio);
 }
 
 /* --- Tarjetas de producto ------------------------------------------------ */
@@ -257,7 +255,11 @@
 .rejillaProductos {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
+  /* Mas aire que antes, y mas entre filas que entre columnas: sin recuadro,
+     lo unico que separa el texto de una ficha de la foto de la de abajo es
+     este hueco. Con 20px por los cuatro lados, el nombre de un producto
+     parecia el pie de la foto siguiente. */
+  gap: 38px 26px;
 }
 
 @media (min-width: 720px) {
@@ -699,9 +701,12 @@
   place-items: center;
   padding: 14px;
   text-align: center;
-  background: linear-gradient(160deg, var(--negro-4), var(--negro-2));
+  /* Claro, como el fondo de la seccion. Era un degradado oscuro dentro de una
+     fila de fotos claras: el hueco de la categoria sin foto llamaba mas la
+     atencion que las categorias que si la tienen. */
+  background: var(--hueso-2);
   font: 400 13px/1.35 var(--fuente-serif), Georgia, serif;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--gris-fuerte);
 }
 
 /* Aclaración bajo el título de una sección. La usa "Productos destacados" para
