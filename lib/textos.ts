@@ -73,6 +73,20 @@ interface Textos {
     respuesta24: string
     arteRevisado: string
   }
+  /**
+   * La sección «Lo que hacemos» de la portada.
+   *
+   * Los NOMBRES de los servicios no están aquí: salen de las subcategorías que
+   * se escriben en el panel. Aquí solo está lo que rodea a la lista.
+   */
+  servicios: {
+    antetitulo: string
+    titulo: string
+    nota: string
+    disponibleEn: string
+    ver: (servicio: string) => string
+    sinFotos: string
+  }
   catalogo: {
     titulo: string
     descripcion: string
@@ -226,6 +240,14 @@ const ES: Textos = {
     pedidosEntregados: '+850 pedidos entregados',
     respuesta24: 'Respuesta en 24 horas hábiles',
     arteRevisado: 'Arte revisado antes de producir',
+  },
+  servicios: {
+    antetitulo: 'Lo que hacemos',
+    titulo: 'Nuestros servicios',
+    nota: 'Toca una técnica para ver trabajos hechos con ella y en qué productos se puede aplicar.',
+    disponibleEn: 'Se puede en',
+    ver: (servicio) => `Ver todo en ${servicio}`,
+    sinFotos: 'Todavía no hay fotos de esta técnica. Escríbenos y te enseñamos trabajos.',
   },
   catalogo: {
     titulo: 'Catálogo',
@@ -395,6 +417,14 @@ const EN: Textos = {
     pedidosEntregados: '+850 orders delivered',
     respuesta24: 'Reply within 24 business hours',
     arteRevisado: 'Artwork reviewed before producing',
+  },
+  servicios: {
+    antetitulo: 'What we do',
+    titulo: 'Our services',
+    nota: 'Tap a technique to see work made with it, and which products it can go on.',
+    disponibleEn: 'Available on',
+    ver: (servicio) => `See everything in ${servicio}`,
+    sinFotos: 'No photos of this technique yet. Write to us and we will show you our work.',
   },
   catalogo: {
     titulo: 'Catalog',

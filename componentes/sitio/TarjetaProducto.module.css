@@ -1,42 +1,52 @@
+/* La ficha de producto de las rejillas: destacados de la portada y catálogo. */
+
 .tarjeta {
+  /* Relativo porque el enlace del nombre se estira por encima con un ::after
+     para hacer clicable la tarjeta entera. */
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: 0.35s var(--curva);
+  border-radius: 3px;
+  transition: 0.4s var(--curva);
 }
 
 .tarjeta:hover {
-  transform: translateY(-4px);
+  transform: translateY(-6px);
 }
 
-/* Variante sobre fondo oscuro (sección "Productos destacados") */
+/* Variante sobre fondo oscuro (sección "Productos destacados" y catálogo) */
 .oscura {
   background: var(--negro-4);
   border: 1px solid var(--linea-tenue);
 }
 
 .oscura:hover {
-  border-color: rgba(201, 154, 46, 0.55);
+  border-color: rgba(201, 154, 46, 0.5);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
 }
 
-/* Variante sobre fondo claro (sección "Listos para llevar hoy") */
+/* Variante sobre fondo claro */
 .clara {
   background: var(--blanco);
   border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .clara:hover {
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.12);
 }
+
+/* --- La foto ------------------------------------------------------------ */
 
 .foto {
   position: relative;
+  /* Más alta que ancha: la ropa, los termos y las tazas son verticales, y en
+     cuadrado se recortaban por arriba y por abajo. */
   aspect-ratio: 4/5;
   overflow: hidden;
 }
 
 .clara .foto {
-  aspect-ratio: 1;
   background: repeating-linear-gradient(135deg, #efefef 0 10px, #e6e6e6 10px 20px);
 }
 
@@ -50,11 +60,24 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.7s var(--curva);
+  transition: transform 0.8s var(--curva);
 }
 
 .tarjeta:hover .foto img {
   transform: scale(1.06);
+}
+
+/* Una sombra fina en el borde de arriba. No es decoración: la píldora de la
+   técnica va sobre la foto, y hay fotos claras —una taza blanca, un folio—
+   sobre las que el texto blanco se perdería. Con esto se lee sobre cualquiera
+   sin tener que saber qué foto hay debajo. */
+.foto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, transparent 38%);
+  opacity: 0.85;
+  pointer-events: none;
 }
 
 .sinFoto {
@@ -65,61 +88,72 @@
   color: #7e7e7e;
 }
 
-.insignia {
+/* La técnica, sobre la esquina de la foto. */
+.tecnica {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  font: 600 9px/1.2 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 6px 9px;
+  top: 11px;
+  left: 11px;
   z-index: 2;
+  max-width: calc(100% - 22px);
+  font: 500 9.5px/1.3 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--blanco);
+  /* Cristal y no un color plano: así funciona sobre cualquier foto, clara u
+     oscura, sin tener que saber cuál hay debajo. */
+  background: rgba(10, 10, 10, 0.42);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 2px;
+  padding: 6px 9px;
 }
 
-.puntoVerde {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #0a5c2b;
-  display: block;
-}
+/* --- El cuerpo ---------------------------------------------------------- */
 
 .cuerpo {
-  padding: 18px;
+  padding: 16px 17px 17px;
   display: flex;
   flex-direction: column;
   flex: 1;
 }
 
-/* Categoria y tecnica, uno al lado del otro.
-   Es una fila flexible y no texto seguido porque "Impresión DTF" y "Grabado
-   láser" son largos: con el interlineado a 1 que habia aqui, al partirse en
-   dos lineas quedaban pegadas una encima de otra. */
 .categoria {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 5px 10px;
-  font: 400 10px/1.5 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.14em;
+  font: 500 9.5px/1.4 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
 .oscura .categoria {
-  color: var(--blanco);
+  color: var(--gris-suave);
 }
 
 .clara .categoria {
   color: var(--gris-medio);
 }
 
+/* El nombre, en la serif de la casa.
+   Es el mismo tipo de los títulos de sección, y es lo que hace que una rejilla
+   de productos se lea como un catálogo y no como un listado: en la sans de
+   15px de antes, el nombre pesaba lo mismo que la categoría que lleva encima. */
 .nombre {
-  margin-top: 9px;
-  font: 500 15px/1.3 var(--fuente-sans), sans-serif;
+  /* Bloque porque es un <a>, y un elemento en línea ignora el min-height. */
+  display: block;
+  margin-top: 7px;
+  font: 400 18px/1.3 var(--fuente-serif), Georgia, serif;
+  /* Sitio para dos renglones aunque el nombre ocupe uno.
+     "Ceramic mug with name" se parte en dos y "Embroidered cap" no, y sin esto
+     el «Ver producto» de cada tarjeta de la fila quedaba a una altura
+     distinta: la rejilla se veía desalineada sin que se supiera por qué. */
+  min-height: 2.6em;
+  transition: color 0.25s ease;
+}
+
+/* ESTO es lo que hace clicable la tarjeta entera. */
+.nombre::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
 }
 
 .oscura .nombre {
@@ -130,62 +164,82 @@
   color: var(--negro);
 }
 
+.tarjeta:hover .nombre {
+  color: var(--oro-claro);
+}
+
+.clara:hover .nombre {
+  color: var(--oro-oscuro);
+}
+
 .detalle {
-  margin-top: 7px;
-  font: 400 11.5px/1.5 var(--fuente-sans), sans-serif;
+  margin-top: 8px;
+  font: 300 11.5px/1.6 var(--fuente-sans), sans-serif;
   color: var(--gris-medio);
+  /* Dos líneas y lo que sobre se corta: con descripciones de largos muy
+     distintos, las tarjetas de una misma fila dejaban de medir lo mismo. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.existencias {
-  margin-top: 10px;
-  font: 600 11px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.06em;
-  color: var(--negro);
-}
+/* --- El pie ------------------------------------------------------------- */
 
-/* Antes repartia el espacio entre el precio y el boton. Sin precio solo queda
-   el boton, y lo que se quiere es que ocupe lo suyo a la izquierda. */
 .pie {
   display: flex;
   align-items: center;
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: 15px;
 }
 
 .oscura .pie {
-  margin-top: 18px;
+  margin-top: 16px;
   border-top: 1px solid var(--linea-tenue);
 }
 
-.accion {
-  font: 600 10.5px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: var(--blanco);
-  padding: 11px 15px;
-  transition: border-color 0.2s ease;
-}
-
-.accion:hover {
-  border-color: var(--blanco);
-}
-
-.accionSolida {
-  display: block;
+.clara .pie {
   margin-top: 16px;
-  text-align: center;
-  font: 600 11px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--blanco);
-  background: var(--negro);
-  padding: 14px;
-  transition: background 0.2s ease;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
 }
 
-.accionSolida:hover {
-  background: var(--negro-4);
+/* «Ver producto» ya no es un botón con recuadro.
+   En una rejilla de doce productos eran doce recuadros iguales, y lo que se
+   miraba eran los recuadros y no las fotos. Ahora es una etiqueta discreta con
+   una flecha que avanza al pasar por encima. */
+.accion {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 10px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: color 0.25s ease;
+}
+
+.oscura .accion {
+  color: var(--gris-suave);
+}
+
+.clara .accion {
+  color: var(--gris-fuerte);
+}
+
+.tarjeta:hover .accion {
+  color: var(--oro-claro);
+}
+
+.clara:hover .accion {
+  color: var(--oro-oscuro);
+}
+
+.flecha {
+  display: inline-block;
+  transition: transform 0.3s var(--curva);
+}
+
+.tarjeta:hover .flecha {
+  transform: translateX(5px);
 }
 
 /* --- Entrada de la foto ---------------------------------------------------
@@ -213,19 +267,4 @@
     animation-range: entry 0% entry 55%;
     animation-delay: 0s;
   }
-}
-
-/* La técnica, junto a la categoría. Va en oro y separada por un punto para
-   que se lea como un dato más de la ficha y no como parte del nombre de la
-   categoría. */
-/* Sin separador escrito: el hueco de la fila y el color ya distinguen una
-   cosa de la otra, y un punto suelto al principio de la segunda linea parece
-   una vineta de lista cuando el texto se parte. */
-.tecnica {
-  color: var(--oro-claro);
-  white-space: nowrap;
-}
-
-.clara .tecnica {
-  color: var(--oro-oscuro);
 }

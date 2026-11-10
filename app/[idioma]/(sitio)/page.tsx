@@ -11,9 +11,11 @@ import {
   type Media,
 } from '@/lib/consultas'
 import { MOSAICO_DEMO } from '@/lib/demo'
+import { aServicios } from '@/lib/servicios'
 import { ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
 import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
+import Servicios from '@/componentes/sitio/Servicios'
 import Faq from '@/componentes/sitio/Faq'
 import s from '@/componentes/sitio/Secciones.module.css'
 
@@ -101,6 +103,11 @@ export default async function Portada({
       detalle: proceso[`${clave}-detalle`] ?? '',
     }
   })
+
+  // Las técnicas que ofrece NYX, sacadas de las subcategorías del panel. Es
+  // la misma lista que ya se escribe por categoría, vuelta del revés: ahí dice
+  // "en tazas hacemos sublimación" y aquí "la sublimación se puede en tazas".
+  const servicios = aServicios(categorias)
 
   const etiquetasEmpresa = (empresas.etiquetas ?? '')
     .split(',')
@@ -227,6 +234,29 @@ export default async function Portada({
         </div>
       </section>
 
+      {/* -------------------------------------------------------- Servicios */}
+      {/* Entre las categorías y los destacados a propósito: arriba se ve QUÉ
+          se puede personalizar, aquí CON QUÉ se hace, y después ejemplos. Al
+          revés, los destacados enseñarían técnicas que nadie ha explicado
+          todavía. */}
+      {servicios.length > 0 && (
+        <section className={`${s.seccionCarbon} seccion`} id="servicios">
+          <div className="contenedor al-entrar">
+            <div className={s.encabezado}>
+              <div>
+                <span className="antetitulo" style={{ color: 'var(--oro-claro)' }}>
+                  {t.servicios.antetitulo}
+                </span>
+                <h2 className="titulo-seccion">{t.servicios.titulo}</h2>
+                <p className={s.notaSeccion}>{t.servicios.nota}</p>
+              </div>
+            </div>
+
+            <Servicios servicios={servicios} idioma={idioma} />
+          </div>
+        </section>
+      )}
+
       {/* ------------------------------------------------------- Destacados */}
       <section className={`${s.seccionOscura} seccion`}>
         <div className="contenedor al-entrar">
@@ -270,7 +300,10 @@ export default async function Portada({
 
       {/* --------------------------------------------------- Trabajos reales */}
       <section className={`${s.seccionBlanca} seccion`}>
-        <div className="contenedor">
+        {/* Era la única sección sin `al-entrar`: todas las demás suben al
+            entrar en pantalla y esta aparecía de golpe, que al bajar se nota
+            como un salto. */}
+        <div className="contenedor al-entrar">
           <div className={s.encabezado}>
             <div>
               <span className="antetitulo" style={{ color: 'var(--oro-oscuro)' }}>

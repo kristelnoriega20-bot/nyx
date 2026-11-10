@@ -19,6 +19,16 @@ interface Props {
  * encargo y todo pasa por una cotización, así que esa diferencia dejó de
  * existir. Lo que sí se enseña es la TÉCNICA, que es lo que de verdad cambia
  * de un producto a otro.
+ *
+ * UN SOLO ENLACE, Y ES TODA LA TARJETA. Antes había tres —la foto, el nombre y
+ * el botón— los tres al mismo sitio. Para quien ve la pantalla da igual, pero
+ * con el tabulador son tres paradas para un producto, y un lector de pantalla
+ * lee el mismo destino tres veces. Ahora el enlace es el nombre y se estira
+ * por encima de la tarjeta con un ::after, que es lo que la hace clicable
+ * entera: una parada, un destino, y se puede pulsar en cualquier parte.
+ *
+ * Por eso «Ver producto» es un <span> y no un enlace. No es un botón de
+ * verdad: es la señal de que la tarjeta lleva a algún sitio.
  */
 export default function TarjetaProducto({
   producto,
@@ -30,7 +40,7 @@ export default function TarjetaProducto({
 
   return (
     <article className={`${estilos.tarjeta} ${estilos[variante]} al-entrar`}>
-      <Link href={href} className={estilos.foto} aria-label={producto.nombre}>
+      <div className={estilos.foto}>
         {producto.imagen ? (
           <Image
             src={producto.imagen}
@@ -43,21 +53,17 @@ export default function TarjetaProducto({
             {t.catalogo.fotoPendiente} · {producto.slug}
           </span>
         )}
-      </Link>
+
+        {/* La técnica, encima de la foto y no en una línea de texto debajo.
+            Es el dato que distingue dos productos que se parecen —una taza
+            sublimada de una grabada— y sobre la foto se lee al mirarla, que es
+            cuando hace falta. Abajo competía con el nombre por el mismo
+            renglón. */}
+        {producto.tecnica && <span className={estilos.tecnica}>{producto.tecnica}</span>}
+      </div>
 
       <div className={estilos.cuerpo}>
-        {/* Si no tiene ni categoria ni tecnica no se pinta la fila entera:
-            una linea vacia encima del nombre deja un hueco sin motivo. */}
-        {(producto.categoria || producto.tecnica) && (
-        <div className={estilos.categoria}>
-          {producto.categoria}
-          {/* La técnica, al lado de la categoría. Es lo que convierte la fila
-              de destacados en una muestra de lo que sabe hacer NYX: sin esto
-              se ven seis productos y no se nota que cada uno está hecho de una
-              forma distinta. */}
-          {producto.tecnica && <span className={estilos.tecnica}>{producto.tecnica}</span>}
-        </div>
-        )}
+        {producto.categoria && <div className={estilos.categoria}>{producto.categoria}</div>}
 
         <Link href={href} className={estilos.nombre}>
           {producto.nombre}
@@ -71,9 +77,12 @@ export default function TarjetaProducto({
             material y acabado. Un numero aqui seria una promesa que la
             cotizacion no puede cumplir. */}
         <div className={estilos.pie}>
-          <Link href={href} className={estilos.accion}>
+          <span className={estilos.accion}>
             {t.catalogo.verProducto}
-          </Link>
+            <span className={estilos.flecha} aria-hidden="true">
+              →
+            </span>
+          </span>
         </div>
       </div>
     </article>

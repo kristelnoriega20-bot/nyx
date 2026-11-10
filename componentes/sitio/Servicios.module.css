@@ -1,0 +1,229 @@
+/* «Lo que hacemos»: la lista de servicios y el panel del que está abierto.
+
+   Vive sobre fondo oscuro, como la sección que lo contiene.                 */
+
+.bloque {
+  display: grid;
+  gap: 30px;
+}
+
+@media (min-width: 900px) {
+  .bloque {
+    /* La lista con un ancho fijo y las fotos con el resto. Si la lista fuera
+       flexible, cambiar de "NFC" a "Laser engraving" movería la rejilla de
+       fotos entera de sitio. */
+    grid-template-columns: 290px 1fr;
+    gap: 54px;
+  }
+}
+
+/* --- La lista de servicios ---------------------------------------------- */
+
+.lista {
+  display: flex;
+  /* En móvil, una fila que se arrastra: ocho nombres en columna se comen la
+     pantalla antes de llegar a las fotos, que son lo que se ha venido a ver. */
+  flex-direction: row;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Para que el primero y el último no queden pegados al borde al arrastrar. */
+  padding-bottom: 4px;
+}
+
+.lista::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .lista {
+    flex-direction: column;
+    gap: 0;
+    overflow: visible;
+    border-left: 1px solid var(--linea-tenue);
+  }
+}
+
+.nombre {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex: 0 0 auto;
+  background: none;
+  border: 1px solid var(--linea-tenue);
+  color: var(--gris-texto);
+  text-align: left;
+  padding: 11px 15px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.25s var(--curva);
+}
+
+.nombre:hover {
+  color: var(--blanco);
+  border-color: var(--linea-oro);
+}
+
+.nombreActivo {
+  color: var(--negro);
+  background: var(--oro-degradado);
+  border-color: transparent;
+}
+
+@media (min-width: 900px) {
+  .nombre {
+    width: 100%;
+    border: none;
+    /* El borde de la lista se cubre con uno propio: así el servicio abierto
+       enseña una barra de oro en el canto izquierdo en lugar de un recuadro,
+       que sobre fondo negro pesa demasiado. */
+    margin-left: -1px;
+    border-left: 1px solid transparent;
+    padding: 14px 0 14px 18px;
+    white-space: normal;
+  }
+
+  .nombreActivo,
+  .nombreActivo:hover {
+    color: var(--blanco);
+    background: none;
+    border-left-color: var(--oro);
+  }
+}
+
+.indice {
+  font: 500 9.5px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.14em;
+  opacity: 0.55;
+}
+
+.nombreActivo .indice {
+  color: var(--oro-claro);
+  opacity: 1;
+}
+
+@media (max-width: 899px) {
+  .nombreActivo .indice {
+    color: inherit;
+  }
+}
+
+.nombreTexto {
+  font: 400 16px/1.25 var(--fuente-serif), Georgia, serif;
+}
+
+@media (min-width: 900px) {
+  .nombreTexto {
+    font-size: 21px;
+  }
+}
+
+/* --- El panel del servicio abierto -------------------------------------- */
+
+.panel {
+  /* Entra al cambiar de servicio: la `key` del componente lo vuelve a montar. */
+  animation: nyxRise 0.5s var(--curva) both;
+}
+
+.descripcion {
+  margin: 0 0 26px;
+  max-width: 56ch;
+  font: 300 13.5px/1.8 var(--fuente-sans), sans-serif;
+  color: var(--gris-texto);
+}
+
+/* Cuatro columnas en pantalla ancha y no tres.
+
+   Un servicio puede traer tres fotos o siete, así que la última fila casi
+   nunca viene completa. Con tres columnas los huecos son enormes —una foto
+   sola de 300px al lado de dos vacíos— y parece que algo no ha cargado. Con
+   cuatro, las piezas son más pequeñas, entran más de un vistazo y un hueco al
+   final se lee como lo que es: que ahí se acaban las fotos. */
+.fotos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 720px) {
+  .fotos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1040px) {
+  .fotos {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.foto {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: repeating-linear-gradient(135deg, #1d1d1d 0 10px, #161616 10px 20px);
+  animation: nyxImagenEntra 0.6s var(--curva) both;
+}
+
+.foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--curva);
+}
+
+.foto:hover img {
+  transform: scale(1.07);
+}
+
+.sinFotos {
+  margin: 0;
+  font: 300 12.5px/1.7 var(--fuente-sans), sans-serif;
+  color: var(--gris-suave);
+}
+
+/* --- En qué categorías se ofrece ---------------------------------------- */
+
+.categorias {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin-top: 22px;
+}
+
+.categoriasEtiqueta {
+  font: 500 9.5px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gris-medio);
+}
+
+.categoriaEnlace {
+  font: 400 12px/1 var(--fuente-sans), sans-serif;
+  color: var(--gris-claro);
+  border-bottom: 1px solid var(--linea-tenue);
+  padding-bottom: 3px;
+  transition: 0.2s ease;
+}
+
+.categoriaEnlace:hover {
+  color: var(--oro-claro);
+  border-bottom-color: var(--oro);
+}
+
+.enlaceVer {
+  display: inline-block;
+  margin-top: 26px;
+  font: 600 10.5px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--oro-claro);
+  transition: 0.2s ease;
+}
+
+.enlaceVer:hover {
+  color: var(--blanco);
+}

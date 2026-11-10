@@ -187,7 +187,47 @@ select {
 @supports (animation-timeline: view()) {
   .al-entrar {
     animation-timeline: view();
-    animation-range: entry 0% entry 75%;
+
+    /* UNA DISTANCIA FIJA, NO UN PORCENTAJE.
+
+       Antes decía `entry 75%`, y el 75% de qué depende del alto del elemento:
+       el recorrido "entry" mide lo que mide el elemento. En una tarjeta de 400
+       píxeles eso es una entrada corta y se ve bien, pero en una sección
+       entera de 900 era casi un scroll completo de aparecer poco a poco. El
+       resultado era que el título y el primer párrafo de cada sección se leían
+       a medio desvanecer, que no parece una animación sino un error de carga.
+
+       Con 200px, todo entra con la misma firmeza y a la misma velocidad, mida
+       lo que mida. */
+    animation-range: entry 0% entry 200px;
+  }
+
+  /* Las tarjetas de una fila entran una detrás de otra, no todas de golpe.
+
+     Cada elemento tiene su propio reloj de scroll, así que cuatro tarjetas en
+     la misma fila cruzan el borde de la pantalla a la vez y arrancan juntas.
+     Retrasar cada una un poco convierte eso en una cascada de izquierda a
+     derecha, que es lo que hace que la rejilla parezca viva al bajar.
+
+     Se repite cada cuatro —el ancho de la rejilla en un portátil— para que la
+     segunda fila empiece otra vez por la izquierda y no herede un retraso que
+     iría creciendo hasta ser una espera.
+
+     Solo en pantalla ancha: en el móvil las tarjetas son bajas, y un retraso
+     de 120px sobre una tarjeta de 230 la dejaría pálida justo cuando se está
+     mirando. */
+  @media (min-width: 900px) {
+    .al-entrar:nth-child(4n + 2) {
+      animation-range: entry 40px entry 240px;
+    }
+
+    .al-entrar:nth-child(4n + 3) {
+      animation-range: entry 80px entry 280px;
+    }
+
+    .al-entrar:nth-child(4n + 4) {
+      animation-range: entry 120px entry 320px;
+    }
   }
 }
 

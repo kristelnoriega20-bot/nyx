@@ -1,0 +1,98 @@
+import type { CategoriaVista } from '@/lib/demo'
+
+/**
+ * Un servicio: una de las cosas que NYX sabe hacer.
+ *
+ * NO ES UNA TABLA NUEVA. Un servicio es una subcategoría vista desde el otro
+ * lado: en el panel se escribe "qué técnicas ofrece esta categoría" —
+ * sublimación en tazas, bordado en gorras — y aquí se da la vuelta a la lista
+ * para contestar "¿qué es la sublimación y en qué me la podéis hacer?".
+ *
+ * Esto importa porque significa que la sección de servicios de la portada se
+ * administra desde donde ya se administraba: /panel/categorias. Escribir la
+ * descripción de una subcategoría o subirle una foto cambia también lo que se
+ * ve aquí, sin un formulario más que aprender.
+ */
+export interface ServicioVista {
+  /** El nombre tal y como se escribió la primera vez. Es además el filtro. */
+  nombre: string
+  descripcion: string | null
+  fotos: string[]
+  /** En qué categorías se ofrece. Sale como enlaces bajo las fotos. */
+  categorias: { slug: string; nombre: string }[]
+}
+
+/** Para comparar "Sublimation", "sublimation " y "SUBLIMATION" como lo mismo. */
+function clave(nombre: string): string {
+  return nombre.trim().toLowerCase()
+}
+
+/**
+ * Convierte las categorías en la lista de servicios.
+ *
+ * FUSIONA POR NOMBRE. "Sublimation" está escrita en tazas, en cobijas y en
+ * gorras: son tres filas en la base y un solo servicio para quien lee la
+ * página. De las tres descripciones se queda la primera que no esté vacía
+ * —repetirlas tres veces no añadiría nada— y las fotos se juntan todas.
+ *
+ * EL ORDEN ES EL DEL PANEL: según van apareciendo al recorrer las categorías
+ * por su orden y, dentro de cada una, sus subcategorías por el suyo. Se
+ * podría poner primero el servicio que más categorías abarca, que suena mejor,
+ * pero entonces el orden lo decidiría un cálculo y no se podría cambiar desde
+ * ningún sitio. Así, mover una categoría en el panel mueve sus servicios.
+ */
+export function aServicios(categorias: CategoriaVista[]): ServicioVista[] {
+  const porClave = new Map<string, ServicioVista>()
+  // Las fotos se repiten entre subcategorías con el mismo nombre; el Set evita
+  // enseñar dos veces la misma taza.
+  const fotosVistas = new Map<string, Set<string>>()
+
+  for (const categoria of categorias) {
+    for (const sub of categoria.subcategorias) {
+      if (!sub.nombre.trim()) continue
+
+      const k = clave(sub.nombre)
+      let servicio = porClave.get(k)
+
+      if (!servicio) {
+        servicio = { nombre: sub.nombre.trim(), descripcion: null, fotos: [], categorias: [] }
+        porClave.set(k, servicio)
+        fotosVistas.set(k, new Set())
+      }
+
+      servicio.descripcion ??= sub.descripcion?.trim() || null
+
+      const yaVistas = fotosVistas.get(k)!
+      for (const foto of sub.fotos) {
+        if (yaVistas.has(foto)) continue
+        yaVistas.add(foto)
+        servicio.fotos.push(foto)
+      }
+
+      if (!servicio.categorias.some((c) => c.slug === categoria.slug)) {
+        servicio.categorias.push({ slug: categoria.slug, nombre: categoria.nombre })
+      }
+    }
+  }
+
+  // DE RESPALDO, LA PORTADA DE LA CATEGORÍA. Casi ninguna subcategoría tiene
+  // fotos propias todavía: son las últimas que se suben. Sin esto, pulsar un
+  // servicio recién creado no enseñaría nada, y una sección que al tocarla no
+  // hace nada se lee como que está rota.
+  //
+  // La portada de una categoría es la foto de un trabajo real, así que sirve:
+  // enseña EN QUÉ se hace ese servicio, que es justo lo que se pregunta.
+  for (const servicio of porClave.values()) {
+    if (servicio.fotos.length > 0) continue
+
+    const yaVistas = fotosVistas.get(clave(servicio.nombre))!
+    for (const { slug } of servicio.categorias) {
+      const imagen = categorias.find((c) => c.slug === slug)?.imagen
+      if (!imagen || yaVistas.has(imagen)) continue
+      yaVistas.add(imagen)
+      servicio.fotos.push(imagen)
+    }
+  }
+
+  return [...porClave.values()]
+}

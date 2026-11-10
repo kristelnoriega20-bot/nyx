@@ -244,10 +244,26 @@
 
 /* --- Tarjetas de producto ------------------------------------------------ */
 
+/* Los destacados de la portada: columnas contadas, no automáticas.
+
+   Eran `auto-fill minmax(230px, 1fr)`, que en un portátil da cinco columnas.
+   Como los destacados son seis, la sexta tarjeta se quedaba sola al principio
+   de una segunda fila, con cuatro huecos negros al lado. Parecía que faltaba
+   contenido por cargar.
+
+   Con tres columnas, seis son dos filas llenas. Las tarjetas salen más
+   grandes, que para la sección que enseña lo mejor del taller tampoco está
+   mal. */
 .rejillaProductos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: 20px;
+}
+
+@media (min-width: 720px) {
+  .rejillaProductos {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 /* --- Marquesina ---------------------------------------------------------- */

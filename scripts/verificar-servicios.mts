@@ -1,0 +1,212 @@
+/**
+ * Comprobaciones de la lista de servicios de la portada.
+ *
+ *     npm run verificar:servicios
+ *
+ * POR QUÉ EXISTE
+ *
+ * La sección «Lo que hacemos» no tiene tabla propia: se calcula dando la
+ * vuelta a las subcategorías. En el panel se escribe "en tazas hacemos
+ * sublimación" y aquí se contesta "la sublimación se puede en tazas, cobijas y
+ * gorras".
+ *
+ * Esa vuelta tiene tres sitios por donde se rompe en silencio, y los tres se
+ * ven en la página pero no dan ningún error:
+ *
+ *   - Fusionar. "Sublimation" está escrita en seis categorías. Si no se
+ *     fusionan, la portada enseña seis veces el mismo servicio.
+ *   - Repetir fotos. Dos subcategorías con el mismo nombre pueden tener la
+ *     misma foto, y entonces se vería dos veces la misma taza.
+ *   - El respaldo. Casi ninguna subcategoría tiene fotos propias todavía; sin
+ *     el respaldo de la portada de la categoría, pulsar un servicio no enseña
+ *     nada y parece que la sección está rota.
+ *
+ * Es una función pura, así que comprobarla cuesta esto y no hace falta abrir
+ * el navegador.
+ */
+
+import { aServicios } from '../lib/servicios.ts'
+import type { CategoriaVista } from '../lib/demo.ts'
+
+let fallos = 0
+
+function comprobar(descripcion: string, condicion: boolean, detalle = ''): void {
+  if (condicion) {
+    console.log(`  ok    ${descripcion}`)
+  } else {
+    fallos++
+    console.log(`  FALLA ${descripcion}${detalle ? ` — ${detalle}` : ''}`)
+  }
+}
+
+/** Una categoría con lo mínimo: el resto de campos no los mira aServicios. */
+function categoria(
+  slug: string,
+  nombre: string,
+  imagen: string | null,
+  subcategorias: CategoriaVista['subcategorias']
+): CategoriaVista {
+  return { slug, nombre, descripcion: null, imagen, cuenta: 0, subcategorias }
+}
+
+function sub(
+  nombre: string,
+  descripcion: string | null = null,
+  fotos: string[] = []
+): CategoriaVista['subcategorias'][number] {
+  return { nombre, descripcion, fotos }
+}
+
+// ---------------------------------------------------------------------------
+console.log('\nFusionar por nombre')
+// ---------------------------------------------------------------------------
+
+{
+  const servicios = aServicios([
+    categoria('tazas', 'Mugs', '/tazas.jpg', [sub('Sublimation'), sub('Laser engraving')]),
+    categoria('gorras', 'Caps', '/gorras.jpg', [sub('Sublimation'), sub('Embroidery')]),
+  ])
+
+  comprobar('tres servicios de cuatro subcategorías', servicios.length === 3,
+    servicios.map((s) => s.nombre).join(', '))
+
+  const sublimacion = servicios.find((s) => s.nombre === 'Sublimation')
+  comprobar('la sublimación aparece una sola vez', Boolean(sublimacion))
+  comprobar('y recoge las dos categorías', sublimacion?.categorias.length === 2)
+
+  comprobar(
+    'el orden es el del panel',
+    servicios.map((s) => s.nombre).join('|') === 'Sublimation|Laser engraving|Embroidery'
+  )
+}
+
+{
+  const servicios = aServicios([
+    categoria('a', 'A', null, [sub('Sublimation')]),
+    categoria('b', 'B', null, [sub('  sublimation ')]),
+    categoria('c', 'C', null, [sub('SUBLIMATION')]),
+  ])
+
+  comprobar('mayúsculas y espacios no crean servicios nuevos', servicios.length === 1)
+  comprobar(
+    'se queda el nombre tal como se escribió la primera vez',
+    servicios[0]?.nombre === 'Sublimation',
+    servicios[0]?.nombre
+  )
+}
+
+{
+  const servicios = aServicios([
+    categoria('a', 'A', null, [sub('   '), sub('Vinyl')]),
+  ])
+
+  comprobar('una subcategoría sin nombre no es un servicio', servicios.length === 1)
+}
+
+{
+  const servicios = aServicios([
+    categoria('a', 'A', null, [sub('Vinyl'), sub('Vinyl')]),
+  ])
+
+  comprobar(
+    'la misma categoría no se cuenta dos veces',
+    servicios[0]?.categorias.length === 1
+  )
+}
+
+// ---------------------------------------------------------------------------
+console.log('\nLa descripción')
+// ---------------------------------------------------------------------------
+
+{
+  const servicios = aServicios([
+    categoria('a', 'A', null, [sub('Vinyl', null)]),
+    categoria('b', 'B', null, [sub('Vinyl', 'Cut vinyl, applied with heat.')]),
+    categoria('c', 'C', null, [sub('Vinyl', 'Otra cosa.')]),
+  ])
+
+  comprobar(
+    'se queda la primera que no está vacía',
+    servicios[0]?.descripcion === 'Cut vinyl, applied with heat.',
+    String(servicios[0]?.descripcion)
+  )
+}
+
+{
+  const servicios = aServicios([categoria('a', 'A', null, [sub('Vinyl', '   ')])])
+
+  comprobar(
+    'solo espacios cuenta como vacía',
+    servicios[0]?.descripcion === null,
+    String(servicios[0]?.descripcion)
+  )
+}
+
+// ---------------------------------------------------------------------------
+console.log('\nLas fotos')
+// ---------------------------------------------------------------------------
+
+{
+  const servicios = aServicios([
+    categoria('a', 'A', '/portada-a.jpg', [sub('Vinyl', null, ['/1.jpg', '/2.jpg'])]),
+    categoria('b', 'B', '/portada-b.jpg', [sub('Vinyl', null, ['/2.jpg', '/3.jpg'])]),
+  ])
+
+  comprobar(
+    'se juntan las de todas, sin repetir',
+    servicios[0]?.fotos.join('|') === '/1.jpg|/2.jpg|/3.jpg',
+    servicios[0]?.fotos.join('|')
+  )
+
+  comprobar(
+    'teniendo fotos propias, no se añade la portada de la categoría',
+    !servicios[0]?.fotos.includes('/portada-a.jpg')
+  )
+}
+
+{
+  const servicios = aServicios([
+    categoria('tazas', 'Mugs', '/tazas.jpg', [sub('Sublimation')]),
+    categoria('gorras', 'Caps', '/gorras.jpg', [sub('Sublimation')]),
+  ])
+
+  comprobar(
+    'sin fotos propias, se usan las portadas de sus categorías',
+    servicios[0]?.fotos.join('|') === '/tazas.jpg|/gorras.jpg',
+    servicios[0]?.fotos.join('|')
+  )
+}
+
+{
+  const servicios = aServicios([categoria('a', 'A', null, [sub('NFC')])])
+
+  comprobar(
+    'sin fotos y sin portada, la lista queda vacía y no con un hueco',
+    servicios[0]?.fotos.length === 0
+  )
+}
+
+{
+  const servicios = aServicios([
+    categoria('a', 'A', '/misma.jpg', [sub('NFC')]),
+    categoria('b', 'B', '/misma.jpg', [sub('NFC')]),
+  ])
+
+  comprobar(
+    'dos categorías con la misma portada no la repiten',
+    servicios[0]?.fotos.length === 1
+  )
+}
+
+// ---------------------------------------------------------------------------
+console.log('\nSin categorías')
+// ---------------------------------------------------------------------------
+
+comprobar('una base vacía no da servicios', aServicios([]).length === 0)
+comprobar(
+  'una categoría sin subcategorías tampoco',
+  aServicios([categoria('a', 'A', '/a.jpg', [])]).length === 0
+)
+
+console.log(fallos === 0 ? '\nTodo correcto.\n' : `\n${fallos} comprobacion(es) fallan.\n`)
+process.exit(fallos === 0 ? 0 : 1)
