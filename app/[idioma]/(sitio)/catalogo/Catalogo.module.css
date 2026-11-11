@@ -312,9 +312,19 @@
    auto-fill y no auto-fit: con auto-fit, una sola tarjeta se estiraria a todo
    el ancho y una foto de producto a 1200px se ve peor que a 260. Asi la
    primera ocupa su sitio y las demas se van colocando al lado. */
+/* auto-FIT, no auto-FILL.
+
+   Con auto-fill, la rejilla crea igualmente las columnas que caben aunque
+   esten vacias: una categoria con dos tecnicas dejaba dos fichas pequenas
+   apretadas a la izquierda y media pantalla de negro al lado, como si
+   faltaran tres por cargar. Con auto-fit las columnas sobrantes se recogen y
+   las que hay se reparten el ancho.
+
+   Son las tecnicas de la categoria: si de camisetas se hacen dos, esas dos
+   tienen que ocupar la fila, no quedarse en una esquina. */
 .rejillaSubcategorias {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 34px 24px;
   margin-top: 30px;
 }
@@ -325,11 +335,22 @@
 .subcategoria {
   display: flex;
   flex-direction: column;
+  /* TOPE DE ANCHO, aunque la columna de la rejilla sea mas grande.
+
+     Sin esto, una categoria con UNA sola tecnica se comia la fila entera: un
+     banner de 1240 por 300 con la foto de una taza ampliada hasta el detalle
+     borroso. Con el tope, una tecnica sola sale del tamano de media fila, que
+     es lo que es. */
+  max-width: 560px;
 }
 
 .subcategoriaFoto {
   position: relative;
-  aspect-ratio: 4 / 3;
+  /* Mas apaisada que antes (era 4/3) y con tope de alto.
+     Al repartirse la fila, dos fichas pueden medir 600px de ancho: en 4/3 eso
+     son 450 de alto, una foto mas grande que la del producto que vende. */
+  aspect-ratio: 16 / 9;
+  max-height: 280px;
   background: var(--negro-4);
   /* Un borde finisimo: sin recuadro alrededor de la ficha, una foto oscura
      sobre fondo oscuro no tenia donde acabar. */
