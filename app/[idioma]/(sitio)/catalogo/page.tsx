@@ -179,7 +179,32 @@ export default async function Catalogo({
           <div className={e.tecnicasAbiertas}>
             {(subcategoriaActiva ? [subcategoriaActiva] : subcategorias).map((sub) => (
               <section key={sub.nombre} className={e.bloqueTecnica}>
-                <h2 className={e.bloqueTitulo}>{sub.nombre}</h2>
+                {/* EL TÍTULO ES EL ENLACE.
+
+                    Debajo de cada bloque había un «See everything in …», y
+                    con cuatro técnicas eran cuatro renglones diciendo lo mismo
+                    con otro nombre detrás. Una frase repetida cuatro veces
+                    deja de leerse a la segunda, y encima competía con el
+                    siguiente título.
+
+                    El nombre de la técnica ya está arriba y ya es lo que se
+                    pulsaría: convertirlo en enlace hace el mismo trabajo sin
+                    una línea de más. */}
+                <h2 className={e.bloqueTitulo}>
+                  {subcategoriaActiva ? (
+                    sub.nombre
+                  ) : (
+                    <Link
+                      href={construirEnlace(
+                        parametros,
+                        { tecnica: sub.nombre, pagina: '1' },
+                        idioma
+                      )}
+                    >
+                      {sub.nombre}
+                    </Link>
+                  )}
+                </h2>
 
                 {sub.descripcion && <p className={e.bloqueTexto}>{sub.descripcion}</p>}
 
@@ -202,21 +227,6 @@ export default async function Catalogo({
                   </div>
                 )}
 
-                {/* Filtrar los productos por esta técnica. Solo cuando no se
-                    está ya dentro: estando dentro no llevaría a ningún sitio
-                    nuevo. */}
-                {!subcategoriaActiva && (
-                  <Link
-                    href={construirEnlace(
-                      parametros,
-                      { tecnica: sub.nombre, pagina: '1' },
-                      idioma
-                    )}
-                    className={e.bloqueEnlace}
-                  >
-                    {txt.servicios.ver(sub.nombre)}
-                  </Link>
-                )}
               </section>
             ))}
           </div>

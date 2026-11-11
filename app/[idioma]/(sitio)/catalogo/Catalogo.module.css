@@ -367,19 +367,14 @@
   transform: scale(1.04);
 }
 
-.bloqueEnlace {
-  display: inline-block;
-  margin-top: 20px;
-  font: 400 13px/1.4 var(--fuente-sans), sans-serif;
-  color: var(--oro-claro);
-  border-bottom: 1px solid rgba(194, 154, 69, 0.45);
-  padding-bottom: 2px;
-  transition: 0.25s ease;
+/* El titulo es el enlace que filtra los productos por esa tecnica. Sin
+   subrayado ni color aparte: se enciende al pasar por encima y ya. */
+.bloqueTitulo a {
+  transition: color 0.3s ease;
 }
 
-.bloqueEnlace:hover {
-  color: var(--blanco);
-  border-bottom-color: var(--blanco);
+.bloqueTitulo a:hover {
+  color: var(--oro-claro);
 }
 
 /* La frase que explica la categoría o la subcategoría, justo bajo el título.
