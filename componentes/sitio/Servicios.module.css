@@ -1,24 +1,38 @@
-/* «Lo que hacemos»: la lista de servicios y el panel del que está abierto.
+/* «Lo que hacemos»: la lista de servicios y la ficha del que está abierto.
 
-   Vive sobre fondo oscuro, como la sección que lo contiene.
+   Vive sobre el carbón de la sección (--negro-4), que es el gris más claro de
+   la portada. Por eso TODO LO QUE SE ABRE ES MÁS OSCURO que el fondo y no más
+   claro: sobre un fondo ya levantado, otra superficie levantada encima se
+   pierde. Hundida, se ve el borde sin pintar ninguna sombra.
 
-   Sin números delante de los nombres, sin recuadros y sin etiquetas en
-   mayúscula. Lo que distingue al servicio abierto es que está en blanco y los
-   demás en gris, que es la forma más callada de decirlo.                    */
+   LA FICHA ES EL CAMBIO. Antes la lista eran nombres sueltos sobre el negro y
+   al lado flotaban un párrafo y cuatro fotos sin nada alrededor: no se veía
+   dónde se tocaba ni dónde empezaba lo que se había abierto. Ahora cada
+   servicio es una fila con su superficie, y lo que se abre es una ficha con
+   borde, título, fotos y pie.                                               */
 
 .bloque {
   display: grid;
-  gap: 34px;
+  gap: 20px;
 }
 
 @media (min-width: 900px) {
   .bloque {
-    /* La lista con un ancho fijo y las fotos con el resto. Si la lista fuera
-       flexible, cambiar de "NFC" a "Laser engraving" movería la rejilla de
-       fotos entera de sitio. */
-    grid-template-columns: 260px 1fr;
-    gap: 64px;
+    /* La lista con un ancho fijo y la ficha con el resto. Si la lista fuera
+       flexible, cambiar de "NFC" a "Laser engraving" movería la ficha entera
+       de sitio. */
+    grid-template-columns: 268px 1fr;
+    gap: 28px;
+    align-items: start;
   }
+}
+
+/* Una celda de rejilla mide por defecto lo que mida su contenido, y dentro hay
+   una fila que no parte renglones: sin esto, ocho nombres seguidos estiran la
+   columna y con ella la página entera. */
+.carril,
+.panel {
+  min-width: 0;
 }
 
 /* --- La lista de servicios ---------------------------------------------- */
@@ -28,92 +42,151 @@
   /* En móvil, una fila que se arrastra: ocho nombres en columna se comen la
      pantalla antes de llegar a las fotos, que son lo que se ha venido a ver. */
   flex-direction: row;
-  gap: 22px;
+  gap: 8px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding-bottom: 6px;
+  padding: 2px 0 4px;
+  /* El último nombre se desvanece por la derecha en vez de cortarse a hachazo:
+     es lo que dice que la fila sigue y se puede arrastrar. */
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 26px), transparent 100%);
 }
 
 .lista::-webkit-scrollbar {
   display: none;
 }
 
-@media (min-width: 900px) {
-  .lista {
-    flex-direction: column;
-    gap: 0;
-    overflow: visible;
-  }
-}
-
 .nombre {
+  position: relative;
   flex: 0 0 auto;
-  background: none;
-  border: none;
-  padding: 0 0 7px;
-  /* Gris bastante claro, no el gris apagado de un texto secundario: son
-     botones, y si el que no está abierto se lee a medias, la lista parece
-     desactivada. Contra el negro de la sección da 5,6 a 1 de contraste, por
-     encima del mínimo, y sigue estando claramente por debajo del blanco del
-     que está abierto. */
-  color: #8f8f8f;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  /* Una pastilla de verdad, con su superficie y su borde. Eran palabras
+     sueltas sobre el fondo: en un teléfono nada decía que aquello se tocaba. */
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--linea-tenue);
+  border-radius: 999px;
+  padding: 9px 16px;
+  color: var(--gris-texto);
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
-  font: 400 17px/1.3 var(--fuente-serif), Georgia, serif;
-  /* La raya del servicio abierto. Va siempre puesta y transparente para que
-     el nombre no dé un salto de dos píxeles al encenderse. */
-  border-bottom: 1px solid transparent;
-  transition: color 0.3s var(--curva), border-color 0.3s var(--curva);
+  font: 400 14.5px/1.25 var(--fuente-serif), Georgia, serif;
+  transition: color 0.26s var(--curva), background-color 0.26s var(--curva),
+    border-color 0.26s var(--curva);
 }
 
 .nombre:hover {
-  color: var(--gris-claro);
+  color: var(--blanco);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .nombreActivo,
 .nombreActivo:hover {
-  color: var(--blanco);
-  border-bottom-color: var(--oro);
+  color: var(--negro);
+  background: var(--oro);
+  border-color: var(--oro);
+}
+
+/* La flecha solo tiene sitio en el escritorio, donde los nombres van en
+   columna y sobra ancho a la derecha. */
+.marca {
+  display: none;
 }
 
 @media (min-width: 900px) {
-  .nombre {
-    width: 100%;
-    white-space: normal;
-    font-size: 20px;
-    /* En columna la raya de abajo separaría cada nombre del siguiente como si
-       fueran filas de una tabla. Aquí la marca va al lado. */
-    border-bottom: none;
-    padding: 13px 0 13px 20px;
-    border-left: 1px solid var(--linea-tenue);
+  .lista {
+    flex-direction: column;
+    gap: 2px;
+    overflow: visible;
+    padding: 0;
+    mask-image: none;
   }
 
+  .nombre {
+    width: 100%;
+    justify-content: space-between;
+    white-space: normal;
+    font-size: 16.5px;
+    padding: 13px 14px 13px 18px;
+    border-radius: var(--radio-chico);
+    background: transparent;
+    border-color: transparent;
+  }
+
+  /* La raya dorada del que está abierto. Va siempre puesta, con altura cero,
+     para que crezca desde el centro en vez de aparecer de golpe. */
+  .nombre::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 2px;
+    height: 0;
+    border-radius: 2px;
+    background: var(--oro);
+    transform: translateY(-50%);
+    transition: height 0.32s var(--curva);
+  }
+
+  .nombre:hover {
+    background: rgba(255, 255, 255, 0.045);
+  }
+
+  /* El abierto se pinta del MISMO oscuro que la ficha de al lado: así la fila
+     y lo que se ha abierto se leen como una sola pieza. */
   .nombreActivo,
   .nombreActivo:hover {
-    border-left-color: var(--oro);
+    color: var(--blanco);
+    background: var(--negro-2);
+    border-color: var(--linea-tenue);
+  }
+
+  .nombreActivo::before {
+    height: 56%;
+  }
+
+  .marca {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--oro-claro);
+    opacity: 0;
+    transform: translateX(-5px);
+    transition: opacity 0.3s var(--curva), transform 0.3s var(--curva);
+  }
+
+  .marca svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .nombreActivo .marca {
+    opacity: 1;
+    transform: none;
   }
 }
 
-/* --- El panel del servicio abierto -------------------------------------- */
+/* --- La ficha del servicio abierto -------------------------------------- */
 
 .panel {
+  background: var(--negro-2);
+  border: 1px solid var(--linea-tenue);
+  border-radius: var(--radio-grande);
+  padding: clamp(19px, 3.2vw, 30px);
   /* Entra al cambiar de servicio: la `key` del componente lo vuelve a montar. */
   animation: nyxRise 0.5s var(--curva) both;
 }
 
-/* El nombre del servicio dentro del panel. Solo en pantalla estrecha: en el
-   escritorio ya está en la lista de al lado, en blanco. */
-.tituloPanel {
-  margin: 0 0 12px;
-  font: 400 21px/1.2 var(--fuente-serif), Georgia, serif;
-  color: var(--blanco);
+.cabeceraPanel {
+  display: grid;
+  gap: 11px;
 }
 
-@media (min-width: 900px) {
-  .tituloPanel {
-    display: none;
-  }
+.tituloPanel {
+  margin: 0;
+  font: 400 clamp(21px, 2.3vw, 25px) / 1.2 var(--fuente-serif), Georgia, serif;
+  font-variation-settings: 'SOFT' 24, 'WONK' 1;
+  color: var(--blanco);
 }
 
 /* EL TEXTO DEL SERVICIO, QUE ES EL CONTENIDO DE LA SECCIÓN.
@@ -124,39 +197,57 @@
    párrafo. Un punto y medio más grande y más claro, que es lo que separa un
    texto que se lee de uno que se salta. */
 .descripcion {
-  margin: 0 0 26px;
-  max-width: 56ch;
-  font: 300 15px/1.85 var(--fuente-sans), sans-serif;
+  margin: 0;
+  max-width: 62ch;
+  font: 300 15px/1.8 var(--fuente-sans), sans-serif;
   color: var(--gris-claro);
   text-wrap: pretty;
 }
 
-/* Las fotos, en una fila que se reparte el ancho.
+/* Las fotos, TRES, en una composición que no deja huecos.
 
-   NO ES UNA REJILLA DE COLUMNAS FIJAS. Un servicio puede traer dos fotos o
-   cuatro, y con columnas fijas las que faltan dejan huecos negros al final de
-   la fila que parecen un error de carga. Repartiendo, dos salen grandes y
-   cuatro más estrechas, pero la fila siempre está llena. */
+   En el teléfono, una ancha arriba y dos debajo: tres en fila saldrían a tres
+   dedos de ancho cada una y no se vería qué hay en ellas.
+   En el escritorio, las tres en fila repartiéndose el ancho.
+
+   NO ES UNA REJILLA DE COLUMNAS FIJAS. Un servicio puede traer una foto o
+   tres, y con columnas fijas las que faltan dejan huecos negros al final de la
+   fila que parecen un error de carga. Repartiendo, la fila siempre está
+   llena. */
 .fotos {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
+  margin-top: 22px;
 }
 
 .foto {
   position: relative;
-  /* En móvil, dos por fila. */
-  flex: 1 1 calc(50% - 6px);
+  flex: 1 1 calc(50% - 5px);
+  min-width: 0;
   aspect-ratio: 4/5;
   overflow: hidden;
-  background: var(--negro-4);
+  border-radius: var(--radio);
+  background: var(--negro);
   animation: nyxImagenEntra 0.6s var(--curva) both;
 }
 
+.foto:first-child {
+  flex-basis: 100%;
+  aspect-ratio: 4/3;
+}
+
 @media (min-width: 720px) {
-  .foto {
+  .foto,
+  .foto:first-child {
     flex: 1 1 0;
-    min-width: 0;
+    aspect-ratio: 4/5;
+    /* UN TECHO A LO ALTO. Repartiendo el ancho, una técnica con dos fotos las
+       saca a 540 px de alto y otra con tres a 360: la ficha pega un salto al
+       cambiar de técnica y lo de debajo se mueve con ella. Con el techo, las
+       de dos se recortan un poco y todas acaban más o menos a la misma
+       altura. */
+    max-height: 400px;
   }
 }
 
@@ -173,19 +264,40 @@
   transform: scale(1.04);
 }
 
+/* Un servicio sin fotos deja un hueco, y un hueco negro parece un error de
+   carga. El recuadro de raya partida dice "aquí no hay nada todavía". */
 .sinFotos {
-  margin: 0;
-  font: 300 12.5px/1.7 var(--fuente-sans), sans-serif;
+  margin: 22px 0 0;
+  padding: 18px 20px;
+  border: 1px dashed var(--linea-tenue);
+  border-radius: var(--radio);
+  font: 300 13px/1.7 var(--fuente-sans), sans-serif;
   color: var(--gris-suave);
 }
 
-/* --- En qué categorías se ofrece ---------------------------------------- */
+/* --- El pie de la ficha -------------------------------------------------- */
+
+/* Dónde se puede hacer, a la izquierda; a dónde se va para verlo todo, a la
+   derecha. Separados del resto por una raya: es el renglón de las acciones y
+   conviene que no se lea como una línea más del texto de la técnica. */
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 22px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--linea-tenue);
+}
 
 /* Una frase, no una etiqueta con sus fichas al lado.
    Era «AVAILABLE ON» en mayúsculas con 0.2em entre letras y los nombres en
    recuadros; ocupaba más atención que las fotos de encima. */
 .categorias {
-  margin: 20px 0 0;
+  flex: 1 1 220px;
+  min-width: 0;
+  margin: 0;
   font: 300 12.5px/1.7 var(--fuente-sans), sans-serif;
   color: var(--gris-suave);
 }
@@ -205,17 +317,14 @@
   border-bottom-color: var(--oro);
 }
 
+/* Era un enlace con una raya dorada debajo, del tamaño de una nota al pie, y
+   es la única salida de la sección. Ahora es un botón del sistema. */
 .enlaceVer {
-  display: inline-block;
-  margin-top: 18px;
-  font: 400 13px/1.4 var(--fuente-sans), sans-serif;
-  color: var(--oro-claro);
-  border-bottom: 1px solid rgba(194, 154, 69, 0.45);
-  padding-bottom: 2px;
-  transition: 0.25s ease;
+  flex: 0 0 auto;
 }
 
-.enlaceVer:hover {
-  color: var(--blanco);
-  border-bottom-color: var(--blanco);
+@media (max-width: 519px) {
+  .enlaceVer {
+    width: 100%;
+  }
 }
