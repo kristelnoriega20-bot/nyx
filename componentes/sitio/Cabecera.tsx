@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
@@ -8,9 +8,49 @@ import { ruta, type Idioma } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
 import estilos from './Cabecera.module.css'
 
-export default function Cabecera({ idioma }: { idioma: Idioma }) {
+export default function Cabecera({
+  idioma,
+  /**
+   * Las tecnicas del taller, para el desplegable «Servicios».
+   *
+   * Vienen del layout, que las saca de las subcategorias del panel. Si la
+   * lista llega vacia —base recien montada, o nadie ha escrito ninguna— el
+   * desplegable no se pinta: un menu que se abre y no tiene nada dentro es
+   * peor que no tenerlo.
+   */
+  servicios = [],
+}: {
+  idioma: Idioma
+  servicios?: string[]
+}) {
   const [abierto, setAbierto] = useState(false)
   const [buscando, setBuscando] = useState(false)
+  const [serviciosAbiertos, setServiciosAbiertos] = useState(false)
+  const cajaServicios = useRef<HTMLDivElement>(null)
+
+  // Cerrar al pulsar fuera y con Escape. Un desplegable que solo se cierra
+  // volviendo a pulsar su boton se queda abierto tapando la pagina en cuanto
+  // alguien mira a otro lado.
+  useEffect(() => {
+    if (!serviciosAbiertos) return
+
+    function fuera(evento: MouseEvent) {
+      if (!cajaServicios.current?.contains(evento.target as Node)) {
+        setServiciosAbiertos(false)
+      }
+    }
+
+    function tecla(evento: KeyboardEvent) {
+      if (evento.key === 'Escape') setServiciosAbiertos(false)
+    }
+
+    document.addEventListener('mousedown', fuera)
+    document.addEventListener('keydown', tecla)
+    return () => {
+      document.removeEventListener('mousedown', fuera)
+      document.removeEventListener('keydown', tecla)
+    }
+  }, [serviciosAbiertos])
   const rutaActual = usePathname()
   const t = textos(idioma)
 
@@ -60,7 +100,7 @@ export default function Cabecera({ idioma }: { idioma: Idioma }) {
       <nav className={estilos.navegacion}>
         {ENLACES.map((e) => {
           const destino = ruta(e.href, idioma)
-          return (
+          const enlace = (
             <Link
               key={e.href}
               href={destino}
@@ -69,6 +109,50 @@ export default function Cabecera({ idioma }: { idioma: Idioma }) {
             >
               {e.texto}
             </Link>
+          )
+
+          // «Servicios» va detrás del catálogo: primero QUÉ se personaliza y
+          // luego CON QUÉ se hace, el mismo orden que la portada.
+          if (e.href !== '/catalogo') return enlace
+
+          return (
+            <span key={e.href} className={estilos.grupo}>
+              {enlace}
+              {servicios.length > 0 && (
+                <span className={estilos.caja} ref={cajaServicios}>
+                  <button
+                    type="button"
+                    className={estilos.enlace}
+                    onClick={() => {
+                      setServiciosAbiertos((v) => !v)
+                      setBuscando(false)
+                    }}
+                    aria-expanded={serviciosAbiertos}
+                  >
+                    {t.nav.servicios}
+                    <span className={estilos.puntaFlecha} aria-hidden="true" />
+                  </button>
+
+                  {serviciosAbiertos && (
+                    <div className={estilos.desplegableServicios}>
+                      {servicios.map((nombre) => (
+                        <Link
+                          key={nombre}
+                          href={ruta(
+                            `/catalogo?tecnica=${encodeURIComponent(nombre)}`,
+                            idioma
+                          )}
+                          className={estilos.enlaceServicio}
+                          onClick={() => setServiciosAbiertos(false)}
+                        >
+                          {nombre}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </span>
+              )}
+            </span>
           )
         })}
         <Link href={ruta('/cotizar', idioma)} className={estilos.cta}>
@@ -151,15 +235,38 @@ export default function Cabecera({ idioma }: { idioma: Idioma }) {
       {abierto && (
         <div className={estilos.desplegable}>
           {ENLACES.map((e) => (
-            <Link
-              key={e.href}
-              href={ruta(e.href, idioma)}
-              className={estilos.enlaceMovil}
-              onClick={() => setAbierto(false)}
-            >
-              {e.texto}
-            </Link>
+            <Fragment key={e.href}>
+              <Link
+                href={ruta(e.href, idioma)}
+                className={estilos.enlaceMovil}
+                onClick={() => setAbierto(false)}
+              >
+                {e.texto}
+              </Link>
+
+              {/* En el móvil no hay desplegable: las técnicas van en la misma
+                  lista, sangradas bajo su rótulo y en el mismo sitio que en el
+                  escritorio, detrás del catálogo. Un menú dentro de otro menú,
+                  en una pantalla de teléfono, son dos pulsaciones para llegar
+                  a algo que cabía entero. */}
+              {e.href === '/catalogo' && servicios.length > 0 && (
+                <>
+                  <span className={estilos.rotuloMovil}>{t.nav.servicios}</span>
+                  {servicios.map((nombre) => (
+                    <Link
+                      key={nombre}
+                      href={ruta(`/catalogo?tecnica=${encodeURIComponent(nombre)}`, idioma)}
+                      className={estilos.servicioMovil}
+                      onClick={() => setAbierto(false)}
+                    >
+                      {nombre}
+                    </Link>
+                  ))}
+                </>
+              )}
+            </Fragment>
           ))}
+
           <Link
             href={ruta('/cotizar', idioma)}
             className={estilos.ctaMovil}

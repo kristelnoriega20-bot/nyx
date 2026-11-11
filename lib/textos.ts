@@ -22,6 +22,8 @@ interface Textos {
     estudio: string
     /** Nombre propio: no se traduce. */
     rincon3d: string
+    /** El desplegable con las tecnicas del taller. */
+    servicios: string
     nosotros: string
     preguntas: string
     contacto: string
@@ -187,6 +189,7 @@ const ES: Textos = {
     catalogo: 'Catálogo',
     estudio: 'Design Studio',
     rincon3d: 'My 3D Corner',
+    servicios: 'Servicios',
     nosotros: 'Nosotros',
     preguntas: 'Preguntas frecuentes',
     contacto: 'Contacto',
@@ -364,6 +367,7 @@ const EN: Textos = {
     catalogo: 'Catalog',
     estudio: 'Design Studio',
     rincon3d: 'My 3D Corner',
+    servicios: 'Services',
     nosotros: 'About us',
     preguntas: 'FAQ',
     contacto: 'Contact',

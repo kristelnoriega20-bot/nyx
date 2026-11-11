@@ -1,6 +1,15 @@
 import Cabecera from '@/componentes/sitio/Cabecera'
 import Pie from '@/componentes/sitio/Pie'
+import { obtenerCategorias } from '@/lib/consultas'
+import { aServicios } from '@/lib/servicios'
 import { esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
+
+/**
+ * La cabecera lee de la base —el desplegable de servicios sale de las
+ * subcategorías del panel—, así que el layout también se revalida. Sin esto,
+ * una técnica nueva no aparecería en el menú hasta el siguiente despliegue.
+ */
+export const revalidate = 300
 
 /**
  * La cabecera y el pie del sitio publico.
@@ -21,9 +30,14 @@ export default async function LayoutSitio({
   const { idioma: crudo } = await params
   const idioma: Idioma = esIdioma(crudo) ? crudo : IDIOMA_POR_DEFECTO
 
+  // Las técnicas del taller, para el desplegable «Servicios» de la cabecera.
+  // Son las mismas subcategorías que se escriben en /panel/categorias: añadir
+  // una ahí la pone en el menú de todas las páginas, sin tocar código.
+  const servicios = aServicios(await obtenerCategorias(idioma)).map((s) => s.nombre)
+
   return (
     <>
-      <Cabecera idioma={idioma} />
+      <Cabecera idioma={idioma} servicios={servicios} />
       <main>{children}</main>
       <Pie idioma={idioma} />
     </>
