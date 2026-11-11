@@ -247,7 +247,7 @@ const ES: Textos = {
   servicios: {
     antetitulo: 'Lo que hacemos',
     titulo: 'Nuestros servicios',
-    nota: 'Toca una técnica para ver trabajos hechos con ella y en qué productos se puede aplicar.',
+    nota: 'Estas son las técnicas con las que trabajamos. Toca una para leer qué es, ver trabajos hechos con ella y en qué productos se puede aplicar.',
     disponibleEn: 'Se puede en',
     ver: (servicio) => `Ver todo en ${servicio}`,
     sinFotos: 'Todavía no hay fotos de esta técnica. Escríbenos y te enseñamos trabajos.',
@@ -425,7 +425,7 @@ const EN: Textos = {
   servicios: {
     antetitulo: 'What we do',
     titulo: 'Our services',
-    nota: 'Tap a technique to see work made with it, and which products it can go on.',
+    nota: 'These are the techniques we work with. Pick one to read what it is, see work made with it and find which products it goes on.',
     disponibleEn: 'Available on',
     ver: (servicio) => `See everything in ${servicio}`,
     sinFotos: 'No photos of this technique yet. Write to us and we will show you our work.',

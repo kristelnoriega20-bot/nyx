@@ -82,6 +82,17 @@ export default function Servicios({ servicios, idioma }: Props) {
            nota: parece que no ha pasado nada. */
         key={servicio.nombre}
       >
+        {/* El nombre del servicio, OTRA VEZ, solo en pantalla estrecha.
+
+            En el escritorio la lista está a la izquierda y el que está abierto
+            se ve en blanco al lado de su texto: repetirlo sería decir lo mismo
+            dos veces en la misma línea de visión.
+
+            En el teléfono la lista es una fila que se arrastra, y en cuanto se
+            empuja un poco el nombre abierto se sale de la pantalla: queda un
+            párrafo sin saber de qué habla. */}
+        <h3 className={s.tituloPanel}>{servicio.nombre}</h3>
+
         {servicio.descripcion && <p className={s.descripcion}>{servicio.descripcion}</p>}
 
         {fotos.length > 0 ? (

@@ -102,11 +102,33 @@
   animation: nyxRise 0.5s var(--curva) both;
 }
 
+/* El nombre del servicio dentro del panel. Solo en pantalla estrecha: en el
+   escritorio ya está en la lista de al lado, en blanco. */
+.tituloPanel {
+  margin: 0 0 12px;
+  font: 400 21px/1.2 var(--fuente-serif), Georgia, serif;
+  color: var(--blanco);
+}
+
+@media (min-width: 900px) {
+  .tituloPanel {
+    display: none;
+  }
+}
+
+/* EL TEXTO DEL SERVICIO, QUE ES EL CONTENIDO DE LA SECCIÓN.
+
+   Estaba a 13,5 px en el gris de un pie de foto, que es el tamaño de una
+   aclaración. Pero aquí no hay nada más que leer: toda la sección existe para
+   explicar con qué trabaja NYX, y el único sitio donde eso se explica es este
+   párrafo. Un punto y medio más grande y más claro, que es lo que separa un
+   texto que se lee de uno que se salta. */
 .descripcion {
   margin: 0 0 26px;
-  max-width: 54ch;
-  font: 300 13.5px/1.85 var(--fuente-sans), sans-serif;
-  color: var(--gris-texto);
+  max-width: 56ch;
+  font: 300 15px/1.85 var(--fuente-sans), sans-serif;
+  color: var(--gris-claro);
+  text-wrap: pretty;
 }
 
 /* Las fotos, en una fila que se reparte el ancho.

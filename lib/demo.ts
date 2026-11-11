@@ -90,15 +90,42 @@ export interface FaqVista {
  * recuadro con el nombre, y eso avisa de que falta. Poner una foto que no es
  * del producto no avisa de nada.
  */
+/**
+ * El texto de cada técnica.
+ *
+ * Es el mismo que escribe supabase/textos-servicios.sql en la base de verdad.
+ * Aquí está porque los datos de demostración son lo que se ve cuando no hay
+ * conexión con Supabase, y una demo sin el texto de los servicios enseñaría
+ * una web peor de la que hay.
+ *
+ * Una técnica se describe una sola vez aunque esté en cuatro categorías: lo
+ * que se cuenta es la técnica, que es la misma se aplique sobre lo que se
+ * aplique.
+ */
+const TECNICA: Record<string, string> = {
+  'DTF printing':
+    'Your design is printed onto film and pressed into the fabric with heat. Full color and fine detail, on cotton, polyester or a blend — and one piece comes out as well as a hundred.',
+  Vinyl:
+    'The design is cut out of colored vinyl and heat-pressed onto the garment. Flat, solid color with a clean edge: it is what names, numbers and two-color logos ask for.',
+  Sublimation:
+    'The ink becomes part of the material instead of sitting on top of it, so there is nothing to feel with your finger and nothing that can peel. It needs a light-colored polyester or a coated surface, which is why it is the technique for mugs, tumblers and blankets.',
+  'Laser engraving':
+    'No ink at all: the laser marks the surface itself, so the design cannot fade or come off. On a steel tumbler it shows the metal underneath; on wood or leather it burns a shade darker.',
+  Embroidery:
+    'The design is stitched into the fabric with thread. It is what a cap or a polo asks for when the piece has to look like a uniform and feel like one.',
+  '3D printing':
+    'We build the piece layer by layer, from a file or from an idea you describe. There is no mold to pay for, so a single unit is as doable as fifty and a shape nobody sells can still exist.',
+}
+
 export const CATEGORIAS_DEMO: CategoriaVista[] = [
-  { slug: 'camisas', nombre: 'T-shirts', descripcion: null, imagen: '/assets/prod/p015.jpg', cuenta: 0, subcategorias: [{ nombre: 'DTF printing', descripcion: null, fotos: [] }] },
-  { slug: 'buzos', nombre: 'Hoodies', descripcion: null, imagen: '/assets/prod/p055.jpg', cuenta: 0, subcategorias: [{ nombre: 'DTF printing', descripcion: null, fotos: [] }, { nombre: 'Vinyl', descripcion: null, fotos: [] }] },
-  { slug: 'termos-y-botellas', nombre: 'Tumblers & bottles', descripcion: null, imagen: '/assets/prod/p035.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: null, fotos: [] }, { nombre: 'Laser engraving', descripcion: null, fotos: [] }] },
-  { slug: 'tazas', nombre: 'Mugs', descripcion: null, imagen: '/assets/prod/p043.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: null, fotos: [] }] },
-  { slug: 'gorras', nombre: 'Caps', descripcion: null, imagen: '/assets/prod/p023.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: null, fotos: [] }, { nombre: 'DTF printing', descripcion: null, fotos: [] }, { nombre: 'Embroidery', descripcion: null, fotos: [] }] },
-  { slug: 'cobijas', nombre: 'Blankets', descripcion: null, imagen: '/assets/prod/p036.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: null, fotos: [] }] },
-  { slug: 'llaveros', nombre: 'Keychains', descripcion: null, imagen: '/assets/prod/p038.jpg', cuenta: 0, subcategorias: [{ nombre: '3D printing', descripcion: null, fotos: [] }] },
-  { slug: 'libretas-y-kits', nombre: 'Corporate gifts', descripcion: null, imagen: '/assets/prod/p004.jpg', cuenta: 0, subcategorias: [{ nombre: 'DTF printing', descripcion: null, fotos: [] }] },
+  { slug: 'camisas', nombre: 'T-shirts', descripcion: null, imagen: '/assets/prod/p015.jpg', cuenta: 0, subcategorias: [{ nombre: 'DTF printing', descripcion: TECNICA['DTF printing'], fotos: [] }] },
+  { slug: 'buzos', nombre: 'Hoodies', descripcion: null, imagen: '/assets/prod/p055.jpg', cuenta: 0, subcategorias: [{ nombre: 'DTF printing', descripcion: TECNICA['DTF printing'], fotos: [] }, { nombre: 'Vinyl', descripcion: TECNICA['Vinyl'], fotos: [] }] },
+  { slug: 'termos-y-botellas', nombre: 'Tumblers & bottles', descripcion: null, imagen: '/assets/prod/p035.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: TECNICA['Sublimation'], fotos: [] }, { nombre: 'Laser engraving', descripcion: TECNICA['Laser engraving'], fotos: [] }] },
+  { slug: 'tazas', nombre: 'Mugs', descripcion: null, imagen: '/assets/prod/p043.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: TECNICA['Sublimation'], fotos: [] }] },
+  { slug: 'gorras', nombre: 'Caps', descripcion: null, imagen: '/assets/prod/p023.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: TECNICA['Sublimation'], fotos: [] }, { nombre: 'DTF printing', descripcion: TECNICA['DTF printing'], fotos: [] }, { nombre: 'Embroidery', descripcion: TECNICA['Embroidery'], fotos: [] }] },
+  { slug: 'cobijas', nombre: 'Blankets', descripcion: null, imagen: '/assets/prod/p036.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: TECNICA['Sublimation'], fotos: [] }] },
+  { slug: 'llaveros', nombre: 'Keychains', descripcion: null, imagen: '/assets/prod/p038.jpg', cuenta: 0, subcategorias: [{ nombre: '3D printing', descripcion: TECNICA['3D printing'], fotos: [] }] },
+  { slug: 'libretas-y-kits', nombre: 'Corporate gifts', descripcion: null, imagen: '/assets/prod/p004.jpg', cuenta: 0, subcategorias: [{ nombre: 'DTF printing', descripcion: TECNICA['DTF printing'], fotos: [] }] },
 ]
 
 export const PRODUCTOS_DEMO: ProductoVista[] = [
