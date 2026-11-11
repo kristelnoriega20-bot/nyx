@@ -1,0 +1,168 @@
+/* Las fotos de una técnica, y el visor que las abre a pantalla completa. */
+
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 22px;
+}
+
+@media (min-width: 720px) {
+  .galeria {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+}
+
+/* Es un <button>, así que hay que quitarle lo de botón: el borde gris del
+   navegador alrededor de cada foto convertiría la fila en una rejilla de
+   recuadros, que es justo lo que se quitó de las tarjetas de producto. */
+.foto {
+  position: relative;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  background: var(--negro-4);
+  border: none;
+  padding: 0;
+  cursor: zoom-in;
+}
+
+.foto img {
+  object-fit: cover;
+  transition: transform 0.9s var(--curva);
+}
+
+.foto:hover img {
+  transform: scale(1.04);
+}
+
+/* La lupa: la pista de que la foto se abre.
+
+   En el teléfono está siempre visible porque ahí no existe pasar el ratón por
+   encima, y sin ninguna señal nadie prueba a pulsar una foto. */
+.lupa {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--negro);
+  background: rgba(255, 255, 255, 0.88);
+  transition: opacity 0.3s var(--curva);
+}
+
+@media (hover: hover) {
+  .lupa {
+    opacity: 0;
+  }
+
+  .foto:hover .lupa,
+  .foto:focus-visible .lupa {
+    opacity: 1;
+  }
+}
+
+/* --- El visor ------------------------------------------------------------ */
+
+.visor {
+  position: fixed;
+  inset: 0;
+  /* Por encima de la cabecera, que es pegajosa y va a 99. Con 90 la barra de
+     navegación se quedaba flotando sobre la foto abierta y encima tapaba el
+     botón de cerrar, que vive justo en esa esquina. */
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: clamp(14px, 3vw, 34px);
+  /* Casi negro y no negro del todo: deja intuir la página de detrás, que es lo
+     que dice que esto se cierra y se sigue donde se estaba. */
+  background: rgba(6, 6, 6, 0.96);
+  animation: nyxFade 0.25s var(--curva) both;
+}
+
+.cerrar {
+  position: absolute;
+  top: clamp(12px, 2vw, 22px);
+  right: clamp(12px, 2vw, 22px);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--blanco);
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  transition: border-color 0.25s ease;
+}
+
+.cerrar:hover {
+  border-color: var(--blanco);
+}
+
+.marco {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 1000px;
+  /* Lo que queda de alto menos el pie: sin esto, en una pantalla baja la foto
+     empuja los botones fuera de la ventana. */
+  max-height: 100%;
+}
+
+.lienzo {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  /* Una altura de salida para que la foto no empiece en cero y crezca. */
+  aspect-ratio: 4/5;
+  max-height: 76vh;
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 22px;
+}
+
+.pasos {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pasos button {
+  width: 38px;
+  height: 38px;
+  font: 400 24px/1 var(--fuente-serif), Georgia, serif;
+  color: var(--blanco);
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  transition: border-color 0.25s ease;
+}
+
+.pasos button:hover {
+  border-color: var(--blanco);
+}
+
+.contador {
+  font: 400 12px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.08em;
+  color: var(--gris-texto);
+  min-width: 68px;
+  text-align: center;
+}
+
+.cotizar {
+  padding: 15px 28px;
+}

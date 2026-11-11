@@ -107,6 +107,19 @@ interface Textos {
     tecnicas: string
     /** Para la insignia "6 fotos" de la tarjeta de subcategoría. */
     fotos: string
+    /** El bloque de una técnica dentro de su categoría. */
+    trabajos: string
+    sinProductosTecnica: string
+    cotizarTecnica: (tecnica: string) => string
+    mensajeTecnica: (tecnica: string, categoria: string) => string
+    otrosTitulo: string
+    otrosTexto: string
+    /** El visor que abre una foto a pantalla completa. */
+    ampliar: string
+    cerrarFoto: string
+    fotoAnterior: string
+    fotoSiguiente: string
+    contadorFoto: (n: number, total: number) => string
   }
   producto: {
     referencia: string
@@ -115,6 +128,7 @@ interface Textos {
     tiempoEstimado: string
     diasHabiles: string
     cotizar: string
+    cotizarWhatsapp: string
     preguntarWhatsapp: string
     mensajeWhatsapp: (nombre: string, sku: string) => string
     avisoArchivo: string
@@ -271,6 +285,19 @@ const ES: Textos = {
     solicitar: 'Solicitar',
     tecnicas: 'Lo hacemos en',
     fotos: 'fotos',
+    trabajos: 'Trabajos hechos con esta técnica',
+    sinProductosTecnica:
+      'Todavía no hay productos subidos con esta técnica. Escríbenos y te enseñamos lo que hemos hecho.',
+    cotizarTecnica: (tecnica) => `Cotizar algo en ${tecnica}`,
+    mensajeTecnica: (tecnica, categoria) =>
+      `Hola NYX, quiero cotizar algo en ${tecnica} (${categoria}).`,
+    otrosTitulo: 'Más de esta categoría',
+    otrosTexto: 'Productos de la categoría que todavía no tienen técnica asignada en el panel.',
+    ampliar: 'Ver la foto más grande',
+    cerrarFoto: 'Cerrar',
+    fotoAnterior: 'Foto anterior',
+    fotoSiguiente: 'Foto siguiente',
+    contadorFoto: (n, total) => `${n} de ${total}`,
   },
   producto: {
     referencia: 'Referencia',
@@ -279,7 +306,8 @@ const ES: Textos = {
     categoria: 'Categoría',
     tiempoEstimado: 'Tiempo estimado',
     diasHabiles: '3 a 7 días hábiles',
-    cotizar: 'Solicitar cotización',
+    cotizar: 'Cotizar con tu diseño',
+    cotizarWhatsapp: 'Cotizar por WhatsApp',
     preguntarWhatsapp: 'Preguntar por WhatsApp',
     mensajeWhatsapp: (nombre, sku) => `Hola NYX, me interesa el producto ${nombre} (${sku}).`,
     avisoArchivo:
@@ -449,6 +477,19 @@ const EN: Textos = {
     solicitar: 'Request',
     tecnicas: 'We make it with',
     fotos: 'photos',
+    trabajos: 'Work made with this technique',
+    sinProductosTecnica:
+      'No products uploaded under this technique yet. Write to us and we will show you what we have made.',
+    cotizarTecnica: (tecnica) => `Request a quote in ${tecnica}`,
+    mensajeTecnica: (tecnica, categoria) =>
+      `Hi NYX, I would like a quote for something in ${tecnica} (${categoria}).`,
+    otrosTitulo: 'More from this category',
+    otrosTexto: 'Products in this category that do not have a technique set in the panel yet.',
+    ampliar: 'See this photo bigger',
+    cerrarFoto: 'Close',
+    fotoAnterior: 'Previous photo',
+    fotoSiguiente: 'Next photo',
+    contadorFoto: (n, total) => `${n} of ${total}`,
   },
   producto: {
     referencia: 'Reference',
@@ -457,7 +498,8 @@ const EN: Textos = {
     categoria: 'Category',
     tiempoEstimado: 'Estimated time',
     diasHabiles: '3 to 7 business days',
-    cotizar: 'Request a quote',
+    cotizar: 'Quote with your design',
+    cotizarWhatsapp: 'Quote on WhatsApp',
     preguntarWhatsapp: 'Ask on WhatsApp',
     mensajeWhatsapp: (nombre, sku) => `Hi NYX, I am interested in ${nombre} (${sku}).`,
     avisoArchivo:

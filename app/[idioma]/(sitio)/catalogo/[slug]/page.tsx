@@ -125,20 +125,27 @@ export default async function FichaProducto({
 
             {/* Los dos botones, a todo el ancho y uno encima de otro.
                 Es el sitio donde una tienda pone «Añadir al carrito», y ahí
-                nadie busca un botón pequeño en una esquina. */}
+                nadie busca un botón pequeño en una esquina.
+
+                WHATSAPP ES EL PRIMERO. El dorado llevaba al formulario y
+                WhatsApp iba debajo, en gris. Pero NYX cotiza por WhatsApp: es
+                donde se contesta, y es lo que pide quien ya ha visto el
+                producto y solo quiere preguntar el precio. El formulario se
+                queda para cuando hay que mandar un diseño, que es lo que dice
+                ahora su texto. */}
             <div className={e.acciones}>
+              <a
+                href={enlaceWhatsapp(contacto.whatsapp, mensajeWhatsapp)}
+                className={`boton-oro ${e.botonAncho}`}
+              >
+                {txt.producto.cotizarWhatsapp}
+              </a>
               <Link
                 href={ruta(`/cotizar?producto=${producto.slug}`, idioma)}
-                className={`boton-oro ${e.botonAncho}`}
+                className={`boton-linea sobre-claro ${e.botonAncho}`}
               >
                 {txt.producto.cotizar}
               </Link>
-              <a
-                href={enlaceWhatsapp(contacto.whatsapp, mensajeWhatsapp)}
-                className={`boton-linea sobre-claro ${e.botonAncho}`}
-              >
-                {txt.producto.preguntarWhatsapp}
-              </a>
             </div>
 
             {/* Aqui iba el precio. Lo sustituye esta nota, que es lo unico que

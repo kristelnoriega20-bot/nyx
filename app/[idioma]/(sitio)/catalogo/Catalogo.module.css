@@ -297,22 +297,21 @@
   color: var(--gris-claro);
 }
 
-/* --- Las técnicas de la categoría, abiertas --------------------------------
+/* --- Cada tecnica, con sus productos ------------------------------------
 
-   Cada técnica es un bloque: su nombre, para qué sirve y TODAS sus fotos. No
-   son un índice que lleva a otro sitio; son el contenido de la categoría.   */
-
-.tecnicasAbiertas {
-  margin-top: 34px;
-}
+   Una seccion por tecnica dentro de la categoria: el nombre, para que sirve,
+   los productos que se hacen con ella y las fotos de trabajos. Antes los
+   bloques de tecnica iban arriba, con fotos sueltas, y todos los productos de
+   la categoria iban mezclados en una sola rejilla mas abajo: habia que
+   adivinar cuales de los veinte eran los bordados.                          */
 
 .bloqueTecnica {
-  padding-top: 30px;
+  padding-top: 34px;
   border-top: 1px solid var(--linea-tenue);
 }
 
 .bloqueTecnica + .bloqueTecnica {
-  margin-top: 46px;
+  margin-top: 54px;
 }
 
 .bloqueTitulo {
@@ -331,40 +330,35 @@
   color: var(--gris-texto);
 }
 
-/* Las fotos, EN VERTICAL.
-
-   Era un recuadro apaisado de portada. Pero lo que se fotografía aquí son
-   camisetas, tazas, termos y gorras, que son más altos que anchos: en
-   apaisado había que recortarlos por arriba y por abajo justo donde está lo
-   que se personalizó. En vertical cabe la prenda entera. */
-.galeriaTecnica {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-top: 24px;
+/* La rejilla de productos, dentro del bloque de su tecnica. */
+.bloqueTecnica .rejilla {
+  margin-top: 26px;
 }
 
-@media (min-width: 720px) {
-  .galeriaTecnica {
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 14px;
-  }
+/* Una tecnica que todavia no tiene ningun producto subido. Se dice, no se
+   deja el hueco: el hueco parece un error de carga. */
+.sinProductos {
+  margin: 22px 0 0;
+  max-width: 60ch;
+  font: 300 13px/1.8 var(--fuente-sans), sans-serif;
+  color: var(--gris-suave);
 }
 
-.fotoTecnica {
-  position: relative;
-  aspect-ratio: 3/4;
-  overflow: hidden;
-  background: var(--negro-4);
+/* "Trabajos hechos con esta tecnica", encima de las fotos.
+
+   Sin este rotulo, debajo de una fila de productos con su nombre aparecia
+   otra fila de fotos sin nombre, y parecian productos a medio subir. */
+.rotuloFotos {
+  margin-top: 34px;
+  font: 500 10px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gris-suave);
 }
 
-.fotoTecnica img {
-  object-fit: cover;
-  transition: transform 0.9s var(--curva);
-}
-
-.fotoTecnica:hover img {
-  transform: scale(1.04);
+/* Cotizar esta tecnica, al final de su seccion. */
+.cotizarTecnica {
+  margin-top: 30px;
 }
 
 /* El titulo es el enlace que filtra los productos por esa tecnica. Sin
