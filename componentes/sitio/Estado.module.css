@@ -1,0 +1,185 @@
+/* Pantallas de "aquí no hay nada", y los esqueletos de carga.
+
+   Las dos cosas viven juntas porque son lo mismo visto en dos momentos: lo que
+   se ve mientras la página llega, y lo que se ve cuando ha llegado vacía.     */
+
+.bloque {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  /* Centrado y con medida de lectura: un párrafo de disculpa a 1240px de ancho
+     se lee como una advertencia legal. */
+  max-width: 560px;
+  margin: 0 auto;
+  padding: clamp(60px, 12vh, 120px) clamp(18px, 4vw, 40px);
+  text-align: left;
+}
+
+.antetitulo {
+  color: var(--oro-claro);
+}
+
+.oscura .antetitulo {
+  color: var(--oro-claro);
+}
+
+.clara .antetitulo {
+  color: var(--oro-oscuro);
+}
+
+.titulo {
+  margin: 14px 0 0;
+  font: 400 clamp(26px, 4vw, 38px) / 1.14 var(--fuente-serif), Georgia, serif;
+  letter-spacing: -0.015em;
+}
+
+.oscura .titulo {
+  color: var(--blanco);
+}
+
+.clara .titulo {
+  color: #141414;
+}
+
+.texto {
+  margin: 16px 0 0;
+  font: 400 14.5px/1.8 var(--fuente-sans), sans-serif;
+  text-wrap: pretty;
+}
+
+.oscura .texto {
+  color: var(--gris-texto);
+}
+
+.clara .texto {
+  color: #474747;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+/* --- Esqueletos de carga --------------------------------------------------
+
+   UN HUECO CON LA FORMA DE LO QUE VIENE, no un disco girando. El disco dice
+   "espera" y no dice cuánto ni qué; el hueco con la forma de la rejilla dice
+   que vienen productos y cuántos caben, y cuando llegan nada salta de sitio.  */
+
+.cargando {
+  /* Para el lector de pantalla no es contenido: es que todavía no hay. */
+  padding: clamp(32px, 5vw, 56px) clamp(18px, 4vw, 40px);
+}
+
+.pieza {
+  position: relative;
+  overflow: hidden;
+  background: var(--negro-4);
+  border-radius: var(--radio-chico);
+}
+
+.clara .pieza,
+.piezaClara {
+  background: var(--hueso-2);
+}
+
+/* El brillo que recorre la pieza. Lento y muy tenue: es una señal de que algo
+   está pasando, no una animación que mirar. */
+.pieza::after,
+.piezaClara::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.06),
+    transparent
+  );
+  animation: nyxBrillo 1.6s var(--curva) infinite;
+}
+
+.piezaClara::after {
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.045), transparent);
+}
+
+@keyframes nyxBrillo {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pieza::after,
+  .piezaClara::after {
+    animation: none;
+  }
+}
+
+/* La rejilla de productos mientras llega. */
+.rejillaCarga {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 30px 14px;
+  max-width: var(--ancho);
+  margin: 0 auto;
+}
+
+@media (min-width: 720px) {
+  .rejillaCarga {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 40px 26px;
+  }
+}
+
+.fotoCarga {
+  aspect-ratio: 4/5;
+}
+
+.lineaCarga {
+  height: 13px;
+  margin-top: 14px;
+}
+
+.lineaCortaCarga {
+  height: 11px;
+  width: 55%;
+  margin-top: 9px;
+}
+
+/* La ficha del producto mientras llega: foto grande y columna de datos. */
+.fichaCarga {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(28px, 4vw, 54px);
+  max-width: var(--ancho);
+  margin: 0 auto;
+}
+
+@media (min-width: 900px) {
+  .fichaCarga {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+}
+
+.principalCarga {
+  aspect-ratio: 4/5;
+}
+
+.tituloCarga {
+  height: 34px;
+  width: 70%;
+}
+
+.filaCarga {
+  height: 12px;
+  margin-top: 16px;
+}
+
+.botonCarga {
+  height: 52px;
+  margin-top: 28px;
+}

@@ -53,6 +53,26 @@
 
   /* Ancho máximo del contenido */
   --ancho: 1240px;
+
+  /* --- Forma -------------------------------------------------------------
+
+     UNA SOLA ESQUINA EN TODO EL SITIO. Antes había de todo: botones rectos,
+     recuadros rectos y alguna foto con dos píxeles de redondeo. Tres radios y
+     nada más, y las fotos, las tarjetas y los botones comparten el de en
+     medio: es lo que hace que las piezas se vean de la misma familia aunque
+     no se pueda decir por qué.                                              */
+  --radio-chico: 8px;
+  --radio: 12px;
+  --radio-grande: 20px;
+
+  /* La altura de un botón y de un campo de formulario: la misma, para que
+     puestos en fila no queden escalonados. */
+  --alto-boton: 48px;
+
+  /* Sombras. Cortas y oscuras, nunca grises: una sombra gris sobre negro se ve
+     como suciedad. */
+  --sombra-corta: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --sombra-media: 0 10px 30px -18px rgba(0, 0, 0, 0.9);
 }
 
 * {
@@ -69,7 +89,11 @@ body {
   background: var(--negro-2);
   color: var(--blanco);
   font-family: var(--fuente-sans), system-ui, sans-serif;
+  /* Cifras de la misma anchura: en una lista de precios, de fechas o de
+     referencias, las cifras proporcionales bailan de una línea a otra. */
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 a {
@@ -260,78 +284,187 @@ select {
   width: 100%;
 }
 
-/* Botón dorado principal */
-/* Botones.
+/* ===========================================================================
+   BOTONES
+   ===========================================================================
 
-   ESQUINAS RECTAS Y SIN SALTO AL PASAR POR ENCIMA. El `border-radius: 2px`
-   no llega a ser una esquina redonda ni se queda recta: se lee como un
-   descuido. Y el `translateY(-2px)` con sombra dorada al pasar el ratón era
-   el gesto de un botón de oferta; aquí basta con que el color responda.
+   Antes eran un rectángulo recto, dorado plano, con el texto en mayúsculas a
+   11,5 px y las letras separadas. Ese botón se ve antiguo por dos razones muy
+   concretas: la mayúscula espaciada a tamaño pequeño es el gesto de las webs
+   de 2014, y una superficie sin ninguna profundidad no responde al tocarla,
+   así que no parece un botón sino una etiqueta de color.
 
-   Menos espaciado entre letras: 0.12em sobre doce caracteres en mayúscula
-   separa tanto las letras que la palabra deja de leerse de una vez. */
-.boton-oro {
-  display: inline-block;
-  font: 500 11.5px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--negro);
-  background: var(--oro-degradado);
-  padding: 18px 32px;
-  border: none;
-  border-radius: 0;
+   El sistema nuevo:
+
+   · UNA ALTURA, TRES TAMAÑOS. Todos los botones del sitio miden lo mismo salvo
+     que se pida otra cosa. Antes cada uno medía lo que le salía del padding.
+   · ESQUINAS IGUALES EN TODO EL SITIO, con la misma variable que usan las
+     fotos y las tarjetas.
+   · CAJA BAJA Y MÁS GRANDE. "Request a quote" se lee de una vez; "R E Q U E S T
+     A   Q U O T E" se deletrea.
+   · PROFUNDIDAD CORTA. Una sombra de contacto y, en el dorado, un halo muy
+     bajo del propio color. Nada de sombras pesadas ni degradados.
+   · RESPUESTA AL TOCAR: sube un píxel al pasar por encima y vuelve a bajar al
+     pulsar. Es lo que dice que el botón ha recibido el toque.
+
+   Las clases antiguas se quedan con el mismo nombre —`boton-oro` y
+   `boton-linea`— porque están escritas en treinta sitios y lo que
+   significan no ha cambiado.                                                 */
+
+.boton,
+.boton-oro,
+.boton-linea,
+.boton-suave {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: var(--alto-boton);
+  padding: 0 24px;
+  font: 600 13.5px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.005em;
+  text-align: center;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: var(--radio);
   cursor: pointer;
-  transition: background 0.3s var(--curva);
+  user-select: none;
+  transition: background-color 0.22s var(--curva), border-color 0.22s var(--curva),
+    box-shadow 0.22s var(--curva), transform 0.14s var(--curva), color 0.22s var(--curva);
+}
+
+/* El icono que acompaña al texto. Una sola familia en todo el sitio, dibujada
+   en componentes/sitio/Icono.tsx: mismo grosor de trazo, mismas puntas
+   redondeadas y mismo tamaño, que es lo que hace que un grupo de iconos
+   parezca un juego y no un recorta y pega. */
+.boton svg,
+.boton-oro svg,
+.boton-linea svg,
+.boton-suave svg {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+}
+
+/* --- Principal ----------------------------------------------------------- */
+
+.boton-oro {
+  color: var(--negro);
+  background: var(--oro);
+  /* Dos sombras: la de contacto, corta y oscura, y un halo del propio dorado
+     muy abierto y muy bajo, que es lo que separa el botón del fondo negro sin
+     que se vea una sombra. */
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 12px 28px -18px rgba(194, 154, 69, 0.9);
 }
 
 .boton-oro:hover {
   background: var(--oro-claro);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3), 0 16px 32px -16px rgba(221, 193, 137, 0.85);
+  transform: translateY(-1px);
 }
 
-.boton-oro:disabled {
-  opacity: 0.55;
+.boton-oro:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+/* --- Secundario ---------------------------------------------------------- */
+
+.boton-linea {
+  color: var(--blanco);
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.boton-linea:hover {
+  /* El borde se enciende y además aparece una superficie: con solo el borde,
+     el cambio es tan pequeño que en una pantalla con brillo bajo no se ve. */
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.boton-linea:active {
+  background: rgba(255, 255, 255, 0.09);
+  transform: translateY(1px);
+}
+
+/* --- Terciario: sin caja hasta que se toca ------------------------------- */
+
+.boton-suave {
+  color: var(--gris-claro);
+  background: transparent;
+  padding: 0 14px;
+}
+
+.boton-suave:hover {
+  color: var(--blanco);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* --- Los mismos, sobre fondo claro --------------------------------------- */
+
+.boton-linea.sobre-claro {
+  color: #141414;
+  border-color: rgba(0, 0, 0, 0.18);
+}
+
+.boton-linea.sobre-claro:hover {
+  border-color: rgba(0, 0, 0, 0.42);
+  background: rgba(0, 0, 0, 0.035);
+}
+
+.boton-suave.sobre-claro {
+  color: #474747;
+}
+
+.boton-suave.sobre-claro:hover {
+  color: #141414;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* --- Tamaños ------------------------------------------------------------- */
+
+.boton-grande {
+  min-height: 54px;
+  padding: 0 30px;
+  font-size: 14.5px;
+}
+
+.boton-chico {
+  min-height: 38px;
+  padding: 0 15px;
+  font-size: 12.5px;
+  border-radius: var(--radio-chico);
+}
+
+.boton-chico svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* --- Estados ------------------------------------------------------------- */
+
+.boton:disabled,
+.boton-oro:disabled,
+.boton-linea:disabled,
+.boton-suave:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
 }
 
-/* Botón fantasma sobre fondo oscuro */
-/* Botón fantasma sobre fondo oscuro.
-
-   El borde pasa de dorado a blanco muy tenue: dos botones dorados uno al lado
-   del otro competían, y el segundo es justo el que no manda. */
-.boton-linea {
-  display: inline-block;
-  font: 500 11.5px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--blanco);
-  background: none;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  padding: 18px 32px;
-  border-radius: 0;
-  cursor: pointer;
-  transition: border-color 0.3s var(--curva);
-}
-
-.boton-linea:hover {
-  border-color: var(--blanco);
-}
-
-/* El mismo botón de línea, SOBRE FONDO CLARO.
-
-   El de arriba es blanco con el borde blanco al 22%: sobre la ficha del
-   producto, que es blanca, dejaba un botón invisible con la palabra en blanco
-   dentro. No se podía arreglar ahí mismo sin tocar el botón de todo el sitio,
-   así que la versión clara vive aquí, al lado de la oscura, y se pone con
-   `className="boton-linea sobre-claro"`. */
-.boton-linea.sobre-claro {
-  color: #141414;
-  border-color: rgba(0, 0, 0, 0.26);
-}
-
-.boton-linea.sobre-claro:hover {
-  border-color: #141414;
+@media (prefers-reduced-motion: reduce) {
+  .boton:hover,
+  .boton-oro:hover,
+  .boton-linea:hover,
+  .boton-suave:hover,
+  .boton:active,
+  .boton-oro:active,
+  .boton-linea:active,
+  .boton-suave:active {
+    transform: none;
+  }
 }
 
 /* Antetítulo en versalitas que precede a cada h2.
@@ -350,10 +483,29 @@ select {
    Un poco más grandes y con las letras un punto más juntas: una serif de
    display se dibujó para ir apretada, y el espaciado de serie la deja floja.
    Es el mismo tipo de antes, puesto como pide. */
-.titulo-seccion {
+.titulo-seccion,
+.titulo-display {
   margin: 14px 0 0;
-  font: 400 clamp(28px, 4.2vw, 46px) / 1.08 var(--fuente-serif), Georgia, serif;
-  letter-spacing: -0.012em;
+  font: 400 clamp(30px, 4.6vw, 52px) / 1.05 var(--fuente-serif), Georgia, serif;
+  letter-spacing: -0.02em;
+  /* LOS DOS EJES DE FRAUNCES.
+
+     SOFT redondea los remates: a este tamaño, la versión dura tiene pinta de
+     periódico y la blanda de marca. WONK suelta las formas raras —la g, la
+     a—, que es de donde sale el carácter. Puestos aquí y no en el cuerpo del
+     texto: en un párrafo de 13 px esas formas solo estorban. */
+  font-variation-settings: 'SOFT' 30, 'WONK' 1;
+  text-wrap: balance;
+}
+
+/* El titular de una colección o de una sección con nombre propio: el mismo
+   tipo, en itálica, que es donde Fraunces se luce. Se usa en My 3D Corner. */
+.titulo-firma {
+  font: italic 400 clamp(34px, 6vw, 68px) / 1.02 var(--fuente-serif), Georgia, serif;
+  letter-spacing: -0.028em;
+  font-variation-settings: 'SOFT' 45, 'WONK' 1;
+  text-wrap: balance;
+  margin: 0;
 }
 
 /* Relleno vertical de sección, responsivo */
@@ -362,7 +514,14 @@ select {
 }
 
 /* Foco visible y coherente en todo el sitio */
+/* EL FOCO, VISIBLE Y CON LA FORMA DEL ELEMENTO.
+
+   Dos píxeles de dorado separados del borde: se ve sobre el negro y sobre el
+   blanco de la ficha, y al ir con el tabulador por una fila de botones se
+   sigue sin esfuerzo. El radio heredado evita el recuadro recto alrededor de
+   un botón redondeado. */
 :focus-visible {
   outline: 2px solid var(--oro-claro);
   outline-offset: 3px;
+  border-radius: inherit;
 }

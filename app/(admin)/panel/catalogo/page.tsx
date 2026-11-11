@@ -94,6 +94,8 @@ function FormularioProducto({
     categoriaId: string | null
     descripcion: string | null
     tecnica: string | null
+    materiales: string | null
+    personalizacion: string | null
   }
 }) {
   const prefijo = producto?.id ?? 'nuevo'
@@ -197,6 +199,46 @@ function FormularioProducto({
             name="descripcion"
             maxLength={1200}
             defaultValue={producto?.descripcion ?? ''}
+          />
+        </div>
+
+        {/* Materiales y personalizacion.
+
+            Salen en la ficha, cada uno en su fila, solo si estan escritos.
+            Vacios no se pintan: una ficha que dice "Materials: —" queda peor
+            que una que no lo menciona.
+
+            Hacen falta las columnas de supabase/ficha-producto.sql. Sin
+            ejecutarlo, lo que se escriba aqui no se guarda y el resto del
+            producto si: por eso lo dice la ayuda. */}
+        <div className={e.completo}>
+          <label className={e.etiqueta} htmlFor={`materiales-${prefijo}`}>
+            What it is made of
+          </label>
+          <input
+            className={e.campo}
+            id={`materiales-${prefijo}`}
+            name="materiales"
+            maxLength={300}
+            defaultValue={producto?.materiales ?? ''}
+            placeholder="100% cotton, 180 g. Black, white and colors."
+          />
+          <p className={e.ayuda}>
+            Appears on the product page. Leave it empty and that line does not show.
+          </p>
+        </div>
+
+        <div className={e.completo}>
+          <label className={e.etiqueta} htmlFor={`personalizacion-${prefijo}`}>
+            What can be personalized
+          </label>
+          <input
+            className={e.campo}
+            id={`personalizacion-${prefijo}`}
+            name="personalizacion"
+            maxLength={300}
+            defaultValue={producto?.personalizacion ?? ''}
+            placeholder="Your logo front and back. Sizes S to XXL."
           />
         </div>
       </div>

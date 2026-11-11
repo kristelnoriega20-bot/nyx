@@ -16,7 +16,7 @@ export default async function Pie({ idioma }: { idioma: Idioma }) {
   const NAVEGACION = [
     { texto: t.nav.inicio, href: '/' },
     { texto: t.nav.catalogo, href: '/catalogo' },
-    { texto: t.nav.rincon3d, href: '/catalogo?categoria=my-3d-corner' },
+    { texto: t.nav.rincon3d, href: '/my-3d-corner' },
     { texto: t.nav.nosotros, href: '/#nosotros' },
   ]
 

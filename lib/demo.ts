@@ -76,6 +76,15 @@ export interface ProductoVista {
    * filtrar por ellas, que es lo que se espera al pulsarlas.
    */
   tecnica: string | null
+  /**
+   * De que esta hecho y que se le puede cambiar.
+   *
+   * Los escribe NYX en el panel; si estan vacios, la ficha no ensena la fila.
+   * NO SE INVENTAN: un material equivocado en una ficha es una promesa que
+   * alguien va a reclamar.
+   */
+  materiales: string | null
+  personalizacion: string | null
 }
 
 export interface FaqVista {
@@ -125,6 +134,43 @@ export const CATEGORIAS_DEMO: CategoriaVista[] = [
   { slug: 'gorras', nombre: 'Caps', descripcion: null, imagen: '/assets/prod/p023.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: TECNICA['Sublimation'], fotos: ['/assets/prod/p035.jpg', '/assets/prod/p043.jpg', '/assets/prod/p036.jpg', '/assets/prod/p044.jpg'] }, { nombre: 'DTF printing', descripcion: TECNICA['DTF printing'], fotos: ['/assets/prod/p015.jpg', '/assets/prod/p016.jpg', '/assets/prod/p055.jpg', '/assets/prod/p004.jpg'] }, { nombre: 'Embroidery', descripcion: TECNICA['Embroidery'], fotos: ['/assets/prod/p023.jpg', '/assets/prod/p024.jpg', '/assets/prod/p025.jpg'] }] },
   { slug: 'cobijas', nombre: 'Blankets', descripcion: null, imagen: '/assets/prod/p036.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: TECNICA['Sublimation'], fotos: ['/assets/prod/p035.jpg', '/assets/prod/p043.jpg', '/assets/prod/p036.jpg', '/assets/prod/p044.jpg'] }] },
   { slug: 'llaveros', nombre: 'Keychains', descripcion: null, imagen: '/assets/prod/p038.jpg', cuenta: 0, subcategorias: [{ nombre: '3D printing', descripcion: TECNICA['3D printing'], fotos: ['/assets/prod/p038.jpg', '/assets/prod/p039.jpg', '/assets/prod/p040.jpg'] }] },
+  // My 3D Corner, que tiene pagina propia en /my-3d-corner. Esta en la
+  // demostracion con sus cuatro grupos porque sin ella esa pagina no se puede
+  // ver sin conexion a Supabase.
+  {
+    slug: 'my-3d-corner',
+    nombre: 'My 3D Corner',
+    descripcion:
+      'A corner full of creativity, original accessories and small details printed in 3D.',
+    imagen: '/assets/prod/p038.jpg',
+    cuenta: 0,
+    subcategorias: [
+      {
+        nombre: '3D clickers',
+        descripcion:
+          'Pieces to spin, click and fidget with. Printed in one go, already articulated: they come off the printer ready to use.',
+        fotos: ['/assets/prod/p038.jpg', '/assets/prod/p039.jpg', '/assets/prod/p040.jpg'],
+      },
+      {
+        nombre: '3D keychains',
+        descripcion:
+          'With a name, a figure or whatever shape you come up with. No mold needed, so a single unit works as well as fifty.',
+        fotos: ['/assets/prod/p041.jpg', '/assets/prod/p042.jpg'],
+      },
+      {
+        nombre: '3D accessories',
+        descripcion:
+          'Stands, organizers and everyday pieces made to measure. The things no shop carries because only you need them.',
+        fotos: ['/assets/prod/p045.jpg', '/assets/prod/p046.jpg', '/assets/prod/p047.jpg'],
+      },
+      {
+        nombre: 'Figures & collectibles',
+        descripcion:
+          'Figures to give away or to display, in the size and color you want. Hand-painted if needed.',
+        fotos: ['/assets/prod/p048.jpg', '/assets/prod/p049.jpg'],
+      },
+    ],
+  },
   { slug: 'libretas-y-kits', nombre: 'Corporate gifts', descripcion: null, imagen: '/assets/prod/p004.jpg', cuenta: 0, subcategorias: [{ nombre: 'DTF printing', descripcion: TECNICA['DTF printing'], fotos: ['/assets/prod/p015.jpg', '/assets/prod/p016.jpg', '/assets/prod/p055.jpg', '/assets/prod/p004.jpg'] }] },
 ]
 
@@ -137,6 +183,8 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
     imagen: '/assets/prod/p015.jpg',
     fotos: ['/assets/prod/p015.jpg', '/assets/prod/p011.jpg', '/assets/prod/p056.jpg'],
     tecnica: 'DTF printing',
+    materiales: '100% cotton, 180 g. Black, white and colors.',
+    personalizacion: 'Your logo or design, front and back. Sizes S to XXL.',
   },
   {
     id: 'demo-2', sku: 'NYX-002', slug: 'buzo-con-capucha', nombre: 'Hooded sweatshirt',
@@ -146,6 +194,8 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
     imagen: '/assets/prod/p055.jpg',
     fotos: ['/assets/prod/p055.jpg', '/assets/prod/p006.jpg', '/assets/prod/p026.jpg'],
     tecnica: 'DTF printing',
+    materiales: 'Cotton and polyester fleece, brushed inside.',
+    personalizacion: 'Print or vinyl, front, back or sleeve. Sizes S to XXL.',
   },
   {
     id: 'demo-3', sku: 'NYX-003', slug: 'termo-signature-750', nombre: 'Signature tumbler 750 ml',
@@ -155,6 +205,8 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
     imagen: '/assets/prod/p035.jpg',
     fotos: ['/assets/prod/p035.jpg', '/assets/prod/p038.jpg'],
     tecnica: 'Sublimation',
+    materiales: 'Double-walled stainless steel, matte finish.',
+    personalizacion: 'Full-color wrap print. Name, logo or photo.',
   },
   {
     id: 'demo-4', sku: 'NYX-004', slug: 'botella-pixel-500', nombre: 'Pixel bottle 500 ml',
@@ -164,6 +216,8 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
     imagen: '/assets/prod/p042.jpg',
     fotos: ['/assets/prod/p042.jpg'],
     tecnica: 'Laser engraving',
+    materiales: 'Stainless steel with a sports lid.',
+    personalizacion: 'Laser engraving: name, logo or a short message.',
   },
   {
     id: 'demo-5', sku: 'NYX-005', slug: 'taza-ceramica-con-nombre', nombre: 'Ceramic mug with name',
@@ -173,6 +227,8 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
     imagen: '/assets/prod/p043.jpg',
     fotos: ['/assets/prod/p043.jpg', '/assets/prod/p045.jpg', '/assets/prod/p039.jpg'],
     tecnica: 'Sublimation',
+    materiales: 'Coated ceramic, 11 oz. Dishwasher safe.',
+    personalizacion: 'Photos, names and colors on both sides.',
   },
   {
     id: 'demo-6', sku: 'NYX-006', slug: 'gorra-bordada', nombre: 'Embroidered cap',
@@ -182,6 +238,8 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
     imagen: '/assets/prod/p023.jpg',
     fotos: ['/assets/prod/p023.jpg', '/assets/prod/p024.jpg', '/assets/prod/p010.jpg'],
     tecnica: 'Embroidery',
+    materiales: 'Cotton twill cap, adjustable strap.',
+    personalizacion: 'Embroidery on the front. Thread color to match your brand.',
   },
   {
     id: 'demo-7', sku: 'NYX-007', slug: 'libreta-ejecutiva-a5', nombre: 'A5 executive notebook',
@@ -194,6 +252,8 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
     imagen: null,
     fotos: [],
     tecnica: 'DTF printing',
+    materiales: 'A5 notebook, hard cover, lined pages.',
+    personalizacion: 'Logo on the cover. Sets for events and teams.',
   },
   {
     id: 'demo-8', sku: 'NYX-008', slug: 'pulsera-de-silicona', nombre: 'Silicone wristband',
@@ -203,6 +263,8 @@ export const PRODUCTOS_DEMO: ProductoVista[] = [
     imagen: null,
     fotos: [],
     tecnica: '3D printing',
+    materiales: 'Soft silicone, adult and child sizes.',
+    personalizacion: 'Text and color of the band. From 25 units.',
   },
 ]
 

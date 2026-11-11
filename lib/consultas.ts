@@ -182,9 +182,21 @@ export async function obtenerCategorias(
 // ---------------------------------------------------------------------------
 
 /** Columnas y relaciones que necesita ProductoVista. */
+/**
+ * Las columnas del producto.
+ *
+ * UN ASTERISCO Y NO LA LISTA. La ficha ensena materiales y opciones de
+ * personalizacion cuando el producto los tiene, y esas dos columnas se anaden
+ * con supabase/ficha-producto.sql. Nombrandolas aqui, el sitio entero se caeria
+ * entre el despliegue del codigo y el momento en que alguien ejecuta ese
+ * archivo: PostgREST rechaza la consulta completa si una columna no existe.
+ *
+ * Con el asterisco llegan si estan y no llegan si no, que es justo lo que hace
+ * falta. Se traen tres o cuatro columnas de mas por fila, en tablas de decenas
+ * de filas.
+ */
 const SELECT_PRODUCTO = `
-  id, sku, slug, nombre_es, nombre_en, descripcion_es, descripcion_en,
-  precio_referencia, tipo, stock, bajo_pedido, tecnica,
+  *,
   categorias ( slug, nombre_es, nombre_en ),
   producto_fotos ( url, orden, es_portada )
 `
@@ -202,6 +214,9 @@ type FilaProducto = {
   stock: number | null
   bajo_pedido: boolean
   tecnica: string | null
+  /** De supabase/ficha-producto.sql. Pueden no existir todavia. */
+  materiales?: string | null
+  personalizacion?: string | null
   categorias: { slug: string; nombre_es: string; nombre_en: string | null } | null
   producto_fotos: { url: string; orden: number; es_portada: boolean }[]
 }
@@ -227,6 +242,8 @@ function aProductoVista(fila: FilaProducto, idioma: Idioma): ProductoVista {
     stock: fila.stock,
     bajoPedido: fila.bajo_pedido,
     tecnica: fila.tecnica,
+    materiales: limpiar(fila.materiales),
+    personalizacion: limpiar(fila.personalizacion),
     imagen: fotos[0] ?? null,
     fotos,
   }
@@ -454,29 +471,78 @@ export async function obtenerCatalogo(
   }
 }
 
+/** Texto de la base que puede venir vacio o con espacios. */
+function limpiar(valor: string | null | undefined): string | null {
+  const texto = (valor ?? '').trim()
+  return texto === '' ? null : texto
+}
+
+const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * Un producto, buscado POR TRES CAMINOS.
+ *
+ * Antes era una sola comparacion exacta contra la columna slug, y de ahi salia
+ * el fallo de "pulso un producto y no aparece nada": cualquier diferencia
+ * —una mayuscula, un espacio de mas al pegar el nombre en el panel, un
+ * producto al que nunca se le escribio la direccion— daba cero filas, y cero
+ * filas acababa en la pantalla de error del navegador.
+ *
+ * Ahora se prueba:
+ *   1. la direccion, sin distinguir mayusculas;
+ *   2. el id, cuando lo que llega tiene forma de id —que es lo que enlaza la
+ *      tarjeta de un producto sin direccion;
+ *   3. el codigo (SKU), que es lo que escribe a mano quien conoce el catalogo.
+ *
+ * Devuelve null si no hay nada, y la ficha lo convierte en una pagina de
+ * "producto no encontrado" con salida, no en un 404 pelado.
+ */
 export async function obtenerProducto(
-  slug: string,
+  clave: string,
   idioma: Idioma = IDIOMA_POR_DEFECTO
 ): Promise<ProductoVista | null> {
-  const deDemo = PRODUCTOS_DEMO.find((p) => p.slug === slug) ?? null
+  // Llega de la direccion, asi que puede venir codificada y con espacios.
+  const buscada = decodeURIComponent(clave ?? '').trim()
+  if (!buscada) return null
+
+  const comparable = buscada.toLowerCase()
+  const deDemo =
+    PRODUCTOS_DEMO.find(
+      (p) =>
+        p.slug.toLowerCase() === comparable ||
+        p.id.toLowerCase() === comparable ||
+        p.sku.toLowerCase() === comparable
+    ) ?? null
 
   if (!hayBaseDeDatos()) return deDemo
 
+  // Los comodines de PostgREST, fuera: un producto llamado "50%" no puede
+  // convertir la busqueda en "cualquier cosa".
+  const sinComodines = buscada.replace(/[%*]/g, '')
+
   try {
     const supabase = await crearClienteServidor()
-    const { data, error } = await supabase
-      .from('productos')
-      .select(SELECT_PRODUCTO)
-      .eq('slug', slug)
-      .eq('visible', true)
-      .maybeSingle()
 
-    if (error) throw error
-    if (!data) return deDemo
+    const porColumna = async (columna: string, valor: string, exacto = false) => {
+      let consulta = supabase.from('productos').select(SELECT_PRODUCTO).eq('visible', true)
+      consulta = exacto ? consulta.eq(columna, valor) : consulta.ilike(columna, valor)
+      // limit(1) y no maybeSingle(): dos filas que solo se diferencian en una
+      // mayuscula harian fallar maybeSingle, y entre dos iguales vale la
+      // primera.
+      const { data, error } = await consulta.limit(1)
+      if (error) throw error
+      return data?.[0] ?? null
+    }
 
-    return aProductoVista(data as unknown as FilaProducto, idioma)
+    let fila = sinComodines ? await porColumna('slug', sinComodines) : null
+    if (!fila && ES_UUID.test(buscada)) fila = await porColumna('id', buscada, true)
+    if (!fila && sinComodines) fila = await porColumna('sku', sinComodines)
+
+    if (!fila) return deDemo
+
+    return aProductoVista(fila as unknown as FilaProducto, idioma)
   } catch (error) {
-    avisar(`Error al leer el producto "${slug}"`, error)
+    avisar(`Error al leer el producto "${buscada}"`, error)
     return deDemo
   }
 }
@@ -487,9 +553,16 @@ export async function obtenerSlugsDeProductos(): Promise<string[]> {
 
   try {
     const supabase = await crearClienteServidor()
-    const { data, error } = await supabase.from('productos').select('slug').eq('visible', true)
+    const { data, error } = await supabase
+      .from('productos')
+      .select('slug')
+      .eq('visible', true)
     if (error) throw error
-    return data?.map((p) => p.slug) ?? []
+
+    // Sin vacias ni repetidas: una direccion vacia generaria /catalogo/ —que
+    // es el catalogo— y una repetida haria fallar el build.
+    const limpias = (data ?? []).map((p) => (p.slug ?? '').trim()).filter(Boolean)
+    return [...new Set(limpias)]
   } catch {
     return PRODUCTOS_DEMO.map((p) => p.slug)
   }

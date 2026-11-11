@@ -215,6 +215,9 @@ export interface ProductoPanel {
   descripcionEn: string | null
   /** La subcategoría: DTF, Sublimación, Bordado… */
   tecnica: string | null
+  /** De supabase/ficha-producto.sql; null mientras no se haya ejecutado. */
+  materiales: string | null
+  personalizacion: string | null
   /** Elegido a mano para la portada, desde /panel/inicio. */
   destacado: boolean
   /** La portada, para la miniatura de la tabla. */
@@ -229,10 +232,11 @@ export async function obtenerProductosPanel(): Promise<ProductoPanel[]> {
 
   const { data, error } = await supabase
     .from('productos')
+    // UN ASTERISCO Y NO LA LISTA: materiales y personalizacion las añade
+    // supabase/ficha-producto.sql, y nombrarlas aquí tumbaría el panel entero
+    // entre el despliegue y el momento en que alguien ejecute ese archivo.
     .select(
-      `id, sku, slug, nombre_es, categoria_id, precio_referencia, tipo, stock,
-       bajo_pedido, visible, orden, descripcion_es, tecnica, destacado,
-       nombre_en, descripcion_en,
+      `*,
        categorias ( nombre_es ),
        producto_fotos ( id, url, es_portada, orden )`
     )
@@ -271,6 +275,8 @@ export async function obtenerProductosPanel(): Promise<ProductoPanel[]> {
       nombreEn: p.nombre_en,
       descripcionEn: p.descripcion_en,
       tecnica: p.tecnica,
+      materiales: p.materiales ?? null,
+      personalizacion: p.personalizacion ?? null,
       destacado: p.destacado ?? false,
       foto: url ? conBarra(url) : null,
       fotos: fotos.map((f: any) => ({

@@ -375,24 +375,52 @@ export async function guardarProducto(datos: FormData): Promise<void> {
     tipo: 'personalizable' as const,
     descripcion_es: texto(datos, 'descripcion') || null,
     tecnica: texto(datos, 'tecnica') || null,
+    // De supabase/ficha-producto.sql. Si no se ha ejecutado, estas dos
+    // columnas no existen y Supabase rechaza el guardado entero; por eso se
+    // reintenta sin ellas mas abajo en vez de perder lo demas.
+    materiales: texto(datos, 'materiales') || null,
+    personalizacion: texto(datos, 'personalizacion') || null,
   }
 
   let destino: string
   try {
     const supabase = await crearClienteServidor()
 
-    if (id) {
-      const { error } = await supabase.from('productos').update(campos).eq('id', id)
-      if (error) throw error
-    } else {
-      const sku = texto(datos, 'sku') || `NYX-${Date.now().toString().slice(-6)}`
-      const { error } = await supabase.from('productos').insert({
-        ...campos,
-        sku,
-        slug: aSlug(nombre) || aSlug(sku),
-        visible: true,
-      })
-      if (error) throw error
+    // Guardar, y si falla PORQUE FALTAN LAS COLUMNAS NUEVAS, guardar lo demas.
+    //
+    // materiales y personalizacion las anade supabase/ficha-producto.sql. Entre
+    // el despliegue de este codigo y el momento en que alguien ejecuta ese
+    // archivo, Supabase rechaza el guardado entero con "column does not
+    // exist". Sin este reintento, NYX se quedaria sin poder tocar un solo
+    // producto por dos campos opcionales.
+    const sinColumnasNuevas = (error: unknown) => {
+      const mensaje = String((error as { message?: string })?.message ?? error)
+      return /column .*(materiales|personalizacion)|does not exist/i.test(mensaje)
+    }
+
+    const { materiales, personalizacion, ...camposViejos } = campos
+
+    const guardar = async (valores: Record<string, unknown>) => {
+      if (id) {
+        const { error } = await supabase.from('productos').update(valores).eq('id', id)
+        if (error) throw error
+      } else {
+        const sku = texto(datos, 'sku') || `NYX-${Date.now().toString().slice(-6)}`
+        const { error } = await supabase.from('productos').insert({
+          ...valores,
+          sku,
+          slug: aSlug(nombre) || aSlug(sku),
+          visible: true,
+        })
+        if (error) throw error
+      }
+    }
+
+    try {
+      await guardar(campos)
+    } catch (error) {
+      if (!sinColumnasNuevas(error)) throw error
+      await guardar(camposViejos)
     }
 
     revalidatePath(soloRuta(base))

@@ -96,6 +96,8 @@ interface Textos {
     mostrando: (desde: number, hasta: number, total: number) => string
     buscar: string
     buscarPlaceholder: string
+    limpiar: string
+    buscandoEn: (consulta: string, donde: string) => string
     todos: string
     categorias: string
     todas: string
@@ -121,10 +123,43 @@ interface Textos {
     fotoSiguiente: string
     contadorFoto: (n: number, total: number) => string
   }
+  /** La sección propia de My 3D Corner. */
+  rincon: {
+    antetitulo: string
+    titulo: string
+    intro: string
+    explorar: string
+    coleccionAntetitulo: string
+    coleccionTitulo: string
+    piezasAntetitulo: string
+    piezasTitulo: string
+    piezasNota: string
+    sinGrupos: string
+    sinFotos: string
+    sinPiezasTitulo: string
+    sinPiezasTexto: string
+    mensajeWhatsapp: (enlace: string) => string
+  }
+  /** Las pantallas de "aquí no hay nada": no encontrado, error, cargando. */
+  estados: {
+    antetitulo: string
+    productoTitulo: string
+    productoTexto: string
+    paginaTitulo: string
+    paginaTexto: string
+    errorTitulo: string
+    errorTexto: string
+    reintentar: string
+    verCatalogo: string
+    irAlInicio: string
+    cargando: string
+  }
   producto: {
     referencia: string
     precioNota: string
     categoria: string
+    materiales: string
+    personalizacion: string
     tiempoEstimado: string
     diasHabiles: string
     cotizar: string
@@ -275,6 +310,9 @@ const ES: Textos = {
       `Mostrando ${desde}–${hasta} de ${total} productos`,
     buscar: 'Buscar',
     buscarPlaceholder: 'Buscar producto, categoría o código',
+    limpiar: 'Limpiar',
+    buscandoEn: (consulta, donde) =>
+      `«${consulta}» es una sección: te estamos enseñando ${donde}.`,
     todos: 'Todos',
     categorias: 'Categorías',
     todas: 'Todas',
@@ -300,11 +338,49 @@ ${enlace}`,
     fotoSiguiente: 'Foto siguiente',
     contadorFoto: (n, total) => `${n} de ${total}`,
   },
+  rincon: {
+    antetitulo: 'My 3D Corner',
+    titulo: 'Impreso capa a capa',
+    intro:
+      'Un rincón lleno de creatividad, accesorios originales y detalles pequeños impresos en 3D.',
+    explorar: 'Ver la colección',
+    coleccionAntetitulo: 'La colección',
+    coleccionTitulo: 'Qué sale de la impresora',
+    piezasAntetitulo: 'Todas las piezas',
+    piezasTitulo: 'El rincón, en orden',
+    piezasNota:
+      'Lo mismo de arriba, puesto en cuadrícula. Pulsa cualquiera para ver su ficha, sus fotos y pedir precio.',
+    sinGrupos: 'Todavía no hay grupos en esta sección. Se crean desde el panel.',
+    sinFotos: 'Todavía no hay fotos de este grupo.',
+    sinPiezasTitulo: 'Las piezas se cotizan una a una',
+    sinPiezasTexto:
+      'Esta sección todavía no tiene productos subidos con precio y ficha. Cuéntanos qué pieza quieres —una figura, un llavero, un soporte— y te decimos si podemos imprimirla.',
+    mensajeWhatsapp: (enlace) =>
+      `Hola NYX, me interesa My 3D Corner.\n${enlace}`,
+  },
+  estados: {
+    antetitulo: 'Vaya',
+    productoTitulo: 'Este producto ya no está aquí',
+    productoTexto:
+      'Puede que lo hayamos quitado del catálogo o que el enlace venga incompleto. Lo que hacemos sigue estando: míralo en el catálogo o escríbenos y te decimos si podemos hacerlo.',
+    paginaTitulo: 'Esta página no existe',
+    paginaTexto:
+      'El enlace lleva a un sitio que no está. Desde el catálogo se llega a todo lo que hacemos.',
+    errorTitulo: 'Algo se ha roto por aquí',
+    errorTexto:
+      'No hemos podido cargar esta parte. Vuelve a intentarlo; si sigue igual, escríbenos por WhatsApp y lo resolvemos.',
+    reintentar: 'Volver a intentarlo',
+    verCatalogo: 'Ver el catálogo',
+    irAlInicio: 'Ir al inicio',
+    cargando: 'Cargando…',
+  },
   producto: {
     referencia: 'Referencia',
     precioNota:
       'Cada pedido se cotiza: el precio depende de la cantidad, el material y el acabado. Escríbenos y te lo confirmamos.',
     categoria: 'Categoría',
+    materiales: 'Hecho con',
+    personalizacion: 'Se personaliza',
     tiempoEstimado: 'Tiempo estimado',
     diasHabiles: '3 a 7 días hábiles',
     cotizar: 'Cotizar con tu diseño',
@@ -470,6 +546,9 @@ const EN: Textos = {
       `Showing ${desde}–${hasta} of ${total} products`,
     buscar: 'Search',
     buscarPlaceholder: 'Search product, category or code',
+    limpiar: 'Clear',
+    buscandoEn: (consulta, donde) =>
+      `"${consulta}" is a section, so we are showing you ${donde}.`,
     todos: 'All',
     categorias: 'Categories',
     todas: 'All',
@@ -495,11 +574,49 @@ ${enlace}`,
     fotoSiguiente: 'Next photo',
     contadorFoto: (n, total) => `${n} of ${total}`,
   },
+  rincon: {
+    antetitulo: 'My 3D Corner',
+    titulo: 'Printed one layer at a time',
+    intro:
+      'A corner full of creativity, original accessories and small details printed in 3D.',
+    explorar: 'See the collection',
+    coleccionAntetitulo: 'The collection',
+    coleccionTitulo: 'What comes off the printer',
+    piezasAntetitulo: 'Every piece',
+    piezasTitulo: 'The corner, in order',
+    piezasNota:
+      'The same things above, laid out in a grid. Open any of them for its page, its photos and a price.',
+    sinGrupos: 'There are no groups in this section yet. They are created from the panel.',
+    sinFotos: 'No photos of this group yet.',
+    sinPiezasTitulo: 'Every piece is quoted on its own',
+    sinPiezasTexto:
+      'This section does not have products uploaded with their own page yet. Tell us which piece you want — a figure, a keychain, a stand — and we will tell you if we can print it.',
+    mensajeWhatsapp: (enlace) =>
+      `Hi NYX, I am interested in My 3D Corner.\n${enlace}`,
+  },
+  estados: {
+    antetitulo: 'Oops',
+    productoTitulo: 'This product is not here anymore',
+    productoTexto:
+      'We may have taken it off the catalog, or the link may be incomplete. What we make is still here: have a look at the catalog, or write to us and we will tell you if we can make it.',
+    paginaTitulo: 'This page does not exist',
+    paginaTexto:
+      'That link points to something that is not here. The catalog takes you to everything we make.',
+    errorTitulo: 'Something broke on our side',
+    errorTexto:
+      'We could not load this part. Try again, and if it keeps happening write to us on WhatsApp and we will sort it out.',
+    reintentar: 'Try again',
+    verCatalogo: 'See the catalog',
+    irAlInicio: 'Go to the home page',
+    cargando: 'Loading…',
+  },
   producto: {
     referencia: 'Reference',
     precioNota:
       'Every order is quoted: the price depends on quantity, material and finish. Write to us and we will confirm it.',
     categoria: 'Category',
+    materiales: 'Made with',
+    personalizacion: 'You can change',
     tiempoEstimado: 'Estimated time',
     diasHabiles: '3 to 7 business days',
     cotizar: 'Quote with your design',

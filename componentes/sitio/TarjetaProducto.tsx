@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import Icono from './Icono'
 import type { ProductoVista } from '@/lib/demo'
 import { ruta, type Idioma } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
@@ -15,27 +16,32 @@ interface Props {
 /**
  * Una ficha de producto en una rejilla.
  *
- * SIN CAJA. Antes era una tarjeta de verdad: recuadro, fondo propio, una
- * etiqueta con la técnica encima de la foto, una raya y un botón «Ver
- * producto». Seis adornos alrededor de una foto, repetidos doce veces en el
- * catálogo. Lo que se miraba eran los recuadros.
- *
- * Ahora queda la foto sobre el fondo de la sección y, debajo, el nombre y una
- * línea con la categoría y la técnica. Nada más. Es lo que hacen los catálogos
- * caros, y no por gusto: cuando se quita el marco, lo único que queda para
- * mirar es el producto, que es lo que se vende.
+ * SIN CAJA. La foto va sobre el fondo de la sección y, debajo, el nombre y una
+ * línea con la categoría y la técnica. Cuando se quita el marco, lo único que
+ * queda para mirar es el producto, que es lo que se vende.
  *
  * UN SOLO ENLACE, Y ES TODA LA TARJETA. El enlace es el nombre y se estira por
- * encima con un ::after. Antes había tres al mismo sitio —la foto, el nombre y
- * el botón—: tres paradas del tabulador y el mismo destino leído tres veces
+ * encima con un ::after. Tres enlaces al mismo sitio —la foto, el nombre y un
+ * botón— son tres paradas del tabulador y el mismo destino leído tres veces
  * por un lector de pantalla.
+ *
+ * SE NOTA QUE SE PULSA. Antes, lo único que decía que la tarjeta era un enlace
+ * era que el nombre cambiaba de color al pasar por encima, y en una pantalla
+ * táctil eso no existe. Ahora la foto se acerca, aparece una pastilla con una
+ * flecha, y en táctil esa pastilla está siempre puesta.
+ *
+ * LA DIRECCIÓN, CON RESPALDO. Si el producto no tiene slug escrito —pasa con
+ * los que se crearon antes de que el panel lo generara solo—, se enlaza por su
+ * id. Sin esto, la tarjeta apuntaba a /catalogo/ y pulsarla devolvía al
+ * catálogo: el «pulso un producto y no pasa nada».
  */
 export default function TarjetaProducto({
   producto,
   variante = 'oscura',
   idioma,
 }: Props) {
-  const href = ruta(`/catalogo/${producto.slug}`, idioma)
+  const destino = (producto.slug ?? '').trim() || producto.id
+  const href = ruta(`/catalogo/${encodeURIComponent(destino)}`, idioma)
   const t = textos(idioma)
 
   // Categoría y técnica en la misma línea, separadas por un punto medio. Si
@@ -55,6 +61,11 @@ export default function TarjetaProducto({
         ) : (
           <span className={estilos.sinFoto}>{t.catalogo.fotoPendiente}</span>
         )}
+
+        <span className={estilos.pastilla} aria-hidden="true">
+          {t.catalogo.verProducto}
+          <Icono nombre="flecha" />
+        </span>
       </div>
 
       <Link href={href} className={estilos.nombre}>

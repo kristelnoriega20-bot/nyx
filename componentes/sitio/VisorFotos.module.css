@@ -1,0 +1,85 @@
+/* La foto abierta a pantalla completa. */
+
+.visor {
+  position: fixed;
+  inset: 0;
+  /* Por encima de la cabecera, que es pegajosa y va a 99. Con menos, la barra
+     de navegación se queda flotando sobre la foto y tapa el botón de cerrar,
+     que vive justo en esa esquina. */
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: clamp(14px, 3vw, 34px);
+  /* Casi negro y no negro del todo: deja intuir la página de detrás, que es lo
+     que dice que esto se cierra y se sigue donde se estaba. */
+  background: rgba(6, 6, 6, 0.96);
+  animation: nyxFade 0.25s var(--curva) both;
+}
+
+.cerrar {
+  position: absolute;
+  top: clamp(12px, 2vw, 22px);
+  right: clamp(12px, 2vw, 22px);
+  /* Cuadrado: solo lleva el icono, y con el relleno de un botón normal
+     quedaría un rectángulo ancho y vacío. */
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.marco {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 1000px;
+  /* Lo que queda de alto menos el pie: sin esto, en una pantalla baja la foto
+     empuja los botones fuera de la ventana. */
+  max-height: 100%;
+}
+
+.lienzo {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  /* Una altura de salida para que la foto no empiece en cero y crezca. */
+  aspect-ratio: 4/5;
+  max-height: 74vh;
+}
+
+.lienzo img {
+  border-radius: var(--radio);
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 22px;
+}
+
+.pasos {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.paso {
+  width: 42px;
+  min-height: 42px;
+  padding: 0;
+}
+
+.contador {
+  font: 500 12px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.04em;
+  color: var(--gris-texto);
+  min-width: 62px;
+  text-align: center;
+}

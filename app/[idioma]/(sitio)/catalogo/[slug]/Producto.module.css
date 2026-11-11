@@ -67,9 +67,56 @@
 
 .principal {
   position: relative;
+  display: block;
+  width: 100%;
   aspect-ratio: 4/5;
   overflow: hidden;
   background: var(--hueso);
+  border: none;
+  border-radius: var(--radio-grande);
+  padding: 0;
+  cursor: zoom-in;
+}
+
+.principal img {
+  transition: transform 0.9s var(--curva);
+}
+
+.principal:hover img {
+  transform: scale(1.03);
+}
+
+/* La pista de que la foto se abre. Siempre visible en el teléfono, donde no
+   existe pasar el ratón por encima. */
+.lupa {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: #141414;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: var(--radio-chico);
+  box-shadow: var(--sombra-corta);
+  transition: opacity 0.3s var(--curva);
+}
+
+.lupa svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) {
+  .lupa {
+    opacity: 0;
+  }
+
+  .principal:hover .lupa,
+  .principal:focus-visible .lupa {
+    opacity: 1;
+  }
 }
 
 .principal img {
@@ -106,6 +153,7 @@
   overflow: hidden;
   background: var(--hueso);
   border: 1px solid var(--filete);
+  border-radius: var(--radio-chico);
   cursor: pointer;
   padding: 0;
   transition: border-color 0.25s ease;
@@ -184,12 +232,23 @@
 }
 
 .dato {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 13px 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--filete);
+}
+
+/* Dos columnas en cuanto hay sitio: la etiqueta a un lado y el dato al otro,
+   como la ficha técnica de una tienda. En el teléfono se apilan, porque
+   "Se personaliza" más una frase de doce palabras en 390 px deja la frase en
+   una columna de tres letras. */
+@media (min-width: 480px) {
+  .dato {
+    grid-template-columns: 132px 1fr;
+    gap: 18px;
+    align-items: baseline;
+  }
 }
 
 .datoEtiqueta {
@@ -199,9 +258,9 @@
 
 .datoValor {
   margin: 0;
-  font: 400 13px/1.4 var(--fuente-sans), sans-serif;
+  font: 500 13.5px/1.6 var(--fuente-sans), sans-serif;
   color: var(--tinta);
-  text-align: right;
+  text-wrap: pretty;
 }
 
 .acciones {
@@ -212,9 +271,11 @@
 }
 
 .botonAncho {
-  display: block;
+  /* flex y no block: el botón ya es una caja flexible con su hueco para el
+     icono, y display:block la deshace. Con block, el icono acababa pegado a la
+     palabra como si fuera una letra más. */
+  display: flex;
   width: 100%;
-  text-align: center;
 }
 
 .precioNota {

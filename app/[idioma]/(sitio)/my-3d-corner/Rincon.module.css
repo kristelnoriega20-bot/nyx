@@ -1,0 +1,207 @@
+/* MY 3D CORNER.
+
+   Su propia identidad dentro de la misma web: el negro y el dorado de NYX, la
+   misma letra, las mismas esquinas. Lo que cambia es el ritmo —una portada
+   ancha, bloques que alternan de lado, fotos grandes— porque lo que se enseña
+   aquí son piezas, no prendas, y una pieza pequeña necesita tamaño para que
+   se le vea la textura.                                                     */
+
+.pagina {
+  background: var(--negro-2);
+}
+
+/* --- La portada -----------------------------------------------------------
+
+   ANCHA Y ALTA, pero no una pantalla entera: a pantalla completa nadie sabe
+   que hay algo debajo. Con 76vh asoma el principio de la colección y eso es
+   lo que invita a bajar.                                                   */
+
+.portada {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: min(76vh, 680px);
+  padding: clamp(40px, 9vw, 96px) 0;
+  overflow: hidden;
+  /* Por si no hay ninguna foto: un negro con cuerpo, no un hueco. */
+  background: radial-gradient(120% 90% at 20% 10%, #1a1a1a 0%, var(--negro) 70%);
+}
+
+.fondoPortada {
+  position: absolute;
+  inset: 0;
+}
+
+.imagenPortada {
+  object-fit: cover;
+  /* La foto baja de brillo y se desatura un punto para que el texto blanco se
+     pueda leer encima SIN una cortina negra uniforme, que aplana la foto. */
+  filter: brightness(0.46) saturate(0.9);
+  animation: nyxZoomOut 14s var(--curva) both;
+}
+
+/* El degradado que asegura el contraste donde está el texto: fuerte abajo a
+   la izquierda, transparente arriba a la derecha, que es donde se ve la foto.
+   Una cortina plana sobre toda la imagen la convierte en un fondo gris. */
+.fondoPortada::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+      to top,
+      rgba(8, 8, 8, 0.92) 0%,
+      rgba(8, 8, 8, 0.55) 45%,
+      rgba(8, 8, 8, 0.15) 100%
+    ),
+    linear-gradient(to right, rgba(8, 8, 8, 0.75) 0%, transparent 60%);
+}
+
+.textoPortada {
+  position: relative;
+  padding: 0 clamp(18px, 4vw, 40px);
+}
+
+.antetitulo {
+  color: var(--oro-claro);
+}
+
+.introPortada {
+  max-width: 48ch;
+  margin: 20px 0 0;
+  font: 400 clamp(15px, 1.6vw, 17px) / 1.75 var(--fuente-sans), sans-serif;
+  color: var(--gris-claro);
+  text-wrap: pretty;
+}
+
+.accionesPortada {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 34px;
+}
+
+/* --- La colección --------------------------------------------------------- */
+
+.coleccion {
+  padding: clamp(56px, 9vw, 110px) clamp(18px, 4vw, 40px) 0;
+}
+
+.encabezado {
+  max-width: 62ch;
+  margin-bottom: clamp(34px, 5vw, 56px);
+}
+
+.encabezado .antetitulo {
+  color: var(--oro-claro);
+}
+
+.notaPiezas {
+  margin: 16px 0 0;
+  font: 400 14px/1.8 var(--fuente-sans), sans-serif;
+  color: var(--gris-texto);
+  text-wrap: pretty;
+}
+
+/* Cada grupo: el texto a un lado y las fotos al otro, cambiando de lado en
+   cada bloque. */
+.grupo {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 26px;
+  padding: clamp(34px, 5vw, 56px) 0;
+  border-top: 1px solid var(--linea-tenue);
+}
+
+@media (min-width: 900px) {
+  .grupo {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
+    gap: 54px;
+    align-items: start;
+  }
+
+  /* El texto a la derecha en los pares. El orden del HTML no cambia, así que
+     quien navegue con el teclado o con un lector sigue leyendo nombre, texto
+     y fotos en ese orden.
+
+     HAY QUE DAR LA VUELTA TAMBIÉN A LAS COLUMNAS. Moviendo solo el texto, las
+     fotos caían en la columna estrecha —la que estaba pensada para el texto— y
+     en los bloques pares salían en una tira angosta a la izquierda mientras la
+     mitad derecha se quedaba vacía. */
+  .grupo[data-invertido='true'] {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.9fr);
+  }
+
+  .grupo[data-invertido='true'] .textoGrupo {
+    order: 2;
+  }
+}
+
+/* El texto del grupo se queda quieto mientras pasan sus fotos. */
+@media (min-width: 900px) {
+  .textoGrupo {
+    position: sticky;
+    top: 104px;
+  }
+}
+
+.tituloGrupo {
+  margin: 0;
+  font: 400 clamp(24px, 3vw, 34px) / 1.12 var(--fuente-serif), Georgia, serif;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'SOFT' 35, 'WONK' 1;
+  color: var(--blanco);
+}
+
+.descripcionGrupo {
+  margin: 14px 0 26px;
+  font: 400 14px/1.8 var(--fuente-sans), sans-serif;
+  color: var(--gris-texto);
+  text-wrap: pretty;
+}
+
+.sinFotosGrupo {
+  margin: 0;
+  font: 400 13px/1.75 var(--fuente-sans), sans-serif;
+  color: var(--gris-suave);
+}
+
+/* Los productos de ese grupo, si los hay, debajo de las dos columnas. */
+.productosGrupo {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 30px 14px;
+  margin-top: 10px;
+}
+
+@media (min-width: 720px) {
+  .productosGrupo {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 36px 22px;
+  }
+}
+
+.sinGrupos {
+  margin: 0;
+  font: 400 14px/1.8 var(--fuente-sans), sans-serif;
+  color: var(--gris-texto);
+}
+
+/* --- La cuadrícula del final ---------------------------------------------- */
+
+.cuadricula {
+  padding: clamp(56px, 9vw, 110px) clamp(18px, 4vw, 40px);
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 32px 14px;
+}
+
+@media (min-width: 720px) {
+  .rejilla {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 44px 26px;
+  }
+}

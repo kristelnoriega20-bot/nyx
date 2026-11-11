@@ -502,3 +502,14 @@
   font: 300 13px/1.7 var(--fuente-sans), sans-serif;
   color: #6f6f6f;
 }
+
+/* La aclaración que va debajo de un campo del formulario.
+
+   Más pequeña que la etiqueta y en minúscula: la etiqueta dice QUÉ es el
+   campo y esto dice qué pasa si se deja vacío, que es una respuesta a una
+   pregunta que solo se hace quien ya está escribiendo. */
+.ayuda {
+  margin: 7px 0 0;
+  font: 400 11.5px/1.55 var(--fuente-sans), sans-serif;
+  color: #767676;
+}

@@ -75,16 +75,22 @@
 }
 
 .cta {
+  display: inline-flex;
+  align-items: center;
   flex: none;
   white-space: nowrap;
-  font: 500 11.5px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font: 600 13px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.005em;
   color: var(--negro);
-  background: var(--oro-degradado);
-  padding: 12px clamp(13px, 1.3vw, 20px);
-  border-radius: 0;
-  transition: background 0.3s var(--curva);
+  background: var(--oro);
+  padding: 12px clamp(14px, 1.4vw, 20px);
+  border-radius: var(--radio-chico);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 10px 24px -18px rgba(194, 154, 69, 0.9);
+  transition: background-color 0.22s var(--curva), box-shadow 0.22s var(--curva);
+}
+
+.cta:hover {
+  background: var(--oro-claro);
 }
 
 /* Sin salto ni sombra dorada: el mismo criterio que .boton-oro del sitio.
@@ -189,13 +195,20 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   background: none;
   border: 1px solid var(--linea-tenue);
+  border-radius: var(--radio-chico);
   color: var(--gris-claro);
   cursor: pointer;
-  transition: 0.25s ease;
+  transition: border-color 0.22s var(--curva), background-color 0.22s var(--curva),
+    color 0.22s var(--curva);
+}
+
+.botonBuscar svg {
+  width: 18px;
+  height: 18px;
 }
 
 .botonBuscar:hover {
@@ -234,14 +247,20 @@
 .campoBusqueda {
   flex: 1;
   min-width: 0;
-  font: 300 15px/1.4 var(--fuente-sans), sans-serif;
+  min-height: var(--alto-boton);
+  font: 400 15px/1.4 var(--fuente-sans), sans-serif;
   color: var(--blanco);
-  background: none;
-  border: none;
-  border-bottom: 1px solid var(--linea);
-  padding: 8px 0 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  padding: 0 16px;
   outline: none;
-  transition: border-color 0.25s ease;
+  transition: border-color 0.22s var(--curva), background-color 0.22s var(--curva);
+}
+
+.campoBusqueda:focus {
+  border-color: rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .campoBusqueda::placeholder {
@@ -254,14 +273,6 @@
 
 .enviarBusqueda {
   flex: none;
-  font: 400 13px/1.4 var(--fuente-sans), sans-serif;
-  color: var(--oro-claro);
-  background: none;
-  border: none;
-  border-bottom: 1px solid rgba(194, 154, 69, 0.45);
-  padding: 8px 0 10px;
-  cursor: pointer;
-  transition: 0.25s ease;
 }
 
 .enviarBusqueda:hover {

@@ -13,6 +13,7 @@ import { IDIOMAS, ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/
 import { textos } from '@/lib/textos'
 import { urlCompleta } from '@/lib/sitio'
 import Galeria from './Galeria'
+import Icono from '@/componentes/sitio/Icono'
 import e from './Producto.module.css'
 
 export const revalidate = 300
@@ -69,7 +70,9 @@ export default async function FichaProducto({
   // blanca» obliga a preguntar cuál, y NYX tiene varias de cada cosa. Pegada
   // la dirección, el primer mensaje ya trae el producto exacto, y WhatsApp
   // además enseña su foto en la vista previa.
-  const enlaceProducto = urlCompleta(ruta(`/catalogo/${producto.slug}`, idioma))
+  const enlaceProducto = urlCompleta(
+    ruta(`/catalogo/${encodeURIComponent(producto.slug || producto.id)}`, idioma)
+  )
   const mensajeWhatsapp = txt.producto.mensajeWhatsapp(
     producto.nombre,
     producto.sku,
@@ -94,7 +97,12 @@ export default async function FichaProducto({
         </nav>
 
         <div className={e.cuerpo}>
-          <Galeria fotos={producto.fotos} nombre={producto.nombre} />
+          <Galeria
+            fotos={producto.fotos}
+            nombre={producto.nombre}
+            whatsapp={enlaceWhatsapp(contacto.whatsapp, mensajeWhatsapp)}
+            idioma={idioma}
+          />
 
           {/* La columna de la derecha se queda pegada arriba mientras bajas
               por las fotos. Es lo que hace cualquier tienda: la foto es lo que
@@ -127,6 +135,27 @@ export default async function FichaProducto({
                   <dd className={e.datoValor}>{producto.tecnica}</dd>
                 </div>
               )}
+
+              {/* Materiales y personalizacion SOLO SI ESTAN ESCRITOS.
+
+                  Los escribe NYX en el panel, producto por producto. Vacios no
+                  se pintan: una ficha que dice "Materials: —" queda peor que
+                  una que no lo menciona, y poner ahi un material inventado es
+                  una promesa que alguien reclama. */}
+              {producto.materiales && (
+                <div className={e.dato}>
+                  <dt className={e.datoEtiqueta}>{txt.producto.materiales}</dt>
+                  <dd className={e.datoValor}>{producto.materiales}</dd>
+                </div>
+              )}
+
+              {producto.personalizacion && (
+                <div className={e.dato}>
+                  <dt className={e.datoEtiqueta}>{txt.producto.personalizacion}</dt>
+                  <dd className={e.datoValor}>{producto.personalizacion}</dd>
+                </div>
+              )}
+
               <div className={e.dato}>
                 <dt className={e.datoEtiqueta}>{txt.producto.tiempoEstimado}</dt>
                 <dd className={e.datoValor}>{txt.producto.diasHabiles}</dd>
@@ -146,14 +175,19 @@ export default async function FichaProducto({
             <div className={e.acciones}>
               <a
                 href={enlaceWhatsapp(contacto.whatsapp, mensajeWhatsapp)}
-                className={`boton-oro ${e.botonAncho}`}
+                className={`boton-oro boton-grande ${e.botonAncho}`}
               >
+                <Icono nombre="whatsapp" />
                 {txt.producto.cotizarWhatsapp}
               </a>
               <Link
-                href={ruta(`/cotizar?producto=${producto.slug}`, idioma)}
-                className={`boton-linea sobre-claro ${e.botonAncho}`}
+                href={ruta(
+                  `/cotizar?producto=${encodeURIComponent(producto.slug || producto.id)}`,
+                  idioma
+                )}
+                className={`boton-linea sobre-claro boton-grande ${e.botonAncho}`}
               >
+                <Icono nombre="flecha" />
                 {txt.producto.cotizar}
               </Link>
             </div>

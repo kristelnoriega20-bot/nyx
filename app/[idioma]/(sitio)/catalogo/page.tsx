@@ -11,6 +11,8 @@ import FotosTecnica from '@/componentes/sitio/FotosTecnica'
 import { ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
 import { urlCompleta } from '@/lib/sitio'
+import Icono from '@/componentes/sitio/Icono'
+import Estado from '@/componentes/sitio/Estado'
 import e from './Catalogo.module.css'
 
 export const revalidate = 300
@@ -85,22 +87,58 @@ export default async function Catalogo({
   const pagina = Number(parametros.pagina) || 1
   const porPagina = parametros.categoria ? POR_PAGINA_CATEGORIA : POR_PAGINA
 
-  const [categorias, contacto, resultado] = await Promise.all([
+  // Las categorías primero, porque la búsqueda las necesita para entenderse.
+  const [categorias, contacto] = await Promise.all([
     obtenerCategorias(idioma),
     obtenerContacto(),
-    obtenerCatalogo(
-      {
-        categoria: parametros.categoria,
-        tecnica: parametros.tecnica,
-        busqueda: parametros.q,
-        pagina,
-        porPagina,
-      },
-      idioma
-    ),
   ])
 
-  const categoriaActiva = categorias.find((c) => c.slug === parametros.categoria)
+  // ---------------------------------------------------------------------
+  // BUSCAR POR NOMBRE, POR CATEGORÍA O POR REFERENCIA
+  //
+  // La consulta solo miraba el nombre y el código del producto. Quien escribía
+  // «mugs» o «embroidery» —que son las dos palabras que están a la vista en
+  // toda la web— no encontraba nada, porque ninguna taza se llama «mugs».
+  //
+  // Antes de buscar texto se mira si lo escrito ES una categoría o una
+  // técnica. Si lo es, se filtra por ella: es lo que la persona quería decir.
+  // Y se avisa de que se ha hecho, con un enlace para deshacerlo: una búsqueda
+  // que hace otra cosa sin decirlo es peor que una que no encuentra nada.
+  // ---------------------------------------------------------------------
+  const consulta = (parametros.q ?? '').trim()
+  const comparable = consulta.toLowerCase()
+
+  const categoriaBuscada =
+    consulta && !parametros.categoria
+      ? categorias.find((c) => c.nombre.toLowerCase().includes(comparable))
+      : undefined
+
+  const tecnicaBuscada =
+    consulta && !parametros.tecnica && !categoriaBuscada
+      ? categorias
+          .flatMap((c) => c.subcategorias)
+          .find((s) => s.nombre.toLowerCase().includes(comparable))
+      : undefined
+
+  const interpretada = categoriaBuscada?.nombre ?? tecnicaBuscada?.nombre ?? null
+
+  const resultado = await obtenerCatalogo(
+    {
+      categoria: parametros.categoria ?? categoriaBuscada?.slug,
+      tecnica: parametros.tecnica ?? tecnicaBuscada?.nombre,
+      // Si lo escrito era el nombre de una categoría o de una técnica, ya se
+      // ha usado como filtro: buscarlo además como texto dejaría fuera todos
+      // los productos de esa categoría que no lo lleven en el nombre.
+      busqueda: interpretada ? undefined : consulta || undefined,
+      pagina,
+      porPagina,
+    },
+    idioma
+  )
+
+  const categoriaActiva = categorias.find(
+    (c) => c.slug === (parametros.categoria ?? categoriaBuscada?.slug)
+  )
 
   // Aparte de categoriaActiva porque se usa en dos bloques, y repetir el
   // encadenamiento opcional en cada uno se lee peor.
@@ -109,7 +147,9 @@ export default async function Catalogo({
   // La subcategoría abierta, si la hay. Se busca sin distinguir mayúsculas
   // porque el nombre viaja en la dirección y ahí puede llegar escrito de otra
   // forma; lo que se pinta es el nombre tal como está guardado.
-  const subcategoriaActiva = subcategorias.find((s) => igual(s.nombre, parametros.tecnica))
+  const subcategoriaActiva = subcategorias.find((s) =>
+    igual(s.nombre, parametros.tecnica ?? tecnicaBuscada?.nombre)
+  )
 
   // ---------------------------------------------------------------------
   // CADA TÉCNICA, CON SUS PRODUCTOS DEBAJO
@@ -206,6 +246,7 @@ export default async function Catalogo({
             Al final de la sección a propósito: es lo que se quiere hacer
             después de ver lo que se hace con ella, no antes. */}
         <a href={whatsapp} className={`boton-oro ${e.cotizarTecnica}`}>
+          <Icono nombre="whatsapp" />
           {txt.catalogo.cotizarTecnica(sub.nombre)}
         </a>
       </section>
@@ -267,22 +308,42 @@ export default async function Catalogo({
         )}
 
         <div className={e.barra}>
-          {/* Formulario GET: la búsqueda vive en la URL, sin JavaScript. */}
+          {/* Formulario GET: la búsqueda vive en la dirección, sin JavaScript,
+              así que funciona al compartir el enlace y al recargar. */}
           <form className={e.buscador} action={ruta('/catalogo', idioma)} method="get">
             {parametros.categoria && (
               <input type="hidden" name="categoria" value={parametros.categoria} />
             )}
-            <input
-              className={e.campoBusqueda}
-              type="search"
-              name="q"
-              defaultValue={parametros.q ?? ''}
-              placeholder={txt.catalogo.buscarPlaceholder}
-              aria-label={txt.catalogo.buscar}
-            />
-            <button className={e.botonBuscar} type="submit">
+
+            <div className={e.campoConIcono}>
+              <span className={e.lupaCampo}>
+                <Icono nombre="buscar" />
+              </span>
+              <input
+                className={e.campoBusqueda}
+                type="search"
+                name="q"
+                defaultValue={consulta}
+                placeholder={txt.catalogo.buscarPlaceholder}
+                aria-label={txt.catalogo.buscar}
+              />
+            </div>
+
+            <button className="boton-oro" type="submit">
               {txt.catalogo.buscar}
             </button>
+
+            {/* LIMPIAR. Un enlace y no un botón con JavaScript: lo que hace es
+                ir al catálogo sin búsqueda, y eso es una dirección. */}
+            {consulta && (
+              <Link
+                href={construirEnlace(parametros, { q: undefined, pagina: '1' }, idioma)}
+                className="boton-suave"
+              >
+                <Icono nombre="cerrar" />
+                {txt.catalogo.limpiar}
+              </Link>
+            )}
           </form>
 
           {resultado.total > 0 && (
@@ -292,6 +353,17 @@ export default async function Catalogo({
           )}
         </div>
 
+        {/* Lo escrito era una categoría o una técnica, y se ha usado como
+            filtro. Se dice, con la salida al lado. */}
+        {interpretada && (
+          <p className={e.interpretada}>
+            {txt.catalogo.buscandoEn(consulta, interpretada)}{' '}
+            <Link href={construirEnlace(parametros, { q: undefined, pagina: '1' }, idioma)}>
+              {txt.catalogo.limpiar}
+            </Link>
+          </p>
+        )}
+
         <div className={e.cuerpo}>
           <aside className={e.lateral}>
             <div className={e.tituloFiltro}>{txt.catalogo.categorias}</div>
@@ -299,7 +371,7 @@ export default async function Catalogo({
               <Link
                 href={construirEnlace(parametros, { categoria: undefined, pagina: '1' }, idioma)}
                 className={e.opcionFiltro}
-                data-activa={!parametros.categoria}
+                data-activa={!categoriaActiva}
               >
                 {txt.catalogo.todas}
               </Link>
@@ -308,7 +380,7 @@ export default async function Catalogo({
                   key={c.slug}
                   href={construirEnlace(parametros, { categoria: c.slug, pagina: '1' }, idioma)}
                   className={e.opcionFiltro}
-                  data-activa={parametros.categoria === c.slug}
+                  data-activa={categoriaActiva?.slug === c.slug}
                 >
                   {c.nombre}
                 </Link>
@@ -318,13 +390,21 @@ export default async function Catalogo({
 
           <div>
             {resultado.productos.length === 0 && !porTecnicas ? (
-              <div className={e.vacio}>
-                <div className={e.vacioTitulo}>{txt.catalogo.vacioTitulo}</div>
-                <p className={e.vacioTexto}>{txt.catalogo.vacioTexto}</p>
+              <Estado titulo={txt.catalogo.vacioTitulo} texto={txt.catalogo.vacioTexto}>
+                {consulta && (
+                  <Link
+                    href={construirEnlace(parametros, { q: undefined, pagina: '1' }, idioma)}
+                    className="boton-linea"
+                  >
+                    <Icono nombre="cerrar" />
+                    {txt.catalogo.limpiar}
+                  </Link>
+                )}
                 <Link href={ruta('/cotizar', idioma)} className="boton-oro">
+                  <Icono nombre="flecha" />
                   {txt.nav.cotizar}
                 </Link>
-              </div>
+              </Estado>
             ) : porTecnicas ? (
               <>
                 {secciones.map(({ sub, productos }) => bloqueTecnica(sub, productos))}

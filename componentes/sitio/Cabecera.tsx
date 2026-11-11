@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { ruta, type Idioma } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
+import Icono from './Icono'
 import estilos from './Cabecera.module.css'
 
 export default function Cabecera({
@@ -70,11 +71,10 @@ export default function Cabecera({
   const ENLACES = [
     { texto: t.nav.inicio, href: '/' },
     { texto: t.nav.catalogo, href: '/catalogo' },
-    // Es el catálogo con un filtro puesto, igual que lo eran
-    // "Personalizables" y "Entrega inmediata" antes de quitarlos. Esta se
-    // queda porque no es un filtro cualquiera: tiene nombre propio y se
-    // presenta como una sección aparte.
-    { texto: t.nav.rincon3d, href: '/catalogo?categoria=my-3d-corner' },
+    // Ya no es el catálogo con un filtro: tiene página propia, con su
+    // portada y su colección. Era lo que faltaba para que el enlace del menú
+    // llevara a algo que se pareciera a lo que promete su nombre.
+    { texto: t.nav.rincon3d, href: '/my-3d-corner' },
     { texto: t.nav.estudio, href: '/estudio' },
     { texto: t.nav.nosotros, href: '/#nosotros' },
     { texto: t.nav.preguntas, href: '/#preguntas' },
@@ -179,12 +179,7 @@ export default function Cabecera({
           aria-expanded={buscando}
           aria-label={t.catalogo.buscar}
         >
-          {/* La lupa, dibujada a mano: un icono suelto no justifica cargar una
-              librería entera de iconos. */}
-          <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true">
-            <circle cx="7" cy="7" r="5.25" stroke="currentColor" strokeWidth="1.4" />
-            <path d="M11 11L15.5 15.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-          </svg>
+          <Icono nombre="buscar" />
         </button>
       </div>
 
@@ -210,7 +205,8 @@ export default function Cabecera({
               placeholder={t.catalogo.buscarPlaceholder}
               aria-label={t.catalogo.buscar}
             />
-            <button type="submit" className={estilos.enviarBusqueda}>
+            <button type="submit" className={`boton-oro ${estilos.enviarBusqueda}`}>
+              <Icono nombre="buscar" />
               {t.catalogo.buscar}
             </button>
           </form>
