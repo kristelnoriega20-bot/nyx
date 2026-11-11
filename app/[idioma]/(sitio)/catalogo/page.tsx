@@ -128,93 +128,26 @@ export default async function Catalogo({
           <p className={e.entradilla}>{categoriaActiva.descripcion}</p>
         )}
 
-        {/* Dentro de una subcategoría, su descripción. Es el mismo texto que se
-            lee en la tarjeta de la categoría: si desapareciera al entrar, lo
-            que se escribe en el panel solo se vería de pasada. */}
-        {subcategoriaActiva?.descripcion && (
-          <p className={e.entradilla}>{subcategoriaActiva.descripcion}</p>
-        )}
+        {/* Las técnicas de la categoría, ABIERTAS.
 
-        {/* Los ejemplos de esta técnica, antes de los productos.
-            Es lo que de verdad la explica: «sublimación» no dice nada, seis
-            tazas sublimadas sí. Van arriba porque muchas subcategorías todavía
-            no tienen productos cargados y esto es lo único que hay que
-            enseñar. */}
-        {subcategoriaActiva && subcategoriaActiva.fotos.length > 0 && (
-          <div className={e.galeriaSubcategoria}>
-            {subcategoriaActiva.fotos.map((foto, indice) => (
-              <div key={foto} className={e.galeriaFoto}>
-                <Image
-                  src={foto}
-                  alt={`${subcategoriaActiva.nombre} — ${indice + 1}`}
-                  fill
-                  sizes="(max-width: 720px) 50vw, 25vw"
-                />
-              </div>
-            ))}
-          </div>
-        )}
+            Antes eran tarjetas: una foto de portada y un nombre, y había que
+            pulsar para ver el resto. Pero las fotos de una técnica no son un
+            índice que lleva a otro sitio: SON el contenido. «Vinilo» no
+            explica nada; ocho camisetas en vinilo, sí. Esconderlas detrás de
+            un clic era pedirle al visitante que adivinara qué hay dentro antes
+            de enseñárselo.
 
-        {/* Las subcategorías de esta categoría: con qué se fabrica lo que hay
-            dentro. Es lo que hay que saber ANTES de que haya productos —una
-            camiseta de NYX se hace en DTF y no sublimada— y conviene decirlo
-            aunque el catálogo de camisetas esté todavía vacío.
+            Ahora cada técnica es un bloque: su nombre, para qué sirve, y todas
+            sus fotos en vertical. Quien entra en «Camisetas» ve de una sola
+            bajada todo lo que NYX sabe hacer en camisetas.
 
-            Se enseñan de dos formas según dónde estés:
+            Dentro de una técnica se enseña solo esa. El enlace de cada bloque
+            sigue estando para filtrar los productos por ella. */}
+        {/* Estando dentro de una técnica, la fila para cambiar de una a otra.
 
-            · Al entrar en la categoría, como TARJETAS con foto y descripción.
-              Ahí son el contenido principal: lo que explica qué hace NYX con
-              ese producto.
-            · Ya dentro de una subcategoría, como una fila de CHIPS. Ahí ya no
-              hay que explicarlas, solo poder cambiar de una a otra sin que
-              ocupen media pantalla. */}
-        {subcategorias.length > 0 && !parametros.tecnica && (
-          <div className={e.rejillaSubcategorias}>
-            {subcategorias.map((sub) => (
-              <Link
-                key={sub.nombre}
-                href={construirEnlace(parametros, { tecnica: sub.nombre, pagina: '1' }, idioma)}
-                className={`${e.subcategoria} ${sub.fotos[0] ? '' : e.subcategoriaSoloTexto}`}
-              >
-                {/* SIN FOTO NO SE PINTA EL MARCO.
-
-                    Antes se dibujaba el recuadro igual y dentro iba el nombre
-                    de la técnica en mayúsculas, con el mismo nombre otra vez
-                    debajo. Un rectángulo vacío del tamaño de una foto, con el
-                    texto repetido: lo que más pesaba en la pantalla era el
-                    hueco. Sin marco queda una ficha de texto —el nombre y para
-                    qué sirve— que se lee bien y no promete una imagen que no
-                    está. */}
-                {sub.fotos[0] && (
-                  <div className={e.subcategoriaFoto}>
-                    <Image
-                      src={sub.fotos[0]}
-                      alt={sub.nombre}
-                      fill
-                      sizes="(max-width: 720px) 50vw, 25vw"
-                    />
-
-                    {/* Cuántas hay dentro. Sin esto, una subcategoría con seis
-                        ejemplos de sublimación se ve igual que una con uno, y
-                        no hay motivo para entrar. */}
-                    {sub.fotos.length > 1 && (
-                      <span className={e.subcategoriaCuantas}>
-                        {sub.fotos.length} {txt.catalogo.fotos}
-                      </span>
-                    )}
-                  </div>
-                )}
-                <div className={e.subcategoriaCuerpo}>
-                  <div className={e.subcategoriaNombre}>{sub.nombre}</div>
-                  {sub.descripcion && (
-                    <p className={e.subcategoriaTexto}>{sub.descripcion}</p>
-                  )}
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-
+            Hace falta justo aquí: abajo solo se enseña la técnica abierta, así
+            que sin esta fila la única salida sería el navegador o la lista de
+            categorías de la izquierda, que lleva a otro sitio distinto. */}
         {subcategorias.length > 0 && parametros.tecnica && (
           <div className={e.tecnicas}>
             <span className={e.tecnicasEtiqueta}>{txt.catalogo.tecnicas}</span>
@@ -241,6 +174,54 @@ export default async function Catalogo({
             ))}
           </div>
         )}
+
+        {subcategorias.length > 0 && (
+          <div className={e.tecnicasAbiertas}>
+            {(subcategoriaActiva ? [subcategoriaActiva] : subcategorias).map((sub) => (
+              <section key={sub.nombre} className={e.bloqueTecnica}>
+                <h2 className={e.bloqueTitulo}>{sub.nombre}</h2>
+
+                {sub.descripcion && <p className={e.bloqueTexto}>{sub.descripcion}</p>}
+
+                {sub.fotos.length > 0 && (
+                  <div className={e.galeriaTecnica}>
+                    {sub.fotos.map((foto, indice) => (
+                      /* Sin enlace a propósito: no llevan a ninguna parte
+                         porque ya están todas aquí. Una foto que parece
+                         pulsable y no hace nada se prueba una vez y se
+                         desconfía del resto de la página. */
+                      <div key={foto} className={e.fotoTecnica}>
+                        <Image
+                          src={foto}
+                          alt={`${sub.nombre} — ${indice + 1}`}
+                          fill
+                          sizes="(max-width: 720px) 50vw, 20vw"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Filtrar los productos por esta técnica. Solo cuando no se
+                    está ya dentro: estando dentro no llevaría a ningún sitio
+                    nuevo. */}
+                {!subcategoriaActiva && (
+                  <Link
+                    href={construirEnlace(
+                      parametros,
+                      { tecnica: sub.nombre, pagina: '1' },
+                      idioma
+                    )}
+                    className={e.bloqueEnlace}
+                  >
+                    {txt.servicios.ver(sub.nombre)}
+                  </Link>
+                )}
+              </section>
+            ))}
+          </div>
+        )}
+
         {/* Solo cuando hay algo que contar. Con cero resultados esto decia
             "Sin resultados para los filtros seleccionados" aqui arriba, y el
             bloque de abajo repetia lo mismo con mas palabras: dos avisos del

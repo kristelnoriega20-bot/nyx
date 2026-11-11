@@ -255,26 +255,28 @@
 .tecnicas {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 14px;
+  align-items: baseline;
+  gap: 8px 20px;
+  margin-top: 20px;
 }
 
 .tecnicasEtiqueta {
-  font: 600 9.5px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.16em;
+  font: 500 9.5px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gris-suave);
   margin-right: 2px;
 }
 
+/* Texto con una raya debajo, no pildoras doradas.
+   Eran capsulas con fondo y borde dorado, y la activa en dorado macizo: cinco
+   pastillas de color encima de un catalogo de fotos. */
 .tecnica {
-  padding: 7px 12px;
-  border: 1px solid var(--linea-oro);
-  border-radius: 999px;
-  background: rgba(201, 154, 46, 0.08);
-  font: 500 11.5px/1 var(--fuente-sans), sans-serif;
-  color: var(--oro-claro);
+  padding: 0 0 5px;
+  font: 400 13px/1.4 var(--fuente-sans), sans-serif;
+  color: var(--gris-suave);
+  border-bottom: 1px solid transparent;
+  transition: 0.25s ease;
 }
 
 /* La técnica activa dentro del título, para que se vea por qué está filtrado
@@ -285,161 +287,99 @@
 }
 
 /* Las técnicas son enlaces: la activa se rellena, como las pestañas de tipo. */
-.tecnica[data-activa='true'] {
-  background: var(--oro-claro);
-  border-color: var(--oro-claro);
-  color: var(--negro);
+.tecnica[data-activa='true'],
+.tecnica[data-activa='true']:hover {
+  color: var(--blanco);
+  border-bottom-color: var(--oro);
 }
 
 .tecnica:hover {
-  border-color: var(--oro);
-  color: var(--blanco);
+  color: var(--gris-claro);
 }
 
-.tecnica[data-activa='true']:hover {
-  color: var(--negro);
+/* --- Las técnicas de la categoría, abiertas --------------------------------
+
+   Cada técnica es un bloque: su nombre, para qué sirve y TODAS sus fotos. No
+   son un índice que lleva a otro sitio; son el contenido de la categoría.   */
+
+.tecnicasAbiertas {
+  margin-top: 34px;
 }
 
-/* Las subcategorías al abrir una categoría, como tarjetas.
-   Van con foto y descripción porque aquí son el contenido, no un filtro: lo
-   primero que hay que saber de "Gorras" es que se pueden bordar. Una vez
-   dentro de una, el bloque .tecnicas de arriba las reduce a una fila de chips,
-   que es lo que hace falta para saltar de una a otra. */
-/* 150px era el tamaño de una miniatura, no el de una tarjeta que es el
-   contenido principal de la pantalla: con una sola subcategoria quedaba un
-   sello perdido en una fila vacia.
-
-   auto-fill y no auto-fit: con auto-fit, una sola tarjeta se estiraria a todo
-   el ancho y una foto de producto a 1200px se ve peor que a 260. Asi la
-   primera ocupa su sitio y las demas se van colocando al lado. */
-/* auto-FIT, no auto-FILL.
-
-   Con auto-fill, la rejilla crea igualmente las columnas que caben aunque
-   esten vacias: una categoria con dos tecnicas dejaba dos fichas pequenas
-   apretadas a la izquierda y media pantalla de negro al lado, como si
-   faltaran tres por cargar. Con auto-fit las columnas sobrantes se recogen y
-   las que hay se reparten el ancho.
-
-   Son las tecnicas de la categoria: si de camisetas se hacen dos, esas dos
-   tienen que ocupar la fila, no quedarse en una esquina. */
-.rejillaSubcategorias {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 34px 24px;
-  margin-top: 30px;
-}
-
-/* Sin recuadro, igual que las fichas de producto y las de categoria de la
-   portada. Tres rejillas con tres estilos de caja distintos era lo que hacia
-   que el catalogo pareciera hecho a trozos. */
-.subcategoria {
-  display: flex;
-  flex-direction: column;
-  /* TOPE DE ANCHO, aunque la columna de la rejilla sea mas grande.
-
-     Sin esto, una categoria con UNA sola tecnica se comia la fila entera: un
-     banner de 1240 por 300 con la foto de una taza ampliada hasta el detalle
-     borroso. Con el tope, una tecnica sola sale del tamano de media fila, que
-     es lo que es. */
-  max-width: 560px;
-}
-
-.subcategoriaFoto {
-  position: relative;
-  /* Mas apaisada que antes (era 4/3) y con tope de alto.
-     Al repartirse la fila, dos fichas pueden medir 600px de ancho: en 4/3 eso
-     son 450 de alto, una foto mas grande que la del producto que vende. */
-  aspect-ratio: 16 / 9;
-  max-height: 280px;
-  background: var(--negro-4);
-  /* Un borde finisimo: sin recuadro alrededor de la ficha, una foto oscura
-     sobre fondo oscuro no tenia donde acabar. */
-  border: 1px solid var(--linea-tenue);
-  overflow: hidden;
-}
-
-.subcategoria:hover .subcategoriaFoto img {
-  transform: scale(1.04);
-}
-
-.subcategoriaFoto img {
-  object-fit: cover;
-  transition: transform 0.5s var(--curva);
-}
-
-/* La ficha de una técnica a la que todavía no le han subido foto.
-
-   No lleva marco: lo que la separa de la siguiente es un filete arriba, como
-   una entrada de índice. Así una fila con unas cuantas con foto y otras sin
-   ella no parece una fila rota, sino dos clases de ficha. */
-.subcategoriaSoloTexto {
+.bloqueTecnica {
+  padding-top: 30px;
   border-top: 1px solid var(--linea-tenue);
-  padding-top: 16px;
 }
 
-.subcategoriaCuerpo {
-  padding: 14px 0 0;
+.bloqueTecnica + .bloqueTecnica {
+  margin-top: 46px;
 }
 
-/* En blanco, no en dorado. Un titulo dorado sobre negro al lado de un enlace
-   dorado y un boton dorado es dorado por todas partes: deja de senalar nada.
-   El dorado se guarda para el que esta abierto. */
-.subcategoriaNombre {
-  font: 400 17px/1.25 var(--fuente-serif), Georgia, serif;
+.bloqueTitulo {
+  margin: 0;
+  font: 400 clamp(22px, 2.6vw, 28px) / 1.2 var(--fuente-serif), Georgia, serif;
+  letter-spacing: -0.01em;
   color: var(--blanco);
-  transition: color 0.3s ease;
 }
 
-.subcategoria:hover .subcategoriaNombre {
-  color: var(--oro-claro);
-}
-
-.subcategoriaTexto {
-  margin: 7px 0 0;
-  font: 300 12.5px/1.6 var(--fuente-sans), sans-serif;
+.bloqueTexto {
+  margin: 10px 0 0;
+  /* Medida de lectura: una línea de 1240px de ancho se pierde al saltar de
+     renglón. */
+  max-width: 64ch;
+  font: 300 13.5px/1.85 var(--fuente-sans), sans-serif;
   color: var(--gris-texto);
 }
 
-/* "6 fotos" sobre la portada de la tarjeta. Sin esto, una subcategoría con
-   seis ejemplos se ve igual que una con uno y no hay motivo para entrar. */
-.subcategoriaCuantas {
-  position: absolute;
-  bottom: 7px;
-  right: 7px;
-  padding: 3px 7px;
-  border-radius: 999px;
-  background: rgba(8, 8, 8, 0.72);
-  backdrop-filter: blur(6px);
-  font: 500 10px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.04em;
-  color: var(--oro-claro);
-}
+/* Las fotos, EN VERTICAL.
 
-/* La galería de la subcategoría abierta: los ejemplos de esa técnica, antes
-   de los productos. Más grande que las tarjetas porque aquí la foto ES el
-   contenido, no una miniatura para elegir. */
-.galeriaSubcategoria {
+   Era un recuadro apaisado de portada. Pero lo que se fotografía aquí son
+   camisetas, tazas, termos y gorras, que son más altos que anchos: en
+   apaisado había que recortarlos por arriba y por abajo justo donde está lo
+   que se personalizó. En vertical cabe la prenda entera. */
+.galeriaTecnica {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 10px;
-  margin-top: 18px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 24px;
 }
 
-.galeriaFoto {
+@media (min-width: 720px) {
+  .galeriaTecnica {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+}
+
+.fotoTecnica {
   position: relative;
-  aspect-ratio: 1;
-  background: var(--negro-3);
-  border: 1px solid var(--linea-tenue);
+  aspect-ratio: 3/4;
   overflow: hidden;
+  background: var(--negro-4);
 }
 
-.galeriaFoto img {
+.fotoTecnica img {
   object-fit: cover;
-  transition: transform 0.5s var(--curva);
+  transition: transform 0.9s var(--curva);
 }
 
-.galeriaFoto:hover img {
+.fotoTecnica:hover img {
   transform: scale(1.04);
+}
+
+.bloqueEnlace {
+  display: inline-block;
+  margin-top: 20px;
+  font: 400 13px/1.4 var(--fuente-sans), sans-serif;
+  color: var(--oro-claro);
+  border-bottom: 1px solid rgba(194, 154, 69, 0.45);
+  padding-bottom: 2px;
+  transition: 0.25s ease;
+}
+
+.bloqueEnlace:hover {
+  color: var(--blanco);
+  border-bottom-color: var(--blanco);
 }
 
 /* La frase que explica la categoría o la subcategoría, justo bajo el título.
