@@ -160,15 +160,33 @@
 }
 
 .navEnlace {
+  display: block;
+  padding: 12px 14px;
+  border-left: 2px solid transparent;
+  color: var(--gris-texto);
+  transition: 0.2s ease;
+}
+
+.navFila {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 13px 14px;
-  border-left: 2px solid transparent;
-  color: var(--gris-texto);
   font: 500 12.5px/1.2 var(--fuente-sans), sans-serif;
-  transition: 0.2s ease;
+}
+
+/* La linea que dice que se hace en cada pantalla. En gris bajo y pequena: se
+   lee la primera vez que se busca algo y despues se deja de mirar sola. */
+.navDetalle {
+  display: block;
+  margin-top: 4px;
+  font: 300 10.5px/1.45 var(--fuente-sans), sans-serif;
+  color: #6f6f6f;
+}
+
+.navEnlace:hover .navDetalle,
+.navEnlace[data-activo='true'] .navDetalle {
+  color: #8a8a8a;
 }
 
 .navEnlace:hover {

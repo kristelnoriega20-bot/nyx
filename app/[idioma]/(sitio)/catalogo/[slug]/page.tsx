@@ -8,7 +8,6 @@ import {
   obtenerSlugsDeProductos,
   enlaceWhatsapp,
 } from '@/lib/consultas'
-import { ETIQUETA_TIPO } from '@/lib/database.types'
 import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
 import { IDIOMAS, ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
@@ -87,60 +86,68 @@ export default async function FichaProducto({
         <div className={e.cuerpo}>
           <Galeria fotos={producto.fotos} nombre={producto.nombre} />
 
-          <div>
+          {/* La columna de la derecha se queda pegada arriba mientras bajas
+              por las fotos. Es lo que hace cualquier tienda: la foto es lo que
+              se mira, pero el botón de comprar —aquí, el de cotizar— no puede
+              desaparecer por arriba en cuanto miras la segunda imagen. */}
+          <div className={e.ficha}>
+            {producto.categoria && (
+              <Link
+                href={ruta(`/catalogo?categoria=${producto.categoriaSlug}`, idioma)}
+                className={e.categoriaEnlace}
+              >
+                {producto.categoria}
+              </Link>
+            )}
+
             <h1 className={e.nombre}>{producto.nombre}</h1>
-            <div className={e.sku}>{txt.producto.referencia} {producto.sku}</div>
+            <div className={e.sku}>
+              {txt.producto.referencia} {producto.sku}
+            </div>
 
             {producto.descripcion && <p className={e.descripcion}>{producto.descripcion}</p>}
 
-            {/* Aqui iba el precio. Lo sustituye la invitacion a cotizar, que
-                es lo unico que NYX puede prometer antes de saber cantidad,
-                material y acabado. */}
-            <div className={e.bloquePrecio}>
-              <div className={e.precioNota}>{txt.producto.precioNota}</div>
-            </div>
-
-            <div className={e.datos}>
-              {producto.categoria && (
-                <div className={e.dato}>
-                  <div className={e.datoEtiqueta}>{txt.producto.categoria}</div>
-                  <div className={e.datoValor}>{producto.categoria}</div>
-                </div>
-              )}
-              {/* La técnica ocupa el sitio donde antes iba el tipo de
-                  producto. El tipo distinguía personalizable de entrega
-                  inmediata, y esa diferencia ya no existe: todo va por
-                  encargo. La técnica sí cambia de un producto a otro. */}
+            {/* Los datos, como filas de una lista y no como cuatro recuadros.
+                Eran cajas con borde en una rejilla de dos por dos: pesaban más
+                que el nombre del producto. */}
+            <dl className={e.datos}>
               {producto.tecnica && (
                 <div className={e.dato}>
-                  <div className={e.datoEtiqueta}>{txt.catalogo.tecnicas}</div>
-                  <div className={e.datoValor}>{producto.tecnica}</div>
+                  <dt className={e.datoEtiqueta}>{txt.catalogo.tecnicas}</dt>
+                  <dd className={e.datoValor}>{producto.tecnica}</dd>
                 </div>
               )}
               <div className={e.dato}>
-                <div className={e.datoEtiqueta}>{txt.producto.tiempoEstimado}</div>
-                <div className={e.datoValor}>{txt.producto.diasHabiles}</div>
+                <dt className={e.datoEtiqueta}>{txt.producto.tiempoEstimado}</dt>
+                <dd className={e.datoValor}>{txt.producto.diasHabiles}</dd>
               </div>
-            </div>
+            </dl>
 
+            {/* Los dos botones, a todo el ancho y uno encima de otro.
+                Es el sitio donde una tienda pone «Añadir al carrito», y ahí
+                nadie busca un botón pequeño en una esquina. */}
             <div className={e.acciones}>
               <Link
                 href={ruta(`/cotizar?producto=${producto.slug}`, idioma)}
-                className="boton-oro"
+                className={`boton-oro ${e.botonAncho}`}
               >
                 {txt.producto.cotizar}
               </Link>
               <a
                 href={enlaceWhatsapp(contacto.whatsapp, mensajeWhatsapp)}
-                className="boton-linea"
+                className={`boton-linea ${e.botonAncho}`}
               >
                 {txt.producto.preguntarWhatsapp}
               </a>
             </div>
 
-            <p className={e.aviso}>
-              {txt.producto.avisoArchivo}
-            </p>
+            {/* Aqui iba el precio. Lo sustituye esta nota, que es lo unico que
+                NYX puede prometer antes de saber cantidad, material y acabado.
+                Debajo de los botones y sin recuadro dorado: es una aclaración,
+                no un anuncio. */}
+            <p className={e.precioNota}>{txt.producto.precioNota}</p>
+
+            <p className={e.aviso}>{txt.producto.avisoArchivo}</p>
           </div>
         </div>
 

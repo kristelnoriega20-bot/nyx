@@ -5,7 +5,6 @@ import {
   type CategoriaPanel,
   type ProductoPanel,
 } from '@/lib/panel'
-import { precio, stock as textoStock } from '@/lib/formato'
 import {
   alternarVisibilidad,
   anadirFotoProducto,
@@ -93,9 +92,6 @@ function FormularioProducto({
     sku: string
     nombre: string
     categoriaId: string | null
-    precio: number | null
-    stock: number | null
-    bajoPedido: boolean
     descripcion: string | null
     tecnica: string | null
   }
@@ -129,7 +125,7 @@ function FormularioProducto({
 
         <div>
           <label className={e.etiqueta} htmlFor={`sku-${prefijo}`}>
-            Código (SKU)
+            Code (SKU)
           </label>
           <input
             className={e.campo}
@@ -162,55 +158,6 @@ function FormularioProducto({
               </option>
             ))}
           </select>
-        </div>
-
-        <div>
-          <label className={e.etiqueta} htmlFor={`precio-${prefijo}`}>
-            Precio referencial (USD)
-          </label>
-          <input
-            className={e.campo}
-            id={`precio-${prefijo}`}
-            name="precio"
-            type="number"
-            step="0.01"
-            min="0"
-            defaultValue={producto?.precio ?? ''}
-          />
-        </div>
-
-        <div>
-          <label className={e.etiqueta} htmlFor={`stock-${prefijo}`}>
-            Stock
-          </label>
-          <input
-            className={e.campo}
-            id={`stock-${prefijo}`}
-            name="stock"
-            type="number"
-            min="0"
-            defaultValue={producto?.stock ?? ''}
-            placeholder="Empty = ask us"
-          />
-        </div>
-
-        <div className={e.completo}>
-          <label
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              font: '400 12.5px/1.4 var(--fuente-sans), sans-serif',
-              color: '#5c5c5c',
-            }}
-          >
-            <input
-              type="checkbox"
-              name="bajo_pedido"
-              defaultChecked={producto?.bajoPedido}
-            />
-            Se fabrica bajo pedido (sin stock fijo)
-          </label>
         </div>
 
         {/* La subcategoría. La categoría dice qué técnicas ofrece; aquí se
@@ -380,16 +327,21 @@ export default async function CatalogoPanel({
       <div className={e.cabeceraPantalla}>
         <div>
           <span className={e.antetituloPantalla}>Catalog</span>
-          <h1 className={e.tituloPantalla}>Products and prices</h1>
+          <h1 className={e.tituloPantalla}>Products</h1>
           <p className={e.pistaPantalla}>
-            Edita nombre, categoría, precio, técnica y stock. El interruptor controla si el
-            producto se ve en la web.
+            Everything the catalog of the site shows. Open one to change its name,
+            its description, which category it belongs to and its photos. The switch on the
+            right decides whether it appears on the site or not.
+          </p>
+          <p className={e.pistaPantalla}>
+            There is no price or stock here: the site does not show either one, because every
+            order is quoted by quantity, material and finish.
           </p>
         </div>
       </div>
 
       <details className={c.nuevo}>
-        <summary className={c.nuevoResumen}>+ Nuevo producto</summary>
+        <summary className={c.nuevoResumen}>+ New product</summary>
         <div className={c.editorCuerpo} style={{ marginTop: 12, borderTop: '1px solid rgba(0,0,0,.08)' }}>
           <FormularioProducto categorias={opciones} tecnicas={tecnicas} />
         </div>
@@ -406,9 +358,7 @@ export default async function CatalogoPanel({
             <span />
             <span>Product</span>
             <span>Category</span>
-            <span>Price</span>
-            <span>Type</span>
-            <span>Stock</span>
+            <span>Technique</span>
             <span style={{ textAlign: 'right' }}>Visible</span>
           </div>
 
@@ -425,9 +375,7 @@ export default async function CatalogoPanel({
                 </div>
 
                 <span className={c.celda}>{prod.categoria}</span>
-                <span className={c.precio}>{precio(prod.precio)}</span>
                 <span className={c.celda}>{prod.tecnica ?? '—'}</span>
-                <span className={c.celda}>{textoStock(prod.stock, prod.bajoPedido)}</span>
 
                 <div className={c.acciones}>
                   <form action={alternarVisibilidad}>
@@ -440,8 +388,8 @@ export default async function CatalogoPanel({
                       }`}
                       aria-label={
                         prod.visible
-                          ? `Ocultar ${prod.nombre} de la web`
-                          : `Mostrar ${prod.nombre} en la web`
+                          ? `Hide ${prod.nombre} from the site`
+                          : `Show ${prod.nombre} on the site`
                       }
                       aria-pressed={prod.visible}
                     >

@@ -497,9 +497,17 @@ export default async function CategoriasPanel({
           <span className={e.antetituloPantalla}>Catalog</span>
           <h1 className={e.tituloPantalla}>Categories</h1>
           <p className={e.pistaPantalla}>
-            Name, cover photo, the order they appear in on the site, and each one's
-            subcategories with their own photo and description.
-            <br />
+            A category is a group of the catalog: T-shirts, Mugs, Caps. Inside each one go
+            its <strong>techniques</strong> — the way that thing is made: sublimation, DTF,
+            embroidery, laser engraving.
+          </p>
+          <p className={e.pistaPantalla}>
+            Where each thing shows up: the category name and its cover photo are the tile on
+            the home page. Each technique, with its description and all its photos, is a
+            whole block on the category page, and also appears in the Services menu at the
+            top of the site.
+          </p>
+          <p className={e.pistaPantalla}>
             Write in English: it is the language the site is published in.
           </p>
         </div>

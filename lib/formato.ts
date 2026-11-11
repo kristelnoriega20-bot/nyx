@@ -82,16 +82,6 @@ export function pesoArchivo(bytes: number | null | undefined): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-/**
- * Texto de stock tal como lo muestra la maqueta: "18 en stock", "Bajo pedido".
- */
-export function stock(unidades: number | null, bajoPedido: boolean): string {
-  if (bajoPedido) return 'Bajo pedido'
-  if (unidades === null) return 'Consultar'
-  if (unidades === 0) return 'Agotado'
-
-  return `${unidades} en stock`
-}
 
 /** Convierte un texto libre en slug utilizable en una URL. */
 export function slug(texto: string): string {

@@ -18,7 +18,7 @@
   .encabezado,
   .fila {
     display: grid;
-    grid-template-columns: 52px minmax(0, 2.2fr) minmax(0, 1.1fr) 88px minmax(0, 1fr) 96px 150px;
+    grid-template-columns: 52px minmax(0, 2.4fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 150px;
     align-items: center;
   }
 }

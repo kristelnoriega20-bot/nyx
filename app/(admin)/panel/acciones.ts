@@ -358,16 +358,21 @@ export async function guardarProducto(datos: FormData): Promise<void> {
     redirect(conError(base, new Error('The name is required.'), 'producto sin nombre'))
   }
 
+  // PRECIO, STOCK Y "BAJO PEDIDO" NO SE ESCRIBEN.
+  //
+  // La web no ensena ninguno de los tres: NYX cotiza cada pedido por cantidad,
+  // material y acabado. El panel dejo de preguntarlos, y por eso tampoco se
+  // guardan: si siguieran en esta lista, cada vez que se guardara un producto
+  // se escribiria null encima de lo que hubiera, y lo que ya esta anotado en la
+  // base se perderia sin que nadie lo pidiera.
+  //
+  // Las columnas se quedan como estan. Quitarlas seria una migracion que no se
+  // puede deshacer, y esto si.
   const campos = {
     nombre_es: nombre,
     categoria_id: texto(datos, 'categoria_id') || null,
-    precio_referencia: numero(datos, 'precio'),
     // Ya no se pregunta: NYX trabaja por encargo y todo es personalizable.
-    // La columna se queda en la base con este valor fijo porque quitarla
-    // obligaria a una migracion y no estorba.
     tipo: 'personalizable' as const,
-    stock: entero(datos, 'stock'),
-    bajo_pedido: texto(datos, 'bajo_pedido') === 'on',
     descripcion_es: texto(datos, 'descripcion') || null,
     tecnica: texto(datos, 'tecnica') || null,
   }

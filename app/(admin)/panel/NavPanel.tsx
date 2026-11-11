@@ -15,23 +15,53 @@ import e from './Panel.module.css'
  * Pedidos se queda arriba del todo aunque no salga en la web: es la bandeja de
  * trabajo, lo que se abre cada mañana.
  */
+/**
+ * Cada sección, con una línea que dice qué se hace ahí.
+ *
+ * El menú eran siete palabras sueltas —Orders, Home page, Categories…— y
+ * desde fuera no se sabe si las fotos de los productos están en «Catalog» o
+ * en «Categories», ni que lo del pie de la web se cambia en «Contact». La
+ * línea de debajo no es decoración: es lo que evita abrir tres pantallas
+ * hasta dar con la buena.
+ */
 const SECCIONES = [
-  { href: '/panel/pedidos', etiqueta: 'Orders' },
-  { href: '/panel/inicio', etiqueta: 'Home page' },
-  // Catálogo fuera del menú por decisión de quien administra el sitio.
-  //
-  // La pantalla SIGUE EXISTIENDO en /panel/catalogo y funciona entera: es solo
-  // que no se enseña. Se devuelve descomentando la línea de abajo, y es a
-  // propósito que sea tan fácil, porque sin ella no hay forma de añadir
-  // productos, cambiar precios ni subirles fotos salvo escribiendo SQL.
-  // { href: '/panel/catalogo', etiqueta: 'Catalog' },
-  { href: '/panel/categorias', etiqueta: 'Categories' },
-  { href: '/panel/preguntas', etiqueta: 'FAQ' },
-  { href: '/panel/ajustes', etiqueta: 'Contact & footer' },
+  {
+    href: '/panel/pedidos',
+    etiqueta: 'Orders',
+    detalle: 'What customers asked for, and how each one is going',
+  },
+  {
+    href: '/panel/catalogo',
+    etiqueta: 'Products',
+    detalle: 'Add products, write them and upload their photos',
+  },
+  {
+    href: '/panel/categorias',
+    etiqueta: 'Categories',
+    detalle: 'The groups of the catalog and the techniques inside each one',
+  },
+  {
+    href: '/panel/inicio',
+    etiqueta: 'Home page',
+    detalle: 'The texts and photos of the first page',
+  },
+  {
+    href: '/panel/preguntas',
+    etiqueta: 'FAQ',
+    detalle: 'Questions and answers at the bottom of the home page',
+  },
+  {
+    href: '/panel/ajustes',
+    etiqueta: 'Contact & footer',
+    detalle: 'WhatsApp, email, hours and what the footer says',
+  },
   // Al final y separado: es técnico y no forma parte del recorrido de la web.
-  { href: '/panel/modelos', etiqueta: '3D models' },
+  {
+    href: '/panel/modelos',
+    etiqueta: '3D models',
+    detalle: 'The pieces offered in the Design Studio',
+  },
 ]
-
 export default function NavPanel({ pedidosNuevos }: { pedidosNuevos: number }) {
   const ruta = usePathname()
 
@@ -44,10 +74,13 @@ export default function NavPanel({ pedidosNuevos }: { pedidosNuevos: number }) {
           className={e.navEnlace}
           data-activo={ruta.startsWith(s.href)}
         >
-          <span>{s.etiqueta}</span>
-          {s.href === '/panel/pedidos' && pedidosNuevos > 0 && (
-            <span className={e.insigniaNav}>{pedidosNuevos}</span>
-          )}
+          <span className={e.navFila}>
+            <span className={e.navNombre}>{s.etiqueta}</span>
+            {s.href === '/panel/pedidos' && pedidosNuevos > 0 && (
+              <span className={e.insigniaNav}>{pedidosNuevos}</span>
+            )}
+          </span>
+          <span className={e.navDetalle}>{s.detalle}</span>
         </Link>
       ))}
     </nav>
