@@ -238,133 +238,11 @@
 }
 
 .cuerpo {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 34px;
-}
-
-/* Ninguna de las dos columnas puede empujar la página a lo ancho: lo que no
-   quepa se arregla dentro de su columna. */
-.cuerpo > * {
+  /* UNA SOLA COLUMNA. Antes eran dos —la lista de categorías a la izquierda y
+     los productos a la derecha—, y la de la izquierda se llevaba 220 píxeles
+     de pantalla para catorce nombres en gris. Las categorías están ahora al
+     final de la página, con su foto. */
   min-width: 0;
-}
-
-@media (min-width: 1040px) {
-  .cuerpo {
-    grid-template-columns: 220px minmax(0, 1fr);
-    gap: 44px;
-  }
-}
-
-.lateral {
-  align-self: start;
-  /* QUE PUEDA SER MÁS ESTRECHO QUE SU CONTENIDO.
-
-     Sin esto, la fila de categorías que se arrastra no se arrastraba: una
-     casilla de rejilla mide por defecto lo que mida lo más ancho que lleve
-     dentro, así que las diez pastillas puestas en una línea estiraban la
-     columna a 990 píxeles y la página entera se movía de lado en el teléfono.
-     Con el mínimo en cero, la columna mide lo que la pantalla y es la fila la
-     que se desliza. */
-  min-width: 0;
-}
-
-.tituloFiltro {
-  font: 500 10px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gris-suave);
-  margin-bottom: 18px;
-}
-
-/* EN EL MÓVIL, UNA SOLA FILA QUE SE ARRASTRA.
-
-   Con diez categorías envueltas en varias líneas, lo primero de la pantalla
-   eran cuatro renglones de recuadros antes de ver un solo producto. En una
-   fila que se desliza ocupan una línea, y la que está puesta se coloca al
-   principio. El degradado del borde derecho es lo que dice que hay más: sin
-   él, una fila que se arrastra parece una fila que se corta. */
-.listaFiltro {
-  display: flex;
-  gap: 8px;
-  flex-wrap: nowrap;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  /* El relleno del final deja ver que la última pastilla acaba ahí. */
-  padding-right: 34px;
-  margin-right: -4px;
-  -webkit-overflow-scrolling: touch;
-  /* El desvanecido del borde derecho: largo a propósito. Corto, la última
-     pastilla parecía cortada por la mitad —que es justo lo que se estaba
-     arreglando—; largo, se ve que se apaga y que hay más detrás. */
-  mask-image: linear-gradient(to right, #000 calc(100% - 68px), transparent 100%);
-}
-
-.listaFiltro::-webkit-scrollbar {
-  display: none;
-}
-
-@media (min-width: 1040px) {
-  .listaFiltro {
-    flex-direction: column;
-    gap: 2px;
-    overflow: visible;
-    padding-right: 0;
-    margin-right: 0;
-    mask-image: none;
-  }
-}
-
-/* Sin fondo relleno en la que esta puesta.
-   Era un bloque gris con una barra dorada: se leia como la fila marcada de
-   una hoja de calculo. Basta con que la activa este en blanco y las demas en
-   gris, que es como se distingue lo demas de la pagina. */
-.opcionFiltro {
-  border-radius: var(--radio-chico);
-  font: 400 13px/1.3 var(--fuente-sans), sans-serif;
-  color: var(--gris-suave);
-  padding: 9px 0 9px 14px;
-  border-left: 1px solid transparent;
-  transition: 0.2s ease;
-}
-
-/* LA PASTILLA DEL MÓVIL, CON RELLENO POR LOS CUATRO LADOS.
-
-   Aquí estaba el recorte. El relleno de arriba era `9px 0 9px 14px` —cero por
-   la derecha—, que es lo que quiere la lista vertical del escritorio, donde la
-   única línea es la de la izquierda. Pero en el teléfono se le añade el borde
-   entero, y entonces el texto quedaba pegado al filete de la derecha: «Hooded
-   sweatshirts» parecía cortado por la caja. */
-@media (max-width: 1039px) {
-  .opcionFiltro {
-    flex: 0 0 auto;
-    padding: 10px 15px;
-    border: 1px solid var(--linea);
-    border-radius: var(--radio-chico);
-    /* Dentro de una fila que se arrastra, un nombre de dos palabras partido en
-       dos renglones descoloca la altura de las demás. */
-    white-space: nowrap;
-  }
-
-  .opcionFiltro[data-activa='true'] {
-    border-color: var(--linea-oro);
-    background: rgba(194, 154, 69, 0.12);
-  }
-}
-
-.opcionFiltro:hover {
-  color: var(--gris-claro);
-}
-
-@media (min-width: 1040px) {
-  .opcionFiltro[data-activa='true'] {
-    border-left-color: var(--oro);
-  }
-}
-
-.opcionFiltro[data-activa='true'] {
-  color: var(--blanco);
 }
 
 /* DOS COLUMNAS EN EL MÓVIL.
@@ -665,4 +543,88 @@ a.portadaTecnica:hover .chipTecnica {
   max-width: 62ch;
   font: 300 15px/1.7 var(--fuente-sans), sans-serif;
   color: var(--gris-claro);
+}
+
+/* --- Lo demás que hay, al final -----------------------------------------
+
+   Las categorías, con su foto. Es lo que había en la columna de la izquierda,
+   que era una lista de nombres en gris: catorce palabras sueltas que no dicen
+   nada de lo que hay detrás. Una foto de gorras bordadas, sí.
+
+   Al final y no arriba: arriba estorba a quien ya sabe lo que vino a ver, y
+   abajo contesta la única pregunta que queda cuando se acaba una categoría,
+   que es «¿y qué más hacéis?».                                             */
+
+.explorar {
+  margin-top: clamp(56px, 8vw, 96px);
+  padding-top: clamp(34px, 5vw, 54px);
+  border-top: 1px solid var(--linea-tenue);
+}
+
+.tituloExplorar {
+  margin: 12px 0 clamp(26px, 4vw, 40px);
+  font: 400 clamp(24px, 3.2vw, 36px) / 1.1 var(--fuente-serif), Georgia, serif;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'SOFT' 30, 'WONK' 1;
+  color: var(--blanco);
+}
+
+.rejillaCategorias {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px 12px;
+}
+
+@media (min-width: 720px) {
+  .rejillaCategorias {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 22px 18px;
+  }
+}
+
+.tarjetaCategoria {
+  display: block;
+}
+
+.fotoCategoria {
+  position: relative;
+  display: block;
+  /* Apaisada: una categoría no es un producto. Así se distingue de un vistazo
+     que esto lleva a otra parte y no es una ficha más. */
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radio);
+  background: var(--negro-4);
+}
+
+.imagenCategoria {
+  object-fit: cover;
+  filter: brightness(0.74);
+  transition: transform 0.9s var(--curva), filter 0.4s var(--curva);
+}
+
+.tarjetaCategoria:hover .imagenCategoria {
+  transform: scale(1.05);
+  filter: brightness(0.9);
+}
+
+/* El hueco de una categoría sin foto: un filete, no un agujero. */
+.sinFotoCategoria {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--linea-tenue);
+  border-radius: var(--radio);
+}
+
+.nombreCategoria {
+  display: block;
+  margin-top: 11px;
+  font: 400 15.5px/1.3 var(--fuente-serif), Georgia, serif;
+  font-variation-settings: 'SOFT' 20, 'WONK' 1;
+  color: var(--gris-claro);
+  transition: color 0.3s ease;
+}
+
+.tarjetaCategoria:hover .nombreCategoria {
+  color: var(--blanco);
 }

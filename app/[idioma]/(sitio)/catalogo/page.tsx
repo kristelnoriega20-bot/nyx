@@ -309,6 +309,9 @@ export default async function Catalogo({
     categoriaActiva?.subcategorias.flatMap((s) => s.fotos).find(Boolean) ??
     null
 
+  // Las categorías que se enseñan al final. Dentro de una, se quita ella.
+  const otrasCategorias = categorias.filter((c) => c.slug !== categoriaActiva?.slug)
+
   const migas = (
     <nav className={e.migas}>
       <Link href={ruta('/', idioma)}>{txt.nav.inicio}</Link>{' '}
@@ -472,30 +475,17 @@ export default async function Catalogo({
           </p>
         )}
 
-        <div className={e.cuerpo}>
-          <aside className={e.lateral}>
-            <div className={e.tituloFiltro}>{txt.catalogo.categorias}</div>
-            <div className={e.listaFiltro}>
-              <Link
-                href={construirEnlace(parametros, { categoria: undefined, pagina: '1' }, idioma)}
-                className={e.opcionFiltro}
-                data-activa={!categoriaActiva}
-              >
-                {txt.catalogo.todas}
-              </Link>
-              {categorias.map((c) => (
-                <Link
-                  key={c.slug}
-                  href={construirEnlace(parametros, { categoria: c.slug, pagina: '1' }, idioma)}
-                  className={e.opcionFiltro}
-                  data-activa={categoriaActiva?.slug === c.slug}
-                >
-                  {c.nombre}
-                </Link>
-              ))}
-            </div>
-          </aside>
+        {/* LA LISTA DE CATEGORÍAS YA NO VA AQUÍ.
 
+            Era una columna de texto a la izquierda —catorce nombres en gris,
+            uno debajo de otro— que en el ordenador se comía un quinto de la
+            pantalla y en el teléfono se metía entre el buscador y el primer
+            producto. Catorce enlaces de texto antes de ver lo que se vende.
+
+            Ahora están al final de la página, con la foto de cada una: es el
+            sitio donde se mira «¿y qué más hacéis?», que es la pregunta que
+            esa lista contestaba. */}
+        <div className={e.cuerpo}>
           <div>
             {resultado.productos.length === 0 && !porTecnicas ? (
               <Estado titulo={txt.catalogo.vacioTitulo} texto={txt.catalogo.vacioTexto}>
@@ -561,6 +551,51 @@ export default async function Catalogo({
             )}
           </div>
         </div>
+
+        {/* ----------------------------------------------- Lo demás que hay
+
+            Las categorías, al final y con su foto. Dentro de una categoría se
+            quita la que se está mirando: enseñar «Hooded sweatshirts» como
+            sugerencia a quien ya está en Hooded sweatshirts es ruido. */}
+        {otrasCategorias.length > 0 && (
+          <section className={e.explorar}>
+            <span className="antetitulo">{txt.catalogo.categorias}</span>
+            <h2 className={e.tituloExplorar}>
+              {categoriaActiva ? txt.catalogo.explorarMas : txt.catalogo.explorarTodo}
+            </h2>
+
+            <div className={e.rejillaCategorias}>
+              {otrasCategorias.map((c) => {
+                const foto = c.imagen ?? c.subcategorias.flatMap((s) => s.fotos).find(Boolean)
+
+                return (
+                  <Link
+                    key={c.slug}
+                    href={ruta(`/catalogo?categoria=${c.slug}`, idioma)}
+                    className={e.tarjetaCategoria}
+                  >
+                    <span className={e.fotoCategoria}>
+                      {foto ? (
+                        <Image
+                          src={foto}
+                          alt=""
+                          fill
+                          sizes="(max-width: 720px) 50vw, 25vw"
+                          className={e.imagenCategoria}
+                        />
+                      ) : (
+                        /* Sin foto, un hueco con filete en vez de un
+                           rectángulo liso, que parece algo que no cargó. */
+                        <span className={e.sinFotoCategoria} />
+                      )}
+                    </span>
+                    <span className={e.nombreCategoria}>{c.nombre}</span>
+                  </Link>
+                )
+              })}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   )

@@ -113,6 +113,9 @@ interface Textos {
     trabajos: string
     /** La pastilla de la banda de portada de cada técnica. */
     verTecnica: string
+    /** Las categorías, con su foto, al final del catálogo. */
+    explorarTodo: string
+    explorarMas: string
     sinProductosTecnica: string
     cotizarTecnica: (tecnica: string) => string
     mensajeTecnica: (tecnica: string, categoria: string, enlace: string) => string
@@ -327,6 +330,8 @@ const ES: Textos = {
     fotos: 'fotos',
     trabajos: 'Trabajos hechos con esta técnica',
     verTecnica: 'Ver la técnica',
+    explorarTodo: 'Todo lo que hacemos',
+    explorarMas: 'Y también hacemos',
     sinProductosTecnica:
       'Todavía no hay productos subidos con esta técnica. Escríbenos y te enseñamos lo que hemos hecho.',
     cotizarTecnica: (tecnica) => `Cotizar algo en ${tecnica}`,
@@ -564,6 +569,8 @@ const EN: Textos = {
     fotos: 'photos',
     trabajos: 'Work made with this technique',
     verTecnica: 'See the technique',
+    explorarTodo: 'Everything we make',
+    explorarMas: 'We also make',
     sinProductosTecnica:
       'No products uploaded under this technique yet. Write to us and we will show you what we have made.',
     cotizarTecnica: (tecnica) => `Request a quote in ${tecnica}`,
