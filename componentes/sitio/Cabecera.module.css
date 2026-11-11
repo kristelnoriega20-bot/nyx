@@ -77,20 +77,20 @@
 .cta {
   flex: none;
   white-space: nowrap;
-  font: 600 11.5px/1 var(--fuente-sans), sans-serif;
+  font: 500 11.5px/1 var(--fuente-sans), sans-serif;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--negro);
   background: var(--oro-degradado);
   padding: 12px clamp(13px, 1.3vw, 20px);
-  border-radius: 2px;
-  transition: 0.3s var(--curva);
+  border-radius: 0;
+  transition: background 0.3s var(--curva);
 }
 
+/* Sin salto ni sombra dorada: el mismo criterio que .boton-oro del sitio.
+   Era el gesto de un boton de oferta. */
 .cta:hover {
-  filter: brightness(1.08);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 26px rgba(201, 154, 46, 0.28);
+  background: var(--oro-claro);
 }
 
 /* El carrito y el idioma. En móvil no hay navegación que los empuje, así que
@@ -173,4 +173,98 @@
   color: var(--negro);
   background: var(--oro-degradado);
   padding: 15px;
+}
+
+/* --- El buscador de la cabecera ------------------------------------------
+
+   Vive arriba del todo, en todas las páginas. Antes solo estaba dentro del
+   catálogo, y desde que cada técnica enseña todas sus fotos esa página es
+   larga: para buscar una taza había que entrar y bajar hasta pasados los
+   bloques.
+
+   Cerrado no ocupa nada: una lupa. Abierto baja una banda con el campo.     */
+
+.botonBuscar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  background: none;
+  border: 1px solid var(--linea-tenue);
+  color: var(--gris-claro);
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.botonBuscar:hover {
+  color: var(--blanco);
+  border-color: var(--linea);
+}
+
+.botonBuscar[aria-expanded='true'] {
+  color: var(--oro-claro);
+  border-color: var(--linea-oro);
+}
+
+.bandaBusqueda {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  /* Opaco del todo: con un 3% de transparencia, el titular de la portada se
+     colaba por detras del campo y el buscador parecia pegado encima. */
+  background: var(--negro);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--linea-tenue);
+  padding: 24px clamp(18px, 4vw, 40px) 28px;
+  animation: nyxRise 0.3s var(--curva) both;
+}
+
+.formBusqueda {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  max-width: var(--ancho);
+  margin: 0 auto;
+}
+
+/* Una línea, como la del catálogo: es el mismo buscador. */
+.campoBusqueda {
+  flex: 1;
+  min-width: 0;
+  font: 300 15px/1.4 var(--fuente-sans), sans-serif;
+  color: var(--blanco);
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--linea);
+  padding: 8px 0 10px;
+  outline: none;
+  transition: border-color 0.25s ease;
+}
+
+.campoBusqueda::placeholder {
+  color: var(--gris-medio);
+}
+
+.campoBusqueda:focus {
+  border-bottom-color: var(--oro);
+}
+
+.enviarBusqueda {
+  flex: none;
+  font: 400 13px/1.4 var(--fuente-sans), sans-serif;
+  color: var(--oro-claro);
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(194, 154, 69, 0.45);
+  padding: 8px 0 10px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.enviarBusqueda:hover {
+  color: var(--blanco);
+  border-bottom-color: var(--blanco);
 }

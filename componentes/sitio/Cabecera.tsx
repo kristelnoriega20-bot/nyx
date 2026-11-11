@@ -10,6 +10,7 @@ import estilos from './Cabecera.module.css'
 
 export default function Cabecera({ idioma }: { idioma: Idioma }) {
   const [abierto, setAbierto] = useState(false)
+  const [buscando, setBuscando] = useState(false)
   const rutaActual = usePathname()
   const t = textos(idioma)
 
@@ -76,14 +77,69 @@ export default function Cabecera({ idioma }: { idioma: Idioma }) {
       </nav>
 
       {/* Fuera de <nav> a propósito: la navegación se oculta en pantalla
-          estrecha y el selector de idioma quedaría inalcanzable en el móvil. */}
+          estrecha y lo de aquí quedaría inalcanzable en el móvil. */}
       <div className={estilos.acciones}>
+        {/* Buscar, desde cualquier página.
+
+            El buscador vivía solo dentro del catálogo, y desde que cada
+            técnica enseña todas sus fotos, esa página es larga: para buscar
+            una taza había que entrar al catálogo y bajar. Aquí está siempre, y
+            no ocupa sitio hasta que se pulsa. */}
+        <button
+          type="button"
+          className={estilos.botonBuscar}
+          onClick={() => {
+            setBuscando((v) => !v)
+            setAbierto(false)
+          }}
+          aria-expanded={buscando}
+          aria-label={t.catalogo.buscar}
+        >
+          {/* La lupa, dibujada a mano: un icono suelto no justifica cargar una
+              librería entera de iconos. */}
+          <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="5.25" stroke="currentColor" strokeWidth="1.4" />
+            <path d="M11 11L15.5 15.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          </svg>
+        </button>
       </div>
+
+      {/* La banda del buscador, bajo la cabecera.
+
+          Es un formulario GET normal: la búsqueda viaja en la dirección y
+          funciona igual que la del catálogo, que es a donde lleva. */}
+      {buscando && (
+        <div className={estilos.bandaBusqueda}>
+          <form
+            className={estilos.formBusqueda}
+            action={ruta('/catalogo', idioma)}
+            method="get"
+            onKeyDown={(evento) => {
+              if (evento.key === 'Escape') setBuscando(false)
+            }}
+          >
+            <input
+              className={estilos.campoBusqueda}
+              type="search"
+              name="q"
+              autoFocus
+              placeholder={t.catalogo.buscarPlaceholder}
+              aria-label={t.catalogo.buscar}
+            />
+            <button type="submit" className={estilos.enviarBusqueda}>
+              {t.catalogo.buscar}
+            </button>
+          </form>
+        </div>
+      )}
 
       <button
         type="button"
         className={estilos.hamburguesa}
-        onClick={() => setAbierto((v) => !v)}
+        onClick={() => {
+          setAbierto((v) => !v)
+          setBuscando(false)
+        }}
         aria-expanded={abierto}
         aria-label={abierto ? t.nav.cerrarMenu : t.nav.abrirMenu}
       >
