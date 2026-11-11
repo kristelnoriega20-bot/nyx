@@ -320,11 +320,26 @@ select {
   justify-content: center;
   gap: 9px;
   min-height: var(--alto-boton);
-  padding: 0 24px;
-  font: 600 13.5px/1 var(--fuente-sans), sans-serif;
+  /* Relleno arriba y abajo, no solo a los lados: un botón de dos renglones
+     tiene que respirar igual que uno de uno. La altura mínima manda mientras
+     quepa en una línea, así que los botones cortos siguen midiendo lo mismo. */
+  padding: 11px 24px;
+  font: 600 13.5px/1.25 var(--fuente-sans), sans-serif;
   letter-spacing: 0.005em;
   text-align: center;
-  white-space: nowrap;
+  /* EL TEXTO LARGO PASA DE RENGLÓN, NO SE SALE.
+
+     Estaba en `nowrap`, y un botón como «Request a quote in Sublimated wine
+     tumblers» medía más que un teléfono: en vez de partirse, se salía de la
+     pantalla y la última palabra quedaba cortada por el borde. Partiendo el
+     texto el botón crece hacia abajo, que es espacio que sobra.
+
+     Con `max-width` para que nunca sea más ancho que lo que lo contiene, y
+     `overflow-wrap` por si una sola palabra ya no cabe. */
+  max-width: 100%;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   border: 1px solid transparent;
   border-radius: var(--radio);
   cursor: pointer;
@@ -393,7 +408,7 @@ select {
 .boton-suave {
   color: var(--gris-claro);
   background: transparent;
-  padding: 0 14px;
+  padding: 11px 14px;
 }
 
 .boton-suave:hover {
@@ -426,13 +441,13 @@ select {
 
 .boton-grande {
   min-height: 54px;
-  padding: 0 30px;
+  padding: 13px 30px;
   font-size: 14.5px;
 }
 
 .boton-chico {
   min-height: 38px;
-  padding: 0 15px;
+  padding: 9px 15px;
   font-size: 12.5px;
   border-radius: var(--radio-chico);
 }

@@ -38,31 +38,58 @@
   bottom: 10px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  padding: 8px 12px;
+  /* EN EL TELÉFONO, SOLO LA FLECHA.
+
+     Llevaba el texto «Ver producto» dentro, y en una rejilla de dos columnas
+     de 170 píxeles esa pastilla tapaba un tercio de la foto. Una flecha en un
+     cuadrado de 34 dice lo mismo —esto se abre— y deja ver el producto, que
+     es lo que se está mirando. */
+  width: 34px;
+  height: 34px;
+  padding: 0;
   font: 600 11.5px/1 var(--fuente-sans), sans-serif;
   color: var(--negro);
   background: rgba(255, 255, 255, 0.93);
   border-radius: var(--radio-chico);
   box-shadow: var(--sombra-corta);
-  transition: opacity 0.3s var(--curva), transform 0.3s var(--curva);
+  transition: opacity 0.3s var(--curva), transform 0.3s var(--curva),
+    background-color 0.3s var(--curva);
 }
 
 .pastilla svg {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
+}
+
+/* El texto solo donde hay ratón: ahí la pastilla aparece al pasar por encima,
+   tiene sitio de sobra y la frase completa se lee antes de pulsar. */
+.pastillaTexto {
+  display: none;
 }
 
 @media (hover: hover) {
   .pastilla {
+    width: auto;
+    height: auto;
+    padding: 8px 12px;
     opacity: 0;
     transform: translateY(6px);
+  }
+
+  .pastillaTexto {
+    display: inline;
   }
 
   .tarjeta:hover .pastilla,
   .tarjeta:focus-within .pastilla {
     opacity: 1;
     transform: none;
+  }
+
+  .tarjeta:hover .pastilla {
+    background: var(--oro-claro);
   }
 }
 

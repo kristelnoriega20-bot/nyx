@@ -21,9 +21,14 @@
   --filete: rgba(0, 0, 0, 0.1);
   --filete-fuerte: rgba(0, 0, 0, 0.26);
 
+  /* El relleno lateral, en una variable: la foto grande se sale de él en el
+     teléfono para llegar a los bordes, y para salirse hay que saber cuánto
+     mide. */
+  --lado: clamp(18px, 4vw, 40px);
+
   background: var(--blanco);
   color: var(--tinta);
-  padding: clamp(32px, 5vw, 56px) clamp(18px, 4vw, 40px) clamp(56px, 8vw, 96px);
+  padding: clamp(32px, 5vw, 56px) var(--lado) clamp(56px, 8vw, 96px);
 }
 
 /* El foco del sitio es dorado claro, que sobre blanco casi no se ve. Sobre
@@ -76,6 +81,24 @@
   border-radius: var(--radio-grande);
   padding: 0;
   cursor: zoom-in;
+}
+
+/* LA FOTO GRANDE, DE BORDE A BORDE EN EL TELÉFONO.
+
+   Es la portada del producto. En una pantalla de 390 píxeles, dieciocho a cada
+   lado y una esquina redondeada convertían la foto en una tarjeta pequeña con
+   dos franjas blancas al lado; a todo el ancho, lo primero que se ve al abrir
+   el producto es el producto.
+
+   El desplazamiento es exactamente el relleno de la página, así que la foto
+   llega al borde y no lo pasa: nada que arrastrar de lado. */
+@media (max-width: 719px) {
+  .principal {
+    margin-left: calc(-1 * var(--lado));
+    margin-right: calc(-1 * var(--lado));
+    width: calc(100% + 2 * var(--lado));
+    border-radius: 0;
+  }
 }
 
 .principal img {

@@ -62,8 +62,11 @@ export default function TarjetaProducto({
           <span className={estilos.sinFoto}>{t.catalogo.fotoPendiente}</span>
         )}
 
+        {/* La pastilla que dice que esto se pulsa. El texto solo aparece donde
+            hay ratón; en el teléfono se queda la flecha sola, que ocupa una
+            esquina en vez de un tercio de la foto. */}
         <span className={estilos.pastilla} aria-hidden="true">
-          {t.catalogo.verProducto}
+          <span className={estilos.pastillaTexto}>{t.catalogo.verProducto}</span>
           <Icono nombre="flecha" />
         </span>
       </div>

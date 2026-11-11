@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
 import {
   obtenerCatalogo,
   obtenerCategorias,
@@ -199,21 +200,57 @@ export default async function Catalogo({
     )
     const whatsapp = enlaceWhatsapp(contacto.whatsapp, mensaje)
 
+    // LA PORTADA DE LA TÉCNICA: su primera foto, apaisada, con el nombre
+    // encima. Sin fotos subidas no hay banda —no se inventa una— y el nombre
+    // se queda como título suelto, que es lo que había antes.
+    const portada = sub.fotos[0] ?? null
+    const destino = construirEnlace(parametros, { tecnica: sub.nombre, pagina: '1' }, idioma)
+
+    const titulo = <h2 className={e.bloqueTitulo}>{sub.nombre}</h2>
+
     return (
       <section key={sub.nombre} className={e.bloqueTecnica}>
-        {/* EL TÍTULO ES EL ENLACE: abre esta técnica sola. Estando ya dentro
-            de ella no lleva a ninguna parte, así que ahí es texto. */}
-        <h2 className={e.bloqueTitulo}>
-          {subcategoriaActiva ? (
-            sub.nombre
+        {/* LA BANDA ES EL ENLACE: abre esta técnica sola. Estando ya dentro de
+            ella no lleva a ninguna parte, así que ahí es una banda y nada más.
+            Antes el enlace era el título, cuatro palabras en una línea: en un
+            teléfono nadie acierta a pulsar eso, y nada decía que se pulsara. */}
+        {portada ? (
+          subcategoriaActiva ? (
+            <div className={e.portadaTecnica}>
+              <Image
+                src={portada}
+                alt=""
+                fill
+                sizes="(max-width: 720px) 100vw, 60vw"
+                className={e.imagenPortadaTecnica}
+              />
+              <div className={e.portadaTecnicaTexto}>{titulo}</div>
+            </div>
           ) : (
-            <Link
-              href={construirEnlace(parametros, { tecnica: sub.nombre, pagina: '1' }, idioma)}
-            >
-              {sub.nombre}
+            <Link href={destino} className={e.portadaTecnica}>
+              <Image
+                src={portada}
+                alt=""
+                fill
+                sizes="(max-width: 720px) 100vw, 60vw"
+                className={e.imagenPortadaTecnica}
+              />
+              <div className={e.portadaTecnicaTexto}>
+                {titulo}
+                <span className={e.chipTecnica}>
+                  {txt.catalogo.verTecnica}
+                  <Icono nombre="flecha" />
+                </span>
+              </div>
             </Link>
-          )}
-        </h2>
+          )
+        ) : subcategoriaActiva ? (
+          titulo
+        ) : (
+          <h2 className={e.bloqueTitulo}>
+            <Link href={destino}>{sub.nombre}</Link>
+          </h2>
+        )}
 
         {sub.descripcion && <p className={e.bloqueTexto}>{sub.descripcion}</p>}
 
@@ -245,40 +282,109 @@ export default async function Catalogo({
         {/* Cotizar ESTA técnica, por WhatsApp y con el mensaje ya escrito.
             Al final de la sección a propósito: es lo que se quiere hacer
             después de ver lo que se hace con ella, no antes. */}
-        <a href={whatsapp} className={`boton-oro ${e.cotizarTecnica}`}>
+        {/* EL TEXTO CORTO. Decía «Request a quote in DTF printing» —seis
+            palabras en un botón dorado— y en el teléfono el nombre de la
+            técnica se salía por el borde. La técnica ya está escrita en la
+            portada de arriba y en el mensaje que se manda, así que en el
+            botón sobra; para quien usa un lector de pantalla y lo oye fuera
+            de contexto, va en la etiqueta. */}
+        <a
+          href={whatsapp}
+          className={`boton-oro ${e.cotizarTecnica}`}
+          aria-label={txt.catalogo.cotizarTecnica(sub.nombre)}
+        >
           <Icono nombre="whatsapp" />
-          {txt.catalogo.cotizarTecnica(sub.nombre)}
+          {txt.producto.cotizarWhatsapp}
         </a>
       </section>
     )
   }
 
+  // LA FOTO DE LA PORTADA DE LA CATEGORÍA: la que NYX le pone en el panel y,
+  // si no tiene, la primera foto de sus técnicas. Sin ninguna no hay portada:
+  // el título se queda sobre negro, como estaba. Aquí no se enseña una foto de
+  // archivo como si fuera un trabajo de NYX.
+  const imagenPortada =
+    categoriaActiva?.imagen ??
+    categoriaActiva?.subcategorias.flatMap((s) => s.fotos).find(Boolean) ??
+    null
+
+  const migas = (
+    <nav className={e.migas}>
+      <Link href={ruta('/', idioma)}>{txt.nav.inicio}</Link>{' '}
+      {categoriaActiva ? (
+        <>
+          / <Link href={ruta('/catalogo', idioma)}>{txt.catalogo.migas}</Link> /{' '}
+          {categoriaActiva.nombre}
+        </>
+      ) : (
+        <>/ {txt.catalogo.migas}</>
+      )}
+    </nav>
+  )
+
+  const tituloCompleto = (
+    <>
+      {categoriaActiva?.nombre ?? txt.catalogo.titulo}
+      {parametros.tecnica && (
+        <span className={e.tituloTecnica}>
+          {' '}
+          · {subcategoriaActiva?.nombre ?? parametros.tecnica}
+        </span>
+      )}
+    </>
+  )
+
   return (
     <div className={e.pagina}>
-      <div className="contenedor">
-        <nav className={e.migas}>
-          <Link href={ruta('/', idioma)}>{txt.nav.inicio}</Link> / {txt.catalogo.migas}
-          {categoriaActiva ? ` / ${categoriaActiva.nombre}` : ''}
-        </nav>
+      {/* --------------------------------------------------------- Portada
 
-        <h1 className={e.titulo}>
-          {categoriaActiva?.nombre ?? txt.catalogo.titulo}
-          {parametros.tecnica && (
-            <span className={e.tituloTecnica}>
-              {' '}
-              · {subcategoriaActiva?.nombre ?? parametros.tecnica}
-            </span>
+          AL ABRIR UNA CATEGORÍA, UNA FOTO DE BORDE A BORDE. Antes lo primero
+          que se veía en el teléfono era el título y, debajo, una escalera de
+          recuadros: el buscador, diez pastillas con los nombres de las
+          categorías y un botón dorado muy largo. Ninguno de ellos dice qué se
+          hace en esta categoría. La foto sí.                               */}
+      {categoriaActiva && (
+        <header className={e.portada}>
+          {imagenPortada && (
+            <div className={e.fondoPortada}>
+              <Image
+                src={imagenPortada}
+                alt=""
+                fill
+                priority
+                sizes="100vw"
+                className={e.imagenPortada}
+              />
+            </div>
           )}
-        </h1>
 
-        {/* Qué es esta página, en una línea. Solo en el catálogo entero:
-            dentro de una categoría manda su propia descripción. */}
-        {!categoriaActiva && !parametros.tecnica && (
-          <p className={e.entradilla}>{txt.catalogo.descripcion}</p>
-        )}
+          <div className={`contenedor ${e.textoPortada}`}>
+            {migas}
+            <h1 className={e.tituloPortada}>{tituloCompleto}</h1>
 
-        {!parametros.tecnica && categoriaActiva?.descripcion && (
-          <p className={e.entradilla}>{categoriaActiva.descripcion}</p>
+            {!parametros.tecnica && categoriaActiva.descripcion && (
+              <p className={e.entradillaPortada}>{categoriaActiva.descripcion}</p>
+            )}
+
+            {resultado.total > 0 && (
+              <span className={e.cuentaPortada}>
+                {txt.catalogo.mostrando(desde, hasta, resultado.total)}
+              </span>
+            )}
+          </div>
+        </header>
+      )}
+
+      <div className={`contenedor ${e.interior}`}>
+        {/* El catálogo entero no tiene foto de portada que sea suya, así que
+            se queda con su título y su línea de texto. */}
+        {!categoriaActiva && (
+          <>
+            {migas}
+            <h1 className={e.titulo}>{tituloCompleto}</h1>
+            {!parametros.tecnica && <p className={e.entradilla}>{txt.catalogo.descripcion}</p>}
+          </>
         )}
 
         {/* Estando dentro de una técnica, la fila para cambiar de una a otra. */}
@@ -346,7 +452,9 @@ export default async function Catalogo({
             )}
           </form>
 
-          {resultado.total > 0 && (
+          {/* La cuenta, solo si no hay portada: dentro de una categoría ya está
+              escrita ahí arriba, y dos veces en la misma pantalla sobra. */}
+          {resultado.total > 0 && !categoriaActiva && (
             <p className={e.resumen}>
               {txt.catalogo.mostrando(desde, hasta, resultado.total)}
             </p>

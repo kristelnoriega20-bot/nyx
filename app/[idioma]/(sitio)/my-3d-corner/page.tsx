@@ -183,9 +183,16 @@ export default async function RincónTresD({
                     <p className={e.descripcionGrupo}>{grupo.descripcion}</p>
                   )}
 
-                  <a href={enlaceWhatsapp(contacto.whatsapp, mensajeGrupo)} className="boton-linea">
+                  {/* Texto corto en el botón: el grupo ya está escrito en el
+                      título que tiene justo encima, y el nombre completo
+                      dentro del botón se salía del borde en un teléfono. */}
+                  <a
+                    href={enlaceWhatsapp(contacto.whatsapp, mensajeGrupo)}
+                    className="boton-linea"
+                    aria-label={txt.catalogo.cotizarTecnica(grupo.nombre)}
+                  >
                     <Icono nombre="whatsapp" />
-                    {txt.catalogo.cotizarTecnica(grupo.nombre)}
+                    {txt.producto.cotizarWhatsapp}
                   </a>
                 </div>
 
