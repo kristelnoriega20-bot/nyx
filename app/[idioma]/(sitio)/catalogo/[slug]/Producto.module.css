@@ -1,17 +1,46 @@
+/* La ficha del producto, SOBRE FONDO BLANCO.
+
+   El resto del sitio es negro, y esta página es la excepción a propósito. Aquí
+   lo único que importa es el producto: una camiseta sobre blanco se ve del
+   color que es, y una taza blanca sobre fondo negro se ve como una silueta. Es
+   lo que hace cualquier tienda con las fichas, y la portada de NYX ya alterna
+   secciones claras, así que no es un color nuevo en la web.
+
+   Al cambiar el fondo hay que cambiar todo lo que estaba calculado para el
+   negro: los filetes eran blanco al 7% —invisibles sobre blanco—, los textos
+   grises se quedaban cortos de contraste y el dorado claro desaparecía. Cada
+   uno tiene su versión aquí abajo, y los tres tonos de tinta están arriba para
+   no repetir hexadecimales por todo el archivo.                              */
+
 .pagina {
-  background: var(--negro-2);
+  /* La tinta de esta página. No van en globals.css porque solo esta pantalla
+     es clara; en cuanto haya otra, se suben. */
+  --tinta: #141414;
+  --tinta-media: #474747;
+  --tinta-suave: #6f6f6f;
+  --filete: rgba(0, 0, 0, 0.1);
+  --filete-fuerte: rgba(0, 0, 0, 0.26);
+
+  background: var(--blanco);
+  color: var(--tinta);
   padding: clamp(32px, 5vw, 56px) clamp(18px, 4vw, 40px) clamp(56px, 8vw, 96px);
+}
+
+/* El foco del sitio es dorado claro, que sobre blanco casi no se ve. Sobre
+   claro manda el dorado oscuro, el mismo que usan los enlaces. */
+.pagina :focus-visible {
+  outline-color: var(--oro-oscuro);
 }
 
 .migas {
   font: 400 11px/1 var(--fuente-sans), sans-serif;
   letter-spacing: 0.06em;
-  color: var(--gris-suave);
+  color: var(--tinta-suave);
   margin-bottom: 26px;
 }
 
 .migas a:hover {
-  color: var(--blanco);
+  color: var(--tinta);
 }
 
 .cuerpo {
@@ -31,13 +60,16 @@
 
    Foto grande arriba y miniaturas debajo, como cualquier tienda. Las
    miniaturas ya no se estiran a todo el ancho: miden lo que miden, y tres
-   fotos no tienen por qué ocupar lo mismo que ocho.                        */
+   fotos no tienen por qué ocupar lo mismo que ocho.
+
+   El hueco de la foto es hueso y no blanco: sobre blanco puro, una foto con
+   fondo blanco —la mayoría de las de taller— no tendría dónde acabar.       */
 
 .principal {
   position: relative;
   aspect-ratio: 4/5;
   overflow: hidden;
-  background: var(--negro-4);
+  background: var(--hueso);
 }
 
 .principal img {
@@ -46,6 +78,18 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* El aviso de "sin foto", centrado en el hueco de la principal. Estaba escrito
+   en un style= dentro del componente, donde ningún estilo de aquí lo alcanzaba
+   para cambiarle el color al pasar a fondo claro. */
+.sinFoto {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 400 12px/1.6 ui-monospace, Menlo, monospace;
+  color: var(--tinta-suave);
 }
 
 .miniaturas {
@@ -60,8 +104,8 @@
   width: 78px;
   aspect-ratio: 1;
   overflow: hidden;
-  background: var(--negro-4);
-  border: 1px solid var(--linea-tenue);
+  background: var(--hueso);
+  border: 1px solid var(--filete);
   cursor: pointer;
   padding: 0;
   transition: border-color 0.25s ease;
@@ -76,11 +120,11 @@
 }
 
 .miniatura:hover {
-  border-color: var(--linea);
+  border-color: var(--filete-fuerte);
 }
 
 .miniatura[data-activa='true'] {
-  border-color: var(--oro);
+  border-color: var(--oro-oscuro);
 }
 
 /* --- La ficha, a la derecha ----------------------------------------------- */
@@ -93,44 +137,50 @@
   }
 }
 
+/* El dorado de la web es claro —se dibujó para fondo negro— y sobre blanco se
+   lee a 1,6 de contraste, que es no leerse. Sobre claro va el dorado oscuro,
+   el mismo que ya usan las fichas de producto de las secciones claras. */
 .categoriaEnlace {
   display: inline-block;
   font: 500 10px/1 var(--fuente-sans), sans-serif;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--oro-claro);
+  color: var(--oro-oscuro);
   transition: color 0.25s ease;
 }
 
 .categoriaEnlace:hover {
-  color: var(--blanco);
+  color: var(--tinta);
 }
 
 .nombre {
   margin: 14px 0 0;
   font: 400 clamp(26px, 4vw, 40px) / 1.12 var(--fuente-serif), Georgia, serif;
   letter-spacing: -0.012em;
-  color: var(--blanco);
+  color: var(--tinta);
 }
 
 .sku {
   margin-top: 12px;
   font: 400 11px/1 ui-monospace, Menlo, monospace;
   letter-spacing: 0.1em;
-  color: var(--gris-suave);
+  color: var(--tinta-suave);
 }
 
+/* En claro, el texto fino sube un punto de peso: una 300 negra sobre blanco se
+   ve más fina que la misma 300 blanca sobre negro —el fondo claro come el
+   trazo—, y el párrafo acaba pareciendo gris. */
 .descripcion {
   margin: 22px 0 0;
-  font: 300 13.5px/1.85 var(--fuente-sans), sans-serif;
-  color: var(--gris-texto);
+  font: 400 13.5px/1.85 var(--fuente-sans), sans-serif;
+  color: var(--tinta-media);
   text-wrap: pretty;
 }
 
 /* Los datos, en filas con un filete entre una y otra. */
 .datos {
   margin: 28px 0 0;
-  border-top: 1px solid var(--linea-tenue);
+  border-top: 1px solid var(--filete);
 }
 
 .dato {
@@ -139,18 +189,18 @@
   justify-content: space-between;
   gap: 18px;
   padding: 13px 0;
-  border-bottom: 1px solid var(--linea-tenue);
+  border-bottom: 1px solid var(--filete);
 }
 
 .datoEtiqueta {
   font: 400 12.5px/1.4 var(--fuente-sans), sans-serif;
-  color: var(--gris-suave);
+  color: var(--tinta-suave);
 }
 
 .datoValor {
   margin: 0;
   font: 400 13px/1.4 var(--fuente-sans), sans-serif;
-  color: var(--blanco);
+  color: var(--tinta);
   text-align: right;
 }
 
@@ -169,14 +219,14 @@
 
 .precioNota {
   margin: 18px 0 0;
-  font: 300 12.5px/1.75 var(--fuente-sans), sans-serif;
-  color: var(--gris-texto);
+  font: 400 12.5px/1.75 var(--fuente-sans), sans-serif;
+  color: var(--tinta-media);
 }
 
 .aviso {
   margin-top: 14px;
-  font: 300 11.5px/1.7 var(--fuente-sans), sans-serif;
-  color: var(--gris-suave);
+  font: 400 11.5px/1.7 var(--fuente-sans), sans-serif;
+  color: var(--tinta-suave);
 }
 
 /* --- Relacionados --------------------------------------------------------- */
@@ -184,12 +234,12 @@
 .relacionados {
   margin-top: clamp(56px, 8vw, 90px);
   padding-top: 40px;
-  border-top: 1px solid var(--linea-tenue);
+  border-top: 1px solid var(--filete);
 }
 
 .tituloRelacionados {
   font: 400 24px/1.2 var(--fuente-serif), Georgia, serif;
-  color: var(--blanco);
+  color: var(--tinta);
   margin: 0 0 26px;
 }
 

@@ -135,7 +135,7 @@ export default async function FichaProducto({
               </Link>
               <a
                 href={enlaceWhatsapp(contacto.whatsapp, mensajeWhatsapp)}
-                className={`boton-linea ${e.botonAncho}`}
+                className={`boton-linea sobre-claro ${e.botonAncho}`}
               >
                 {txt.producto.preguntarWhatsapp}
               </a>
@@ -156,7 +156,7 @@ export default async function FichaProducto({
             <h2 className={e.tituloRelacionados}>{txt.producto.masDe(producto.categoria)}</h2>
             <div className={e.rejilla}>
               {otros.map((p) => (
-                <TarjetaProducto key={p.id} producto={p} variante="oscura" idioma={idioma} />
+                <TarjetaProducto key={p.id} producto={p} variante="clara" idioma={idioma} />
               ))}
             </div>
           </section>

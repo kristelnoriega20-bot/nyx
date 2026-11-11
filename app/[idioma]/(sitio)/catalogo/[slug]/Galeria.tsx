@@ -10,18 +10,7 @@ export default function Galeria({ fotos, nombre }: { fotos: string[]; nombre: st
   if (fotos.length === 0) {
     return (
       <div className={estilos.principal} aria-label={`No photos of ${nombre}`}>
-        <span
-          style={{
-            position: 'absolute',
-            inset: 0,
-            display: 'grid',
-            placeItems: 'center',
-            font: '400 12px/1.6 ui-monospace, Menlo, monospace',
-            color: 'var(--gris-suave)',
-          }}
-        >
-          foto pendiente
-        </span>
+        <span className={estilos.sinFoto}>photo coming soon</span>
       </div>
     )
   }

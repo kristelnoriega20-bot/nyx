@@ -318,6 +318,22 @@ select {
   border-color: var(--blanco);
 }
 
+/* El mismo botón de línea, SOBRE FONDO CLARO.
+
+   El de arriba es blanco con el borde blanco al 22%: sobre la ficha del
+   producto, que es blanca, dejaba un botón invisible con la palabra en blanco
+   dentro. No se podía arreglar ahí mismo sin tocar el botón de todo el sitio,
+   así que la versión clara vive aquí, al lado de la oscura, y se pone con
+   `className="boton-linea sobre-claro"`. */
+.boton-linea.sobre-claro {
+  color: #141414;
+  border-color: rgba(0, 0, 0, 0.26);
+}
+
+.boton-linea.sobre-claro:hover {
+  border-color: #141414;
+}
+
 /* Antetítulo en versalitas que precede a cada h2.
 
    De 0.28em de separación a 0.14em. Un cuarto de cuadratín entre letras es lo
