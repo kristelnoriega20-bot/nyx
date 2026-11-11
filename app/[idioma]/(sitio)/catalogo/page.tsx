@@ -200,57 +200,31 @@ export default async function Catalogo({
     )
     const whatsapp = enlaceWhatsapp(contacto.whatsapp, mensaje)
 
-    // LA PORTADA DE LA TÉCNICA: su primera foto, apaisada, con el nombre
-    // encima. Sin fotos subidas no hay banda —no se inventa una— y el nombre
-    // se queda como título suelto, que es lo que había antes.
-    const portada = sub.fotos[0] ?? null
     const destino = construirEnlace(parametros, { tecnica: sub.nombre, pagina: '1' }, idioma)
-
-    const titulo = <h2 className={e.bloqueTitulo}>{sub.nombre}</h2>
 
     return (
       <section key={sub.nombre} className={e.bloqueTecnica}>
-        {/* LA BANDA ES EL ENLACE: abre esta técnica sola. Estando ya dentro de
-            ella no lleva a ninguna parte, así que ahí es una banda y nada más.
-            Antes el enlace era el título, cuatro palabras en una línea: en un
-            teléfono nadie acierta a pulsar eso, y nada decía que se pulsara. */}
-        {portada ? (
-          subcategoriaActiva ? (
-            <div className={e.portadaTecnica}>
-              <Image
-                src={portada}
-                alt=""
-                fill
-                sizes="(max-width: 720px) 100vw, 60vw"
-                className={e.imagenPortadaTecnica}
-              />
-              <div className={e.portadaTecnicaTexto}>{titulo}</div>
-            </div>
+        {/* SIN BANDA DE PORTADA.
+
+            Cada técnica tuvo un rato su propia foto apaisada con el nombre
+            encima. Eran dos portadas en la misma pantalla: la de la categoría
+            arriba y otra igual unos centímetros más abajo, y la segunda le
+            quitaba fuerza a la primera en vez de añadir nada. La portada es la
+            de arriba y es una.
+
+            El título sigue siendo el enlace que abre esta técnica sola, con su
+            flecha al lado para que se vea que lleva a alguna parte. Estando ya
+            dentro de ella no lleva a ningún sitio, así que ahí es texto. */}
+        <h2 className={e.bloqueTitulo}>
+          {subcategoriaActiva ? (
+            sub.nombre
           ) : (
-            <Link href={destino} className={e.portadaTecnica}>
-              <Image
-                src={portada}
-                alt=""
-                fill
-                sizes="(max-width: 720px) 100vw, 60vw"
-                className={e.imagenPortadaTecnica}
-              />
-              <div className={e.portadaTecnicaTexto}>
-                {titulo}
-                <span className={e.chipTecnica}>
-                  {txt.catalogo.verTecnica}
-                  <Icono nombre="flecha" />
-                </span>
-              </div>
+            <Link href={destino} className={e.enlaceTitulo}>
+              {sub.nombre}
+              <Icono nombre="flecha" />
             </Link>
-          )
-        ) : subcategoriaActiva ? (
-          titulo
-        ) : (
-          <h2 className={e.bloqueTitulo}>
-            <Link href={destino}>{sub.nombre}</Link>
-          </h2>
-        )}
+          )}
+        </h2>
 
         {sub.descripcion && <p className={e.bloqueTexto}>{sub.descripcion}</p>}
 

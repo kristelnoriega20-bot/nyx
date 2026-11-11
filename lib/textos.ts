@@ -111,8 +111,6 @@ interface Textos {
     fotos: string
     /** El bloque de una técnica dentro de su categoría. */
     trabajos: string
-    /** La pastilla de la banda de portada de cada técnica. */
-    verTecnica: string
     /** Las categorías, con su foto, al final del catálogo. */
     explorarTodo: string
     explorarMas: string
@@ -329,7 +327,6 @@ const ES: Textos = {
     tecnicas: 'Lo hacemos en',
     fotos: 'fotos',
     trabajos: 'Trabajos hechos con esta técnica',
-    verTecnica: 'Ver la técnica',
     explorarTodo: 'Todo lo que hacemos',
     explorarMas: 'Y también hacemos',
     sinProductosTecnica:
@@ -568,7 +565,6 @@ const EN: Textos = {
     tecnicas: 'We make it with',
     fotos: 'photos',
     trabajos: 'Work made with this technique',
-    verTecnica: 'See the technique',
     explorarTodo: 'Everything we make',
     explorarMas: 'We also make',
     sinProductosTecnica:
