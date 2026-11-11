@@ -29,6 +29,23 @@
   background: var(--negro-4);
 }
 
+/* El hueco de un producto al que todavia no le han subido foto.
+
+   UN MARCO, NO UN AGUJERO. Siendo un rectangulo liso del mismo tono que el
+   fondo, en una rejilla de ocho productos con dos sin foto parecian dos
+   trozos que no habian cargado. Con un filete alrededor se lee como lo que
+   es: el sitio reservado para una foto que aun no esta.
+
+   Lo de verdad importante es subir la foto; esto solo hace que mientras tanto
+   no parezca una averia. */
+.fotoVacia {
+  border: 1px solid var(--linea-tenue);
+}
+
+.clara .fotoVacia {
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
 .foto img {
   position: absolute;
   inset: 0;

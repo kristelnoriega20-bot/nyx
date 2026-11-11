@@ -44,7 +44,7 @@ export default function TarjetaProducto({
 
   return (
     <article className={`${estilos.tarjeta} ${estilos[variante]} al-entrar`}>
-      <div className={estilos.foto}>
+      <div className={`${estilos.foto} ${producto.imagen ? '' : estilos.fotoVacia}`}>
         {producto.imagen ? (
           <Image
             src={producto.imagen}

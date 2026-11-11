@@ -106,6 +106,20 @@ export default async function Catalogo({
           )}
         </h1>
 
+        {/* Qué es esta página, en una línea.
+
+            Sin esto, el catálogo empezaba con el título «Catalog» y, debajo,
+            «Showing 1–8 of 8 products»: un dato de servicio donde tenía que
+            haber una frase. Quien llega de fuera no sabe todavía que NYX
+            personaliza lo que le lleves, y esa es justo la primera cosa que
+            hay que decirle. El mismo texto que ya iba en los buscadores.
+
+            Solo en el catálogo entero: dentro de una categoría manda su propia
+            descripción, que es más concreta. */}
+        {!categoriaActiva && !parametros.tecnica && (
+          <p className={e.entradilla}>{txt.catalogo.descripcion}</p>
+        )}
+
         {/* La descripción de la categoría, bajo su título. Solo cuando no hay
             una subcategoría abierta: dentro manda la de la subcategoría, que
             es más concreta, y dos párrafos seguidos diciendo casi lo mismo se
@@ -160,29 +174,36 @@ export default async function Catalogo({
               <Link
                 key={sub.nombre}
                 href={construirEnlace(parametros, { tecnica: sub.nombre, pagina: '1' }, idioma)}
-                className={e.subcategoria}
+                className={`${e.subcategoria} ${sub.fotos[0] ? '' : e.subcategoriaSoloTexto}`}
               >
-                <div className={e.subcategoriaFoto}>
-                  {sub.fotos[0] ? (
+                {/* SIN FOTO NO SE PINTA EL MARCO.
+
+                    Antes se dibujaba el recuadro igual y dentro iba el nombre
+                    de la técnica en mayúsculas, con el mismo nombre otra vez
+                    debajo. Un rectángulo vacío del tamaño de una foto, con el
+                    texto repetido: lo que más pesaba en la pantalla era el
+                    hueco. Sin marco queda una ficha de texto —el nombre y para
+                    qué sirve— que se lee bien y no promete una imagen que no
+                    está. */}
+                {sub.fotos[0] && (
+                  <div className={e.subcategoriaFoto}>
                     <Image
                       src={sub.fotos[0]}
                       alt={sub.nombre}
                       fill
                       sizes="(max-width: 720px) 50vw, 25vw"
                     />
-                  ) : (
-                    <span className={e.subcategoriaSinFoto}>{sub.nombre}</span>
-                  )}
 
-                  {/* Cuántas hay dentro. Sin esto, una subcategoría con seis
-                      ejemplos de sublimación se ve igual que una con uno, y no
-                      hay motivo para entrar. */}
-                  {sub.fotos.length > 1 && (
-                    <span className={e.subcategoriaCuantas}>
-                      {sub.fotos.length} {txt.catalogo.fotos}
-                    </span>
-                  )}
-                </div>
+                    {/* Cuántas hay dentro. Sin esto, una subcategoría con seis
+                        ejemplos de sublimación se ve igual que una con uno, y
+                        no hay motivo para entrar. */}
+                    {sub.fotos.length > 1 && (
+                      <span className={e.subcategoriaCuantas}>
+                        {sub.fotos.length} {txt.catalogo.fotos}
+                      </span>
+                    )}
+                  </div>
+                )}
                 <div className={e.subcategoriaCuerpo}>
                   <div className={e.subcategoriaNombre}>{sub.nombre}</div>
                   {sub.descripcion && (
@@ -224,12 +245,6 @@ export default async function Catalogo({
             "Sin resultados para los filtros seleccionados" aqui arriba, y el
             bloque de abajo repetia lo mismo con mas palabras: dos avisos del
             mismo vacio, separados por el buscador y la lista de categorias. */}
-        {resultado.total > 0 && (
-          <p className={e.resumen}>
-            {txt.catalogo.mostrando(desde, hasta, resultado.total)}
-          </p>
-        )}
-
         <div className={e.barra}>
           {/* Formulario GET: la búsqueda vive en la URL, sin JavaScript. */}
           <form className={e.buscador} action={ruta('/catalogo', idioma)} method="get">
@@ -249,6 +264,14 @@ export default async function Catalogo({
             </button>
           </form>
 
+          {/* El recuento, al otro extremo de la misma fila que el buscador.
+              Estaba pegado bajo el título, en el sitio donde se espera leer de
+              qué va la página; aquí es lo que es: un dato del listado. */}
+          {resultado.total > 0 && (
+            <p className={e.resumen}>
+              {txt.catalogo.mostrando(desde, hasta, resultado.total)}
+            </p>
+          )}
         </div>
 
         <div className={e.cuerpo}>

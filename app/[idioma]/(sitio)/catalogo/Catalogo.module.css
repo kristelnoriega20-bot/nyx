@@ -18,41 +18,50 @@
 .titulo {
   margin: 0;
   font: 400 clamp(30px, 5vw, 48px) / 1.05 var(--fuente-serif), Georgia, serif;
+  letter-spacing: -0.012em;
   color: var(--blanco);
 }
 
 .resumen {
-  margin: 12px 0 0;
+  margin: 0;
   font: 300 12.5px/1.7 var(--fuente-sans), sans-serif;
   color: var(--gris-suave);
+  white-space: nowrap;
 }
 
 .barra {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  align-items: center;
+  gap: 14px 24px;
+  align-items: baseline;
   justify-content: space-between;
-  margin: 32px 0 26px;
-  padding-bottom: 22px;
+  margin: 40px 0 34px;
+  padding-bottom: 20px;
   border-bottom: 1px solid var(--linea-tenue);
 }
 
 .buscador {
   display: flex;
-  gap: 8px;
+  align-items: baseline;
+  gap: 16px;
   flex: 1 1 260px;
-  max-width: 420px;
+  max-width: 460px;
 }
 
+/* Una linea, no una caja.
+   Era un rectangulo gris oscuro con borde al lado de un boton dorado macizo:
+   entre los dos eran lo primero que se veia de la pagina, por delante de los
+   productos. Un buscador tiene que estar, no que mandar. */
 .campoBusqueda {
   flex: 1;
-  font: 400 13px/1.4 var(--fuente-sans), sans-serif;
+  font: 300 14px/1.4 var(--fuente-sans), sans-serif;
   color: var(--blanco);
-  background: var(--negro-4);
-  border: 1px solid var(--linea);
-  padding: 12px 14px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--linea);
+  padding: 8px 0 10px;
   outline: none;
+  transition: border-color 0.25s ease;
 }
 
 .campoBusqueda::placeholder {
@@ -60,18 +69,23 @@
 }
 
 .campoBusqueda:focus {
-  border-color: var(--oro);
+  border-bottom-color: var(--oro);
 }
 
 .botonBuscar {
-  font: 600 11px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--negro);
-  background: var(--oro-degradado);
+  font: 400 13px/1.4 var(--fuente-sans), sans-serif;
+  color: var(--oro-claro);
+  background: none;
   border: none;
-  padding: 0 18px;
+  border-bottom: 1px solid rgba(194, 154, 69, 0.45);
+  padding: 8px 0 10px;
   cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.botonBuscar:hover {
+  color: var(--blanco);
+  border-bottom-color: var(--blanco);
 }
 
 .pestanas {
@@ -118,11 +132,11 @@
 }
 
 .tituloFiltro {
-  font: 600 10px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.2em;
+  font: 500 10px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--blanco);
-  margin-bottom: 16px;
+  color: var(--gris-suave);
+  margin-bottom: 18px;
 }
 
 .listaFiltro {
@@ -138,11 +152,15 @@
   }
 }
 
+/* Sin fondo relleno en la que esta puesta.
+   Era un bloque gris con una barra dorada: se leia como la fila marcada de
+   una hoja de calculo. Basta con que la activa este en blanco y las demas en
+   gris, que es como se distingue lo demas de la pagina. */
 .opcionFiltro {
-  font: 400 12.5px/1.2 var(--fuente-sans), sans-serif;
-  color: var(--gris-texto);
-  padding: 10px 12px;
-  border-left: 2px solid transparent;
+  font: 400 13px/1.3 var(--fuente-sans), sans-serif;
+  color: var(--gris-suave);
+  padding: 9px 0 9px 14px;
+  border-left: 1px solid transparent;
   transition: 0.2s ease;
 }
 
@@ -154,23 +172,32 @@
 }
 
 .opcionFiltro:hover {
-  color: var(--blanco);
-  background: var(--negro-4);
+  color: var(--gris-claro);
 }
 
 .opcionFiltro[data-activa='true'] {
   color: var(--blanco);
-  background: var(--negro-4);
   border-left-color: var(--oro);
 }
 
+/* DOS COLUMNAS EN EL MÓVIL.
+   Con minmax(220px) en una pantalla de 390 solo cabía una, y un catálogo de
+   doce productos eran doce pantallas de scroll. De dos en dos se ve una fila
+   entera de un vistazo, que es como se mira un catálogo. */
 .rejilla {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  /* Mas entre filas que entre columnas: las fichas ya no llevan recuadro, y
-     el nombre de un producto tiene que quedar claramente debajo de SU foto y
-     no encima de la siguiente. */
-  gap: 40px 26px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 30px 14px;
+}
+
+@media (min-width: 720px) {
+  .rejilla {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    /* Mas entre filas que entre columnas: las fichas ya no llevan recuadro, y
+       el nombre de un producto tiene que quedar claramente debajo de SU foto
+       y no encima de la siguiente. */
+    gap: 40px 26px;
+  }
 }
 
 .vacio {
@@ -287,29 +314,26 @@
    primera ocupa su sitio y las demas se van colocando al lado. */
 .rejillaSubcategorias {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 16px;
-  margin-top: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 34px 24px;
+  margin-top: 30px;
 }
 
+/* Sin recuadro, igual que las fichas de producto y las de categoria de la
+   portada. Tres rejillas con tres estilos de caja distintos era lo que hacia
+   que el catalogo pareciera hecho a trozos. */
 .subcategoria {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--linea);
-  background: rgba(255, 255, 255, 0.015);
-  overflow: hidden;
-  transition: border-color 0.2s ease, background 0.2s ease;
-}
-
-.subcategoria:hover {
-  border-color: var(--linea-oro);
-  background: rgba(201, 154, 46, 0.06);
 }
 
 .subcategoriaFoto {
   position: relative;
   aspect-ratio: 4 / 3;
-  background: var(--negro-3);
+  background: var(--negro-4);
+  /* Un borde finisimo: sin recuadro alrededor de la ficha, una foto oscura
+     sobre fondo oscuro no tenia donde acabar. */
+  border: 1px solid var(--linea-tenue);
   overflow: hidden;
 }
 
@@ -322,27 +346,30 @@
   transition: transform 0.5s var(--curva);
 }
 
-/* Sin foto la tarjeta seguiría siendo pulsable, pero un rectángulo vacío no
-   dice qué es. Se pinta el nombre dentro hasta que suban la imagen. */
-.subcategoriaSinFoto {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 10px;
-  text-align: center;
-  font: 500 11px/1.3 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--gris-suave);
+/* La ficha de una técnica a la que todavía no le han subido foto.
+
+   No lleva marco: lo que la separa de la siguiente es un filete arriba, como
+   una entrada de índice. Así una fila con unas cuantas con foto y otras sin
+   ella no parece una fila rota, sino dos clases de ficha. */
+.subcategoriaSoloTexto {
+  border-top: 1px solid var(--linea-tenue);
+  padding-top: 16px;
 }
 
 .subcategoriaCuerpo {
-  padding: 15px 16px 17px;
+  padding: 14px 0 0;
 }
 
+/* En blanco, no en dorado. Un titulo dorado sobre negro al lado de un enlace
+   dorado y un boton dorado es dorado por todas partes: deja de senalar nada.
+   El dorado se guarda para el que esta abierto. */
 .subcategoriaNombre {
   font: 400 17px/1.25 var(--fuente-serif), Georgia, serif;
+  color: var(--blanco);
+  transition: color 0.3s ease;
+}
+
+.subcategoria:hover .subcategoriaNombre {
   color: var(--oro-claro);
 }
 

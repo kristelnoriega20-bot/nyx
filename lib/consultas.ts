@@ -355,6 +355,28 @@ export interface ResultadoCatalogo {
   paginas: number
 }
 
+/**
+ * Los que tienen foto delante; los que no, al final.
+ *
+ * Un producto sin foto se pinta como un recuadro vacío, y en una rejilla de
+ * ocho con dos huecos repartidos por el medio el catálogo parece a medio
+ * cargar. Al fondo, los huecos quedan donde además son verdad: lo último que
+ * se ha dado de alta y todavía no se ha fotografiado.
+ *
+ * ORDENA LA PÁGINA, NO EL CATÁLOGO ENTERO. Los productos llegan paginados de
+ * la base, así que esto no puede subir a la primera página uno con foto que
+ * esté en la tercera. Para eso haría falta una columna en la base que dijera
+ * si tiene fotos, y no la hay. Con menos de 24 productos —que es una página—
+ * da igual; con más, cada página sale ordenada por dentro, que ya es lo que
+ * se ve de una vez.
+ *
+ * Es estable: entre dos con foto o entre dos sin ella, se respeta el orden que
+ * traían del panel.
+ */
+function conFotoPrimero(lista: ProductoVista[]): ProductoVista[] {
+  return [...lista].sort((a, b) => Number(Boolean(b.imagen)) - Number(Boolean(a.imagen)))
+}
+
 export async function obtenerCatalogo(
   filtros: FiltrosCatalogo = {},
   idioma: Idioma = IDIOMA_POR_DEFECTO
@@ -377,7 +399,7 @@ export async function obtenerCatalogo(
     }
     const desde = (pagina - 1) * porPagina
     return {
-      productos: salida.slice(desde, desde + porPagina),
+      productos: conFotoPrimero(salida.slice(desde, desde + porPagina)),
       total: salida.length,
       pagina,
       paginas: Math.max(1, Math.ceil(salida.length / porPagina)),
@@ -419,7 +441,9 @@ export async function obtenerCatalogo(
 
     const total = count ?? 0
     return {
-      productos: (data as unknown as FilaProducto[]).map((f) => aProductoVista(f, idioma)),
+      productos: conFotoPrimero(
+        (data as unknown as FilaProducto[]).map((f) => aProductoVista(f, idioma))
+      ),
       total,
       pagina,
       paginas: Math.max(1, Math.ceil(total / porPagina)),
