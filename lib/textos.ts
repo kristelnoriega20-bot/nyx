@@ -111,7 +111,7 @@ interface Textos {
     trabajos: string
     sinProductosTecnica: string
     cotizarTecnica: (tecnica: string) => string
-    mensajeTecnica: (tecnica: string, categoria: string) => string
+    mensajeTecnica: (tecnica: string, categoria: string, enlace: string) => string
     otrosTitulo: string
     otrosTexto: string
     /** El visor que abre una foto a pantalla completa. */
@@ -130,7 +130,7 @@ interface Textos {
     cotizar: string
     cotizarWhatsapp: string
     preguntarWhatsapp: string
-    mensajeWhatsapp: (nombre: string, sku: string) => string
+    mensajeWhatsapp: (nombre: string, sku: string, enlace: string) => string
     avisoArchivo: string
     masDe: (categoria: string) => string
   }
@@ -289,8 +289,9 @@ const ES: Textos = {
     sinProductosTecnica:
       'Todavía no hay productos subidos con esta técnica. Escríbenos y te enseñamos lo que hemos hecho.',
     cotizarTecnica: (tecnica) => `Cotizar algo en ${tecnica}`,
-    mensajeTecnica: (tecnica, categoria) =>
-      `Hola NYX, quiero cotizar algo en ${tecnica} (${categoria}).`,
+    mensajeTecnica: (tecnica, categoria, enlace) =>
+      `Hola NYX, quiero cotizar algo en ${tecnica} (${categoria}).
+${enlace}`,
     otrosTitulo: 'Más de esta categoría',
     otrosTexto: 'Productos de la categoría que todavía no tienen técnica asignada en el panel.',
     ampliar: 'Ver la foto más grande',
@@ -309,7 +310,9 @@ const ES: Textos = {
     cotizar: 'Cotizar con tu diseño',
     cotizarWhatsapp: 'Cotizar por WhatsApp',
     preguntarWhatsapp: 'Preguntar por WhatsApp',
-    mensajeWhatsapp: (nombre, sku) => `Hola NYX, me interesa el producto ${nombre} (${sku}).`,
+    mensajeWhatsapp: (nombre, sku, enlace) =>
+      `Hola NYX, me interesa este producto: ${nombre} (${sku}).
+${enlace}`,
     avisoArchivo:
       'Podrás adjuntar tu logotipo o diseño en el formulario. Aceptamos PNG, JPG, PDF, AI o SVG. Revisamos el arte antes de producir.',
     masDe: (categoria) => `Más de ${categoria}`,
@@ -481,8 +484,9 @@ const EN: Textos = {
     sinProductosTecnica:
       'No products uploaded under this technique yet. Write to us and we will show you what we have made.',
     cotizarTecnica: (tecnica) => `Request a quote in ${tecnica}`,
-    mensajeTecnica: (tecnica, categoria) =>
-      `Hi NYX, I would like a quote for something in ${tecnica} (${categoria}).`,
+    mensajeTecnica: (tecnica, categoria, enlace) =>
+      `Hi NYX, I would like a quote for something in ${tecnica} (${categoria}).
+${enlace}`,
     otrosTitulo: 'More from this category',
     otrosTexto: 'Products in this category that do not have a technique set in the panel yet.',
     ampliar: 'See this photo bigger',
@@ -501,7 +505,9 @@ const EN: Textos = {
     cotizar: 'Quote with your design',
     cotizarWhatsapp: 'Quote on WhatsApp',
     preguntarWhatsapp: 'Ask on WhatsApp',
-    mensajeWhatsapp: (nombre, sku) => `Hi NYX, I am interested in ${nombre} (${sku}).`,
+    mensajeWhatsapp: (nombre, sku, enlace) =>
+      `Hi NYX, I am interested in this product: ${nombre} (${sku}).
+${enlace}`,
     avisoArchivo:
       'You can attach your logo or design in the form. We accept PNG, JPG, PDF, AI or SVG. We review the artwork before producing.',
     masDe: (categoria) => `More from ${categoria}`,

@@ -10,6 +10,7 @@ import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
 import FotosTecnica from '@/componentes/sitio/FotosTecnica'
 import { ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
+import { urlCompleta } from '@/lib/sitio'
 import e from './Catalogo.module.css'
 
 export const revalidate = 300
@@ -145,7 +146,17 @@ export default async function Catalogo({
     sub: { nombre: string; descripcion: string | null; fotos: string[] },
     productos: typeof resultado.productos
   ) {
-    const mensaje = txt.catalogo.mensajeTecnica(sub.nombre, categoriaActiva?.nombre ?? '')
+    // El enlace a ESTA técnica dentro de esta categoría: el mismo sitio que
+    // se está mirando. Quien escribe desde aquí no tiene que explicar de qué
+    // estaba viendo.
+    const enlace = urlCompleta(
+      construirEnlace(parametros, { tecnica: sub.nombre, pagina: '1' }, idioma)
+    )
+    const mensaje = txt.catalogo.mensajeTecnica(
+      sub.nombre,
+      categoriaActiva?.nombre ?? '',
+      enlace
+    )
     const whatsapp = enlaceWhatsapp(contacto.whatsapp, mensaje)
 
     return (

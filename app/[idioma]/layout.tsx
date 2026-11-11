@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { CLASES_FUENTES } from '@/app/fuentes'
 import { ETIQUETA_HTML, IDIOMAS, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import '@/app/globals.css'
+import { urlDelSitio } from '@/lib/sitio'
 
 /**
  * La raíz del sitio público.
@@ -41,14 +42,13 @@ export async function generateMetadata({
   const idioma: Idioma = esIdioma(crudo) ? crudo : IDIOMA_POR_DEFECTO
 
   return {
-    // Base para resolver las imágenes de Open Graph. Vercel expone el dominio
-    // del despliegue en VERCEL_PROJECT_PRODUCTION_URL; en local vale localhost.
-    metadataBase: new URL(
-      process.env.NEXT_PUBLIC_SITIO_URL ??
-        (process.env.VERCEL_PROJECT_PRODUCTION_URL
-          ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-          : 'http://localhost:3000')
-    ),
+    // Base para resolver las imágenes de Open Graph.
+    //
+    // Sale de lib/sitio.ts, que es el mismo sitio de donde sacan su dirección
+    // los enlaces que viajan dentro de los mensajes de WhatsApp. Estaba escrito
+    // aquí a mano, y dos copias de la misma regla acaban separándose: el día
+    // que NYX ponga su dominio propio hay que cambiarlo en un solo sitio.
+    metadataBase: new URL(urlDelSitio()),
     title: { default: TITULO[idioma], template: '%s · NYX Creations' },
     description: DESCRIPCION[idioma],
     // Sin hreflang: ya no hay dos versiones que distinguir. Dejar el de

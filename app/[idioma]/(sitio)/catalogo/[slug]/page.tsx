@@ -11,6 +11,7 @@ import {
 import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
 import { IDIOMAS, ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
+import { urlCompleta } from '@/lib/sitio'
 import Galeria from './Galeria'
 import e from './Producto.module.css'
 
@@ -64,7 +65,16 @@ export default async function FichaProducto({
 
   const otros = relacionados.productos.filter((p) => p.slug !== producto.slug).slice(0, 4)
 
-  const mensajeWhatsapp = txt.producto.mensajeWhatsapp(producto.nombre, producto.sku)
+  // CON EL ENLACE DENTRO. Un mensaje que solo dice «me interesa la taza
+  // blanca» obliga a preguntar cuál, y NYX tiene varias de cada cosa. Pegada
+  // la dirección, el primer mensaje ya trae el producto exacto, y WhatsApp
+  // además enseña su foto en la vista previa.
+  const enlaceProducto = urlCompleta(ruta(`/catalogo/${producto.slug}`, idioma))
+  const mensajeWhatsapp = txt.producto.mensajeWhatsapp(
+    producto.nombre,
+    producto.sku,
+    enlaceProducto
+  )
 
   return (
     <div className={e.pagina}>
