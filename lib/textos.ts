@@ -128,6 +128,8 @@ interface Textos {
     titulo: string
     intro: string
     explorar: string
+    /** El botón de la banda de la portada. */
+    verMas: string
     coleccionAntetitulo: string
     coleccionTitulo: string
     piezasAntetitulo: string
@@ -338,6 +340,7 @@ ${enlace}`,
     intro:
       'Un rincón lleno de creatividad, accesorios originales y detalles pequeños impresos en 3D.',
     explorar: 'Ver la colección',
+    verMas: 'Ver más',
     coleccionAntetitulo: 'La colección',
     coleccionTitulo: 'Qué sale de la impresora',
     piezasAntetitulo: 'Todas las piezas',
@@ -569,6 +572,7 @@ ${enlace}`,
     intro:
       'A corner full of creativity, original accessories and small details printed in 3D.',
     explorar: 'See the collection',
+    verMas: 'See more',
     coleccionAntetitulo: 'The collection',
     coleccionTitulo: 'What comes off the printer',
     piezasAntetitulo: 'Every piece',

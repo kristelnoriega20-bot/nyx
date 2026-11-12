@@ -17,6 +17,7 @@ import { textos } from '@/lib/textos'
 import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
 import Servicios from '@/componentes/sitio/Servicios'
 import Faq from '@/componentes/sitio/Faq'
+import Icono from '@/componentes/sitio/Icono'
 import s from '@/componentes/sitio/Secciones.module.css'
 
 // El contenido puede cambiar desde el panel: se revalida cada 5 minutos en
@@ -55,6 +56,30 @@ const FOTOS_PORTADA = [
   { clave: 'hero-2', src: '/assets/bottle-create.jpeg', alt: 'Termo personalizado NYX' },
   { clave: 'hero-3', src: '/assets/kit-blue.jpeg', alt: 'Kit corporativo NYX' },
 ]
+
+/** El identificador de My 3D Corner en la base. El mismo que en su página. */
+const SLUG_RINCON = 'my-3d-corner'
+
+/**
+ * LAS CATEGORÍAS QUE NO SALEN EN LA CUADRÍCULA DE LA PORTADA.
+ *
+ * Las tres son 3D y las tres viven dentro de My 3D Corner:
+ *
+ *   · `my-3d-corner` tiene ahora su propia banda ahí abajo —título grande,
+ *     foto de portada y «Ver más»—. Una ficha del mismo tamaño que las gorras,
+ *     en la fila de las gorras, no es sitio para la sección que tiene su
+ *     propio enlace en el menú y su propia página.
+ *   · `mostrador-unas` y `llaveros-qr` ya están escritas como técnicas
+ *     DENTRO de My 3D Corner —«3D Nail Display Holder» y «QR keychains»—, así
+ *     que en la cuadrícula salían dos veces: como categoría suelta y otra vez
+ *     dentro del rincón.
+ *
+ * SOLO AFECTA A ESTA CUADRÍCULA. En el catálogo, en el pie y en la lista de
+ * servicios las tres siguen saliendo, porque siguen existiendo y sus productos
+ * también. Para quitar una categoría de TODO el sitio está su interruptor de
+ * Visibility en /panel/categorias, que es de NYX y no de este archivo.
+ */
+const FUERA_DE_LA_CUADRICULA = new Set([SLUG_RINCON, 'mostrador-unas', 'llaveros-qr'])
 
 /** Busca un hueco concreto; si no está en la base, devuelve el valor de siempre. */
 function media(
@@ -108,6 +133,17 @@ export default async function Portada({
   // la misma lista que ya se escribe por categoría, vuelta del revés: ahí dice
   // "en tazas hacemos sublimación" y aquí "la sublimación se puede en tazas".
   const servicios = aServicios(categorias)
+
+  // MY 3D CORNER: fuera de la cuadrícula y con banda propia debajo.
+  const rincon = categorias.find((c) => c.slug === SLUG_RINCON) ?? null
+  const categoriasCuadricula = categorias.filter((c) => !FUERA_DE_LA_CUADRICULA.has(c.slug))
+
+  // La foto de la banda: la portada de la categoría si está puesta en el panel
+  // y, si no, la primera foto que tenga alguna de sus técnicas. Sin ninguna, la
+  // banda se queda en negro con su título, que se sostiene de pie; un recuadro
+  // gris en mitad de la portada, no.
+  const portadaRincon =
+    rincon?.imagen ?? rincon?.subcategorias.flatMap((sub) => sub.fotos).find(Boolean) ?? null
 
   const etiquetasEmpresa = (empresas.etiquetas ?? '')
     .split(',')
@@ -179,7 +215,7 @@ export default async function Portada({
           </div>
 
           <div className={s.rejillaCategorias}>
-            {categorias.map((c) => (
+            {categoriasCuadricula.map((c) => (
               <Link
                 key={c.slug}
                 href={ruta(`/catalogo?categoria=${c.slug}`, idioma)}
@@ -228,6 +264,57 @@ export default async function Portada({
           </div>
         </div>
       </section>
+
+      {/* ----------------------------------------------------- My 3D Corner */}
+      {/* UNA BANDA, NO UNA FICHA MÁS.
+
+          My 3D Corner era una categoría más de la cuadrícula de arriba: la
+          misma foto del mismo tamaño que las camisetas, con su nombre debajo.
+          Pero no es una categoría más —tiene su enlace en el menú y su propia
+          página— y, puesta en fila con las otras doce, se perdía.
+
+          Ahora es una banda de ancho completo con la foto de portada detrás,
+          el nombre en grande y una sola salida: «Ver más». Va aquí, pegada a
+          la cuadrícula, porque es donde estaba su ficha: quien la buscaba ahí
+          la sigue encontrando ahí, pero ahora ocupa lo que es.
+
+          TODO SALE DE LA BASE —el nombre, el texto, la foto y las técnicas—,
+          así que se cambia desde /panel/categorias como cualquier otra. */}
+      {rincon && (
+        <section className={s.rincon3d} id="my-3d-corner">
+          {portadaRincon && (
+            <div className={s.rincon3dFondo}>
+              <Image src={portadaRincon} alt="" fill sizes="100vw" />
+            </div>
+          )}
+          <div className={s.rincon3dVelo} />
+
+          <div className="contenedor">
+            <div className={`${s.rincon3dContenido} al-entrar`}>
+              <span className={`antetitulo ${s.rincon3dEtiqueta}`}>{t.rincon.titulo}</span>
+              <h2 className={`titulo-firma ${s.rincon3dTitulo}`}>{rincon.nombre}</h2>
+              <p className={s.rincon3dTexto}>{rincon.descripcion ?? t.rincon.intro}</p>
+
+              {/* Las técnicas del rincón, la misma línea que llevaba su ficha
+                  en la cuadrícula. Es lo que contesta «¿y qué hay ahí dentro?»
+                  antes de pulsar. */}
+              {rincon.subcategorias.length > 0 && (
+                <p className={s.rincon3dTecnicas}>
+                  {rincon.subcategorias.map((sub) => sub.nombre).join(' · ')}
+                </p>
+              )}
+
+              <Link
+                href={ruta('/my-3d-corner', idioma)}
+                className={`boton-oro boton-grande ${s.rincon3dBoton}`}
+              >
+                {t.rincon.verMas}
+                <Icono nombre="flecha" />
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* -------------------------------------------------------- Servicios */}
       {/* Entre las categorías y los destacados a propósito: arriba se ve QUÉ
