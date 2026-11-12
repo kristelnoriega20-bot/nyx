@@ -20,20 +20,37 @@
   }
 }
 
-/* LAS DOS PORTADAS ESTÁN PUESTAS A LA VEZ, una encima de otra, y lo que
-   cambia es la opacidad. Por eso no hay ni un parpadeo al cambiar: la de
-   debajo ya está cargada y pintada antes de que le toque salir. */
+/* LAS DOS PORTADAS ESTÁN PUESTAS A LA VEZ, en fila, y lo que cambia es
+   dónde está cada una. Por eso no hay ni un parpadeo al cambiar: la que entra
+   ya está cargada y pintada, esperando fuera del encuadre.
+
+   TODO VIAJA HACIA LA DERECHA. La que se ve está en su sitio; las que esperan
+   están a la izquierda, fuera de la pantalla. Al cambiar, la que estaba se va
+   por la derecha y la nueva entra por la izquierda detrás de ella. Si la que
+   entra viniera del otro lado, las dos se cruzarían en mitad de la pantalla y
+   eso ya no se lee como un deslizamiento, sino como un barajeo.
+
+   El recorte lo pone .hero, que tiene overflow hidden: lo que está fuera
+   de sitio está fuera de la vista. */
 .heroFondo {
   position: absolute;
   inset: 0;
   display: grid;
   grid-template-columns: 1fr;
-  opacity: 0;
-  transition: opacity 0.5s var(--curva);
+  /* El sitio de espera, a la izquierda. SIN TRANSICIÓN a propósito: es la
+     posición a la que se devuelve de golpe la que acaba de salir, ya fuera de
+     la pantalla. Con transición se la vería cruzar de vuelta. */
+  transform: translateX(-100%);
 }
 
-.heroFondoActivo {
-  opacity: 1;
+.heroFondoActiva {
+  transform: translateX(0);
+  transition: transform 0.8s var(--curva);
+}
+
+.heroFondoSaliendo {
+  transform: translateX(100%);
+  transition: transform 0.8s var(--curva);
 }
 
 @media (min-width: 720px) {
@@ -60,7 +77,40 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: nyxZoomOut 3s var(--curva) both;
+}
+
+/* EL ZOOM LENTO, MIENTRAS LA PORTADA ESTÁ PUESTA.
+
+   Dura 2,2 de los 3 segundos del turno: entra moviéndose y se queda quieta
+   los últimos ocho décimas, que es cuando de verdad se lee el titular. Una
+   foto que no para de moverse hasta el momento en que se va no deja leer
+   nada.
+
+   VA EN LA CLASE Y NO EN LA FOTO porque así arranca sola cada vez: el
+   navegador reinicia una animación cuando aparece, y la clase aparece cada
+   vez que a esa portada le toca el turno. La de salida la lleva también, para
+   que la foto no pegue un salto de vuelta a su tamaño justo mientras se está
+   yendo.
+
+   Un 7 % en tres segundos no se ve moverse si uno lo mira: se nota en que la
+   portada parece viva. Más que eso y se ve el truco. */
+.heroFondoActiva .heroImagen img,
+.heroFondoSaliendo .heroImagen img {
+  /* A VELOCIDAD CONSTANTE, no con la curva del resto del sitio. La curva de
+     NYX arranca rápido y frena, que es lo que hace que un botón se sienta
+     bien; aquí se comía los 2,2 segundos en el primer medio y el resto era
+     una foto quieta fingiendo moverse. Lineal, el acercamiento se reparte
+     entero y es el que se ve de fondo en el cine. */
+  animation: nyxAcercar 2.2s linear both;
+}
+
+@keyframes nyxAcercar {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
 }
 
 .heroVelo {
@@ -129,9 +179,26 @@
 }
 
 /* El texto entra cada vez que cambia la portada. React lo remonta —lleva una
-   `key`— y con el montaje vuelve a arrancar la animación. */
+   `key`— y con el montaje vuelve a arrancar la animación.
+
+   ENTRA POR LA IZQUIERDA, en el mismo sentido que las fotos de detrás. Antes
+   subía desde abajo, y con el fondo deslizándose hacia un lado y el texto
+   viniendo del otro la portada entera parecía descoyuntada. Son menos píxeles
+   que los del fondo porque el texto se lee y la foto se mira: un titular que
+   recorre media pantalla no se empieza a leer hasta que para. */
 .heroTexto {
-  animation: nyxRise 0.5s var(--curva) both;
+  animation: nyxEntraDeLaIzquierda 0.65s var(--curva) both;
+}
+
+@keyframes nyxEntraDeLaIzquierda {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* --- Los puntos para cambiar de portada a mano ---------------------------
