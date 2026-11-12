@@ -117,8 +117,6 @@ interface Textos {
     sinProductosTecnica: string
     cotizarTecnica: (tecnica: string) => string
     mensajeTecnica: (tecnica: string, categoria: string, enlace: string) => string
-    otrosTitulo: string
-    otrosTexto: string
     /** El visor que abre una foto a pantalla completa. */
     ampliar: string
     cerrarFoto: string
@@ -335,8 +333,6 @@ const ES: Textos = {
     mensajeTecnica: (tecnica, categoria, enlace) =>
       `Hola NYX, quiero cotizar algo en ${tecnica} (${categoria}).
 ${enlace}`,
-    otrosTitulo: 'Más de esta categoría',
-    otrosTexto: 'Productos de la categoría que todavía no tienen técnica asignada en el panel.',
     ampliar: 'Ver la foto más grande',
     cerrarFoto: 'Cerrar',
     fotoAnterior: 'Foto anterior',
@@ -573,8 +569,6 @@ const EN: Textos = {
     mensajeTecnica: (tecnica, categoria, enlace) =>
       `Hi NYX, I would like a quote for something in ${tecnica} (${categoria}).
 ${enlace}`,
-    otrosTitulo: 'More from this category',
-    otrosTexto: 'Products in this category that do not have a technique set in the panel yet.',
     ampliar: 'See this photo bigger',
     cerrarFoto: 'Close',
     fotoAnterior: 'Previous photo',

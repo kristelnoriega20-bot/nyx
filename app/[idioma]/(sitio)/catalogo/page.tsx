@@ -170,13 +170,15 @@ export default async function Catalogo({
     productos: resultado.productos.filter((p) => igual(p.tecnica, sub.nombre)),
   }))
 
-  const repartidos = new Set(secciones.flatMap((s) => s.productos.map((p) => p.id)))
-
-  // Los que no cayeron en ninguna técnica: o no la tienen escrita en el panel,
-  // o la tienen escrita de una forma que no coincide con ninguna subcategoría.
-  // Van en un bloque al final en vez de desaparecer de la página.
-  const sueltos = resultado.productos.filter((p) => !repartidos.has(p.id))
-
+  // AQUÍ HABÍA UN BLOQUE «MÁS DE ESTA CATEGORÍA» con los productos que no caían
+  // en ninguna técnica. Se quita: le contaba al cliente un problema que no es
+  // suyo —decía literalmente que al producto le falta la técnica «en el
+  // panel»— y lo ponía en el mismo sitio donde debería ir lo bueno.
+  //
+  // El producto que no cuadre con ninguna técnica de su categoría ya no sale en
+  // la página de esa categoría. Sigue estando en el catálogo entero y en el
+  // buscador, y vuelve a su sitio en cuanto su técnica coincida con una de las
+  // de la categoría.
   const porTecnicas = Boolean(categoriaActiva) && secciones.length > 0
 
   const desde = resultado.total === 0 ? 0 : (resultado.pagina - 1) * porPagina + 1
@@ -478,26 +480,7 @@ export default async function Catalogo({
                 </Link>
               </Estado>
             ) : porTecnicas ? (
-              <>
-                {secciones.map(({ sub, productos }) => bloqueTecnica(sub, productos))}
-
-                {sueltos.length > 0 && (
-                  <section className={e.bloqueTecnica}>
-                    <h2 className={e.bloqueTitulo}>{txt.catalogo.otrosTitulo}</h2>
-                    <p className={e.bloqueTexto}>{txt.catalogo.otrosTexto}</p>
-                    <div className={e.rejilla}>
-                      {sueltos.map((p) => (
-                        <TarjetaProducto
-                          key={p.id}
-                          producto={p}
-                          variante="oscura"
-                          idioma={idioma}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                )}
-              </>
+              <>{secciones.map(({ sub, productos }) => bloqueTecnica(sub, productos))}</>
             ) : (
               <>
                 <div className={e.rejilla}>
