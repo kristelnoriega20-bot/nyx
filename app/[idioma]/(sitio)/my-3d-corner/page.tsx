@@ -147,17 +147,22 @@ export default async function RincónTresD({
         </div>
       </header>
 
-      {/* -------------------------------------------------------- Colección */}
-      <section id="coleccion" className={`contenedor ${e.coleccion}`}>
-        <div className={e.encabezado}>
-          <span className="antetitulo">{txt.rincon.coleccionAntetitulo}</span>
-          <h2 className="titulo-seccion">{txt.rincon.coleccionTitulo}</h2>
-        </div>
+      {/* -------------------------------------------------------- Colección
+          SIN GRUPOS, SIN SECCIÓN. Antes el título salía igual y debajo ponía
+          «todavía no hay grupos en esta sección; se crean desde el panel»:
+          una frase sobre el panel de NYX puesta delante de un cliente. Y un
+          titular con una disculpa debajo es peor que no estar.
 
-        {grupos.length === 0 ? (
-          <p className={e.sinGrupos}>{txt.rincon.sinGrupos}</p>
-        ) : (
-          grupos.map((grupo, indice) => {
+          Lo de abajo —«El rincón, en orden»— no depende de los grupos y se
+          sigue viendo, con su invitación a cotizar. */}
+      {grupos.length > 0 && (
+        <section id="coleccion" className={`contenedor ${e.coleccion}`}>
+          <div className={e.encabezado}>
+            <span className="antetitulo">{txt.rincon.coleccionAntetitulo}</span>
+            <h2 className="titulo-seccion">{txt.rincon.coleccionTitulo}</h2>
+          </div>
+
+          {grupos.map((grupo, indice) => {
             const suyos = productos.filter(
               (p) =>
                 (p.tecnica ?? '').trim().toLowerCase() === grupo.nombre.trim().toLowerCase()
@@ -196,18 +201,21 @@ export default async function RincónTresD({
                   </a>
                 </div>
 
-                <div className={e.fotosGrupo}>
-                  {grupo.fotos.length > 0 ? (
+                {/* Sin fotos no se escribe nada en su lugar: decía «todavía no
+                    hay fotos de este grupo», que es un parte de trabajo
+                    pendiente, no algo que el cliente haya venido a leer. El
+                    grupo se queda con su nombre, su texto y su botón de
+                    cotizar. */}
+                {grupo.fotos.length > 0 && (
+                  <div className={e.fotosGrupo}>
                     <FotosTecnica
                       fotos={grupo.fotos}
                       nombre={grupo.nombre}
                       whatsapp={enlaceWhatsapp(contacto.whatsapp, mensajeGrupo)}
                       idioma={idioma}
                     />
-                  ) : (
-                    <p className={e.sinFotosGrupo}>{txt.rincon.sinFotos}</p>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 {suyos.length > 0 && (
                   <div className={e.productosGrupo}>
@@ -223,9 +231,9 @@ export default async function RincónTresD({
                 )}
               </article>
             )
-          })
-        )}
-      </section>
+          })}
+        </section>
+      )}
 
       {/* ------------------------------------------------------- Cuadrícula */}
       <section className={`contenedor ${e.cuadricula}`}>

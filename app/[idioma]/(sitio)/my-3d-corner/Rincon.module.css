@@ -159,12 +159,6 @@
   text-wrap: pretty;
 }
 
-.sinFotosGrupo {
-  margin: 0;
-  font: 400 13px/1.75 var(--fuente-sans), sans-serif;
-  color: var(--gris-suave);
-}
-
 /* Los productos de ese grupo, si los hay, debajo de las dos columnas. */
 .productosGrupo {
   grid-column: 1 / -1;
@@ -179,12 +173,6 @@
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 36px 22px;
   }
-}
-
-.sinGrupos {
-  margin: 0;
-  font: 400 14px/1.8 var(--fuente-sans), sans-serif;
-  color: var(--gris-texto);
 }
 
 /* --- La cuadrícula del final ---------------------------------------------- */

@@ -264,17 +264,6 @@
   transform: scale(1.04);
 }
 
-/* Un servicio sin fotos deja un hueco, y un hueco negro parece un error de
-   carga. El recuadro de raya partida dice "aquí no hay nada todavía". */
-.sinFotos {
-  margin: 22px 0 0;
-  padding: 18px 20px;
-  border: 1px dashed var(--linea-tenue);
-  border-radius: var(--radio);
-  font: 300 13px/1.7 var(--fuente-sans), sans-serif;
-  color: var(--gris-suave);
-}
-
 /* --- El pie de la ficha -------------------------------------------------- */
 
 /* Dónde se puede hacer, a la izquierda; a dónde se va para verlo todo, a la

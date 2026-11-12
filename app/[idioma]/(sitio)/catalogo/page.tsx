@@ -230,14 +230,22 @@ export default async function Catalogo({
 
         {sub.descripcion && <p className={e.bloqueTexto}>{sub.descripcion}</p>}
 
-        {productos.length > 0 ? (
+        {/* SIN AVISO CUANDO NO HAY PRODUCTOS.
+
+            Decía «todavía no hay productos subidos con esta técnica,
+            escríbenos y te enseñamos lo que hemos hecho». Dos cosas malas en
+            una frase: le cuenta al cliente lo que falta por hacer por dentro
+            —«subidos»—, y lo hace en el hueco donde él esperaba ver trabajo.
+
+            No hace falta nada en su lugar. Debajo siguen las fotos de trabajos
+            hechos con la técnica y el botón dorado de cotizar, que es
+            exactamente lo que aquella frase pedía que hicieras. */}
+        {productos.length > 0 && (
           <div className={e.rejilla}>
             {productos.map((p) => (
               <TarjetaProducto key={p.id} producto={p} variante="oscura" idioma={idioma} />
             ))}
           </div>
-        ) : (
-          <p className={e.sinProductos}>{txt.catalogo.sinProductosTecnica}</p>
         )}
 
         {sub.fotos.length > 0 && (

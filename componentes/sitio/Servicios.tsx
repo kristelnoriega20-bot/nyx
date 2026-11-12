@@ -138,7 +138,12 @@ export default function Servicios({ servicios, idioma }: Props) {
           {servicio.descripcion && <p className={s.descripcion}>{servicio.descripcion}</p>}
         </header>
 
-        {fotos.length > 0 ? (
+        {/* Un servicio sin ninguna foto no dice nada en su lugar. Decía
+            «todavía no hay fotos de esta técnica, escríbenos y te enseñamos
+            trabajos», y eso es contarle al cliente lo que falta por subir.
+            La ficha se queda con su texto y su botón, que es con lo que se
+            sigue adelante. */}
+        {fotos.length > 0 && (
           <div className={s.fotos}>
             {fotos.map((url, i) => (
               <div key={url} className={s.foto} style={{ animationDelay: `${i * 0.06}s` }}>
@@ -151,10 +156,6 @@ export default function Servicios({ servicios, idioma }: Props) {
               </div>
             ))}
           </div>
-        ) : (
-          // Un servicio sin ninguna foto ni categoría detrás. Mejor decirlo que
-          // dejar un hueco: el hueco parece un error de carga.
-          <p className={s.sinFotos}>{t.servicios.sinFotos}</p>
         )}
 
         <footer className={s.pie}>

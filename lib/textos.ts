@@ -87,7 +87,6 @@ interface Textos {
     nota: string
     disponibleEn: string
     ver: (servicio: string) => string
-    sinFotos: string
   }
   catalogo: {
     titulo: string
@@ -114,7 +113,6 @@ interface Textos {
     /** Las categorías, con su foto, al final del catálogo. */
     explorarTodo: string
     explorarMas: string
-    sinProductosTecnica: string
     cotizarTecnica: (tecnica: string) => string
     mensajeTecnica: (tecnica: string, categoria: string, enlace: string) => string
     /** El visor que abre una foto a pantalla completa. */
@@ -135,8 +133,6 @@ interface Textos {
     piezasAntetitulo: string
     piezasTitulo: string
     piezasNota: string
-    sinGrupos: string
-    sinFotos: string
     sinPiezasTitulo: string
     sinPiezasTexto: string
     mensajeWhatsapp: (enlace: string) => string
@@ -300,7 +296,6 @@ const ES: Textos = {
     nota: 'Estas son las técnicas con las que trabajamos. Toca una para leer qué es, ver trabajos hechos con ella y en qué productos se puede aplicar.',
     disponibleEn: 'Se puede en',
     ver: (servicio) => `Ver todo en ${servicio}`,
-    sinFotos: 'Todavía no hay fotos de esta técnica. Escríbenos y te enseñamos trabajos.',
   },
   catalogo: {
     titulo: 'Catálogo',
@@ -327,8 +322,6 @@ const ES: Textos = {
     trabajos: 'Trabajos hechos con esta técnica',
     explorarTodo: 'Todo lo que hacemos',
     explorarMas: 'Y también hacemos',
-    sinProductosTecnica:
-      'Todavía no hay productos subidos con esta técnica. Escríbenos y te enseñamos lo que hemos hecho.',
     cotizarTecnica: (tecnica) => `Cotizar algo en ${tecnica}`,
     mensajeTecnica: (tecnica, categoria, enlace) =>
       `Hola NYX, quiero cotizar algo en ${tecnica} (${categoria}).
@@ -351,11 +344,9 @@ ${enlace}`,
     piezasTitulo: 'El rincón, en orden',
     piezasNota:
       'Lo mismo de arriba, puesto en cuadrícula. Pulsa cualquiera para ver su ficha, sus fotos y pedir precio.',
-    sinGrupos: 'Todavía no hay grupos en esta sección. Se crean desde el panel.',
-    sinFotos: 'Todavía no hay fotos de este grupo.',
     sinPiezasTitulo: 'Las piezas se cotizan una a una',
     sinPiezasTexto:
-      'Esta sección todavía no tiene productos subidos con precio y ficha. Cuéntanos qué pieza quieres —una figura, un llavero, un soporte— y te decimos si podemos imprimirla.',
+      'Cuéntanos qué pieza quieres —una figura, un llavero, un soporte— y te decimos si podemos imprimirla y cuánto cuesta.',
     mensajeWhatsapp: (enlace) =>
       `Hola NYX, me interesa My 3D Corner.\n${enlace}`,
   },
@@ -536,7 +527,6 @@ const EN: Textos = {
     nota: 'These are the techniques we work with. Pick one to read what it is, see work made with it and find which products it goes on.',
     disponibleEn: 'Available on',
     ver: (servicio) => `See everything in ${servicio}`,
-    sinFotos: 'No photos of this technique yet. Write to us and we will show you our work.',
   },
   catalogo: {
     titulo: 'Catalog',
@@ -563,8 +553,6 @@ const EN: Textos = {
     trabajos: 'Work made with this technique',
     explorarTodo: 'Everything we make',
     explorarMas: 'We also make',
-    sinProductosTecnica:
-      'No products uploaded under this technique yet. Write to us and we will show you what we have made.',
     cotizarTecnica: (tecnica) => `Request a quote in ${tecnica}`,
     mensajeTecnica: (tecnica, categoria, enlace) =>
       `Hi NYX, I would like a quote for something in ${tecnica} (${categoria}).
@@ -587,11 +575,9 @@ ${enlace}`,
     piezasTitulo: 'The corner, in order',
     piezasNota:
       'The same things above, laid out in a grid. Open any of them for its page, its photos and a price.',
-    sinGrupos: 'There are no groups in this section yet. They are created from the panel.',
-    sinFotos: 'No photos of this group yet.',
     sinPiezasTitulo: 'Every piece is quoted on its own',
     sinPiezasTexto:
-      'This section does not have products uploaded with their own page yet. Tell us which piece you want — a figure, a keychain, a stand — and we will tell you if we can print it.',
+      'Tell us which piece you want — a figure, a keychain, a stand — and we will tell you if we can print it and what it costs.',
     mensajeWhatsapp: (enlace) =>
       `Hi NYX, I am interested in My 3D Corner.\n${enlace}`,
   },

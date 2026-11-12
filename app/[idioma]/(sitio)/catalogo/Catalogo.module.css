@@ -394,15 +394,6 @@
   margin-top: 26px;
 }
 
-/* Una tecnica que todavia no tiene ningun producto subido. Se dice, no se
-   deja el hueco: el hueco parece un error de carga. */
-.sinProductos {
-  margin: 22px 0 0;
-  max-width: 60ch;
-  font: 300 13px/1.8 var(--fuente-sans), sans-serif;
-  color: var(--gris-suave);
-}
-
 /* "Trabajos hechos con esta tecnica", encima de las fotos.
 
    Sin este rotulo, debajo de una fila de productos con su nombre aparecia
