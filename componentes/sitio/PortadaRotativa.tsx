@@ -24,12 +24,19 @@ export interface Diapositiva {
 /**
  * Cada cuánto cambia sola.
  *
- * Cuatro segundos y medio. Eran siete, y siete segundos mirando lo mismo es
- * tiempo de sobra para decidir que la portada no se mueve e irse. Por debajo
- * de cuatro ya no da tiempo a leer el titular entero, que es lo único que
- * esta sección tiene que conseguir.
+ * Tres segundos, que es lo que pidió NYX. Empezó en siete, pasó por cuatro y
+ * medio y se quedó aquí.
+ *
+ * A este ritmo la portada se lee de un vistazo y no de una lectura: da para
+ * el titular, no para el titular y las tres frases de abajo. Es una decisión
+ * tomada a sabiendas —la portada tiene que enseñar que hay dos cosas, no
+ * contarlas enteras—, y quien quiera pararse tiene las barritas de abajo y
+ * el propio ratón, que para el turno en cuanto entra.
+ *
+ * Por eso el fundido también se acorta: medio segundo de los tres. Con los
+ * 0,7 de antes, una cuarta parte del turno era una portada a medio pintar.
  */
-const CADA = 4500
+const CADA = 3000
 
 interface Props {
   diapositivas: Diapositiva[]
@@ -40,7 +47,7 @@ interface Props {
  * LA PORTADA, QUE AHORA SON DOS.
  *
  * La de siempre y la de regalos de Navidad para empresas, cambiando sola cada
- * cuatro segundos y medio.
+ * tres segundos.
  *
  * TRES DECISIONES QUE NO SE VEN PERO SE NOTAN:
  *
