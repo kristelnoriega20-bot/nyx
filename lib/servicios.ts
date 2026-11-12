@@ -20,6 +20,16 @@ export interface ServicioVista {
   fotos: string[]
   /** En qué categorías se ofrece. Sale como enlaces bajo las fotos. */
   categorias: { slug: string; nombre: string }[]
+  /**
+   * Si hay algún producto publicado con esta técnica.
+   *
+   * Cuando no lo hay, la ficha se queda sin el botón de "ver todo lo que
+   * hacemos en X" y sin los enlaces a las categorías, porque los dos llevan a
+   * un catálogo filtrado que contestaría "no encontramos nada". La técnica se
+   * sigue enseñando entera —su nombre, su texto y sus fotos—, que es lo que
+   * se vino a ver; lo que no se enseña es una puerta cerrada.
+   */
+  hayProductos: boolean
 }
 
 /** Para comparar "Sublimation", "sublimation " y "SUBLIMATION" como lo mismo. */
@@ -41,7 +51,15 @@ function clave(nombre: string): string {
  * pero entonces el orden lo decidiría un cálculo y no se podría cambiar desde
  * ningún sitio. Así, mover una categoría en el panel mueve sus servicios.
  */
-export function aServicios(categorias: CategoriaVista[]): ServicioVista[] {
+export function aServicios(
+  categorias: CategoriaVista[],
+  /**
+   * Las técnicas que tienen algún producto, en minúsculas. Sin esto —o con
+   * null, que es lo que devuelve la consulta cuando falla— todos los servicios
+   * se dan por buenos y se comportan como siempre.
+   */
+  conProductos?: Set<string> | null
+): ServicioVista[] {
   const porClave = new Map<string, ServicioVista>()
   // Las fotos se repiten entre subcategorías con el mismo nombre; el Set evita
   // enseñar dos veces la misma taza.
@@ -55,7 +73,13 @@ export function aServicios(categorias: CategoriaVista[]): ServicioVista[] {
       let servicio = porClave.get(k)
 
       if (!servicio) {
-        servicio = { nombre: sub.nombre.trim(), descripcion: null, fotos: [], categorias: [] }
+        servicio = {
+          nombre: sub.nombre.trim(),
+          descripcion: null,
+          fotos: [],
+          categorias: [],
+          hayProductos: !conProductos || conProductos.has(k),
+        }
         porClave.set(k, servicio)
         fotosVistas.set(k, new Set())
       }

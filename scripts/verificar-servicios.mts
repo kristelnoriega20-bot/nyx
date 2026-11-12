@@ -208,5 +208,48 @@ comprobar(
   aServicios([categoria('a', 'A', '/a.jpg', [])]).length === 0
 )
 
+// ---------------------------------------------------------------------------
+console.log('\nQué técnicas tienen productos')
+// ---------------------------------------------------------------------------
+
+{
+  const cats = [categoria('a', 'A', '/a.jpg', [sub('DTF printing'), sub('NFC')])]
+
+  comprobar(
+    'sin la lista, todos los servicios se dan por buenos',
+    aServicios(cats).every((s) => s.hayProductos)
+  )
+
+  comprobar(
+    'con la consulta caída (null), también',
+    aServicios(cats, null).every((s) => s.hayProductos)
+  )
+
+  const unaSola = aServicios(cats, new Set(['dtf printing']))
+
+  comprobar(
+    'la técnica que tiene productos lo dice',
+    unaSola.find((s) => s.nombre === 'DTF printing')?.hayProductos === true
+  )
+
+  comprobar(
+    'la que no los tiene, también lo dice',
+    unaSola.find((s) => s.nombre === 'NFC')?.hayProductos === false
+  )
+
+  comprobar(
+    'se compara sin mayúsculas ni espacios de sobra',
+    aServicios(
+      [categoria('a', 'A', '/a.jpg', [sub('  Sublimation ')])],
+      new Set(['sublimation'])
+    )[0]?.hayProductos === true
+  )
+
+  comprobar(
+    'una lista vacía deja a todos sin productos',
+    aServicios(cats, new Set()).every((s) => !s.hayProductos)
+  )
+}
+
 console.log(fallos === 0 ? '\nTodo correcto.\n' : `\n${fallos} comprobacion(es) fallan.\n`)
 process.exit(fallos === 0 ? 0 : 1)

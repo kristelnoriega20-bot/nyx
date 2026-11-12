@@ -158,35 +158,49 @@ export default function Servicios({ servicios, idioma }: Props) {
           </div>
         )}
 
-        <footer className={s.pie}>
-          {servicio.categorias.length > 0 && (
-            <p className={s.categorias}>
-              {t.servicios.disponibleEn}{' '}
-              {servicio.categorias.map((c, i) => (
-                <span key={c.slug}>
-                  {i > 0 && <span className={s.separador}> · </span>}
-                  <Link
-                    href={ruta(
-                      `/catalogo?categoria=${c.slug}&tecnica=${encodeURIComponent(servicio.nombre)}`,
-                      idioma
-                    )}
-                    className={s.categoriaEnlace}
-                  >
-                    {c.nombre}
-                  </Link>
-                </span>
-              ))}
-            </p>
-          )}
+        {/* EL PIE SOLO SALE SI LLEVA A ALGUNA PARTE.
 
-          <Link
-            href={ruta(`/catalogo?tecnica=${encodeURIComponent(servicio.nombre)}`, idioma)}
-            className={`boton-linea boton-chico ${s.enlaceVer}`}
-          >
-            {t.servicios.ver(servicio.nombre)}
-            <Icono nombre="flecha" />
-          </Link>
-        </footer>
+            Las dos cosas que hay aquí —en qué categorías se hace y el botón de
+            "ver todo lo que hacemos en X"— llevan al catálogo filtrado por
+            esta técnica. Mientras no haya ni un producto con ella, las dos
+            llevan a la misma pantalla: "no encontramos nada con esos filtros".
+
+            Un botón que no lleva a ninguna parte es peor que no tener botón:
+            el que lo pulsa se lleva la impresión de que la web está rota, no
+            de que esa técnica todavía no tiene fotos subidas. La técnica sigue
+            entera arriba —su nombre, su texto y sus fotos—, que es lo que se
+            vino a ver. */}
+        {servicio.hayProductos && (
+          <footer className={s.pie}>
+            {servicio.categorias.length > 0 && (
+              <p className={s.categorias}>
+                {t.servicios.disponibleEn}{' '}
+                {servicio.categorias.map((c, i) => (
+                  <span key={c.slug}>
+                    {i > 0 && <span className={s.separador}> · </span>}
+                    <Link
+                      href={ruta(
+                        `/catalogo?categoria=${c.slug}&tecnica=${encodeURIComponent(servicio.nombre)}`,
+                        idioma
+                      )}
+                      className={s.categoriaEnlace}
+                    >
+                      {c.nombre}
+                    </Link>
+                  </span>
+                ))}
+              </p>
+            )}
+
+            <Link
+              href={ruta(`/catalogo?tecnica=${encodeURIComponent(servicio.nombre)}`, idioma)}
+              className={`boton-linea boton-chico ${s.enlaceVer}`}
+            >
+              {t.servicios.ver(servicio.nombre)}
+              <Icono nombre="flecha" />
+            </Link>
+          </footer>
+        )}
       </div>
     </div>
   )

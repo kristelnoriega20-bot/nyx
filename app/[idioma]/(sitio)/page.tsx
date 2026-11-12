@@ -7,6 +7,7 @@ import {
   obtenerDestacados,
   obtenerFaq,
   obtenerMedia,
+  obtenerTecnicasConProductos,
   enlaceWhatsapp,
   type Media,
 } from '@/lib/consultas'
@@ -153,7 +154,7 @@ export default async function Portada({
   const idioma: Idioma = esIdioma(crudo) ? crudo : IDIOMA_POR_DEFECTO
   const t = textos(idioma)
 
-  const [categorias, destacados, preguntas, contenido, contacto, imagenes] =
+  const [categorias, destacados, preguntas, contenido, contacto, imagenes, conProductos] =
     await Promise.all([
       obtenerCategorias(idioma),
       obtenerDestacados(6, idioma),
@@ -161,6 +162,7 @@ export default async function Portada({
       obtenerContenido(idioma),
       obtenerContacto(),
       obtenerMedia(),
+      obtenerTecnicasConProductos(),
     ])
 
   const portada = contenido.portada ?? {}
@@ -180,7 +182,9 @@ export default async function Portada({
   // Las técnicas que ofrece NYX, sacadas de las subcategorías del panel. Es
   // la misma lista que ya se escribe por categoría, vuelta del revés: ahí dice
   // "en tazas hacemos sublimación" y aquí "la sublimación se puede en tazas".
-  const servicios = aServicios(categorias)
+  // Con `conProductos` cada servicio sabe si tiene algo detrás, y el que no
+  // lo tiene se queda sin el botón que llevaría a un catálogo vacío.
+  const servicios = aServicios(categorias, conProductos)
 
   // MY 3D CORNER: fuera de la cuadrícula y con banda propia debajo.
   const rincon = categorias.find((c) => c.slug === SLUG_RINCON) ?? null
@@ -348,7 +352,7 @@ export default async function Portada({
           <div className={s.rincon3dVelo} />
 
           <div className="contenedor">
-            <div className={`${s.rincon3dContenido} al-entrar`}>
+            <div className={s.rincon3dContenido}>
               <span className={`antetitulo ${s.rincon3dEtiqueta}`}>{t.rincon.titulo}</span>
               <h2 className={`titulo-firma ${s.rincon3dTitulo}`}>{rincon.nombre}</h2>
               <p className={s.rincon3dTexto}>{rincon.descripcion ?? t.rincon.intro}</p>

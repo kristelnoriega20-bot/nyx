@@ -869,6 +869,21 @@
   overflow: hidden;
   /* Debajo de la foto, por si tarda o no está puesta. */
   background: var(--negro);
+
+  /* EL RELOJ DEL SCROLL DE LA BANDA, CON NOMBRE.
+
+     Aquí está la trampa que costó encontrar. Un `animation-timeline: view()`
+     se mide contra el contenedor con scroll más cercano, y esta banda tiene
+     `overflow: hidden` —que hace falta para recortar la foto cuando se
+     acerca—, así que ella misma contaba como ese contenedor. La foto y el
+     texto están dentro de la banda y no se mueven respecto a ella NUNCA, de
+     modo que el reloj marcaba siempre la misma hora: la foto se quedaba
+     congelada a mitad de zoom y el texto entrado del todo.
+
+     Con un reloj con nombre se mide la BANDA contra la página, que es lo que
+     de verdad se mueve al bajar, y la foto y el texto de dentro se enganchan
+     a él. */
+  view-timeline-name: --banda3d;
 }
 
 .rincon3dFondo,
@@ -882,6 +897,35 @@
   /* Un poco por encima del centro: la mitad de abajo de la foto queda debajo
      del texto, así que lo que se enseña es la de arriba. */
   object-position: 50% 38%;
+  /* EL ZOOM, ATADO AL SCROLL. Mientras la banda cruza la pantalla, la foto se
+     acerca un 12 % a velocidad constante. No es una animación que arranca y
+     acaba: avanza si se baja, se para si uno se para y retrocede si se sube,
+     porque el reloj de la animación es la rueda del ratón.
+
+     Donde el navegador no sepa de relojes de scroll —Firefox, Safari viejo—
+     el `@supports` de abajo no se aplica y queda esto: un acercamiento de dos
+     segundos y medio que corre al cargar. Se pierde el efecto, no la foto. */
+  animation: nyxAcercarBanda 2.5s linear both;
+}
+
+@supports (animation-timeline: view()) {
+  .rincon3dFondo img {
+    animation-timeline: --banda3d;
+    /* TODO EL RECORRIDO, de que asoma por abajo a que se va por arriba. Es el
+       único sitio del sitio con un rango tan largo: lo de más arriba son
+       entradas —aparecer y quedarse— y esto es un fondo, que tiene que
+       seguir moviéndose todo el rato que se le ve. */
+    animation-range: cover 0% cover 100%;
+  }
+}
+
+@keyframes nyxAcercarBanda {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.12);
+  }
 }
 
 /* DOS DEGRADADOS, NO UN NEGRO AL 60 %.
@@ -907,6 +951,32 @@
      el texto cruzaría toda la banda por debajo de la foto y habría que mover
      la cabeza para leerlo. */
   max-width: 620px;
+  /* ENTRA DESLIZÁNDOSE POR LA IZQUIERDA AL BAJAR, en el mismo sentido que la
+     portada de arriba. Llevaba la animación genérica de las secciones, que
+     sube desde abajo: aquí, con la foto del fondo moviéndose a lo largo, un
+     texto que sube se leía como otra cosa pasando por encima. */
+  animation: nyxEntraBanda 1s var(--curva) both;
+}
+
+@supports (animation-timeline: view()) {
+  .rincon3dContenido {
+    animation-timeline: --banda3d;
+    /* 260 px en vez de los 200 de `.al-entrar`: el recorrido es más largo
+       porque también lo es la distancia que recorre, y a la misma velocidad
+       se vería llegar a trompicones. */
+    animation-range: entry 0% entry 260px;
+  }
+}
+
+@keyframes nyxEntraBanda {
+  from {
+    opacity: 0;
+    transform: translateX(-56px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .rincon3dEtiqueta {

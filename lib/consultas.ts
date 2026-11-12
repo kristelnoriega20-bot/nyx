@@ -568,6 +568,51 @@ export async function obtenerSlugsDeProductos(): Promise<string[]> {
   }
 }
 
+/**
+ * LAS TÉCNICAS QUE TIENEN ALGÚN PRODUCTO PUBLICADO.
+ *
+ * Devuelve los nombres en minúsculas y sin espacios de sobra, que es como hay
+ * que compararlos: la técnica se escribe a mano en la ficha de cada producto y
+ * en la de cada categoría, y "Sublimation" y "sublimation " son la misma.
+ *
+ * PARA QUÉ. La sección de servicios de la portada remata cada técnica con un
+ * botón de "ver todo lo que hacemos en X". Si no hay ni un producto con esa
+ * técnica, ese botón lleva a un catálogo que contesta "no encontramos nada con
+ * esos filtros": una puerta que no lleva a ninguna parte, puesta por la propia
+ * web. Con esta lista, el botón solo sale donde hay algo detrás.
+ *
+ * Si la consulta falla se devuelve null, que no es lo mismo que una lista
+ * vacía: vacía significa "no hay productos en ninguna técnica" y esconde todos
+ * los botones. Null significa "no se pudo saber", y entonces se dejan todos
+ * puestos, que es el comportamiento de siempre.
+ */
+export async function obtenerTecnicasConProductos(): Promise<Set<string> | null> {
+  const deDemo = () =>
+    new Set(
+      PRODUCTOS_DEMO.map((p) => (p.tecnica ?? '').trim().toLowerCase()).filter(Boolean)
+    )
+
+  if (!hayBaseDeDatos()) return deDemo()
+
+  try {
+    const supabase = await crearClienteServidor()
+    const { data, error } = await supabase
+      .from('productos')
+      .select('tecnica')
+      .eq('visible', true)
+    if (error) throw error
+
+    return new Set(
+      (data ?? [])
+        .map((fila) => (fila.tecnica ?? '').trim().toLowerCase())
+        .filter(Boolean)
+    )
+  } catch (error) {
+    avisar('Error al leer las técnicas que tienen productos', error)
+    return null
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Preguntas frecuentes
 // ---------------------------------------------------------------------------
