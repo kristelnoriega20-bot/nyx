@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import Image from 'next/image'
 import {
   obtenerCatalogo,
   obtenerCategorias,
@@ -9,6 +8,7 @@ import {
 } from '@/lib/consultas'
 import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
 import FotosTecnica from '@/componentes/sitio/FotosTecnica'
+import FondoConZoom from '@/componentes/sitio/FondoConZoom'
 import Icono from '@/componentes/sitio/Icono'
 import Estado from '@/componentes/sitio/Estado'
 import { ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
@@ -116,17 +116,18 @@ export default async function RincónTresD({
     <div className={e.pagina}>
       {/* ---------------------------------------------------------- Portada */}
       <header className={e.portada}>
+        {/* La foto se acerca mientras se baja, igual que la banda de la
+            portada del inicio. Llevaba un acercamiento de catorce segundos que
+            arrancaba al cargar y se acababa solo: para cuando alguien miraba,
+            la foto estaba quieta. */}
         {portada && (
-          <div className={e.fondoPortada}>
-            <Image
-              src={portada}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className={e.imagenPortada}
-            />
-          </div>
+          <FondoConZoom
+            src={portada}
+            className={e.fondoPortada}
+            claseImagen={e.imagenPortada}
+            modo="cabecera"
+            priority
+          />
         )}
 
         <div className={`contenedor ${e.textoPortada}`}>

@@ -37,7 +37,18 @@
   /* La foto baja de brillo y se desatura un punto para que el texto blanco se
      pueda leer encima SIN una cortina negra uniforme, que aplana la foto. */
   filter: brightness(0.46) saturate(0.9);
-  animation: nyxZoomOut 14s var(--curva) both;
+  /* SE ACERCA MIENTRAS SE BAJA, no al cargar.
+
+     Llevaba `nyxZoomOut 14s`: un acercamiento larguísimo que arrancaba con la
+     página y se acababa solo, mirara alguien o no. Quien entraba, leía el
+     titular y empezaba a bajar lo encontraba ya terminado, es decir, una foto
+     quieta.
+
+     Ahora el avance lo manda el scroll. La variable la escribe FondoConZoom; el
+     1 de reserva es el tamaño normal, por si no hay JavaScript o el sistema
+     pide menos movimiento. */
+  transform: scale(var(--acerque, 1));
+  will-change: transform;
 }
 
 /* El degradado que asegura el contraste donde está el texto: fuerte abajo a

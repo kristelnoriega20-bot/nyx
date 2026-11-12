@@ -881,8 +881,12 @@
      congelada a mitad de zoom y el texto entrado del todo.
 
      Con un reloj con nombre se mide la BANDA contra la página, que es lo que
-     de verdad se mueve al bajar, y la foto y el texto de dentro se enganchan
-     a él. */
+     de verdad se mueve al bajar, y el texto de dentro se engancha a él.
+
+     La foto ya no usa esto: se mueve desde FondoConZoom, en JavaScript, para
+     que también se mueva en los navegadores que no saben de relojes de
+     scroll. El texto se queda en CSS porque ahí no perder la animación no
+     cuesta nada: donde no se soporte, aparece puesto y ya está. */
   view-timeline-name: --banda3d;
 }
 
@@ -897,52 +901,21 @@
   /* Un poco por encima del centro: la mitad de abajo de la foto queda debajo
      del texto, así que lo que se enseña es la de arriba. */
   object-position: 50% 38%;
-  /* EL ZOOM, ATADO AL SCROLL. Mientras la banda cruza la pantalla, la foto se
-     acerca un 12 % a velocidad constante. No es una animación que arranca y
-     acaba: avanza si se baja, se para si uno se para y retrocede si se sube,
-     porque el reloj de la animación es la rueda del ratón.
+  /* EL ZOOM, ATADO AL SCROLL. La foto se acerca mientras la banda cruza la
+     pantalla: avanza si se baja, se para si uno se para y retrocede si se
+     sube.
 
-     Donde el navegador no sepa de relojes de scroll —Firefox, Safari viejo—
-     el `@supports` de abajo no se aplica y queda esto: un acercamiento de dos
-     segundos y medio que corre al cargar. Se pierde el efecto, no la foto. */
-  animation: nyxAcercarBanda 2.5s linear both;
-}
+     QUIÉN MUEVE ESTO. Un componente —FondoConZoom— escribe aquí la variable
+     `--acerque` en cada fotograma. Estaba hecho con `animation-timeline:
+     view()`, que son cuatro líneas de CSS y ningún JavaScript, pero eso solo
+     lo entienden Chrome y los Safari nuevos: en Firefox quedaba el respaldo
+     —una animación que corría al cargar la página y terminaba antes de que
+     nadie llegara aquí— y la foto se veía quieta.
 
-@supports (animation-timeline: view()) {
-  .rincon3dFondo img {
-    animation-timeline: --banda3d;
-    /* TODO EL RECORRIDO, de que asoma por abajo a que se va por arriba. Es el
-       único sitio del sitio con un rango tan largo: lo de más arriba son
-       entradas —aparecer y quedarse— y esto es un fondo, que tiene que
-       seguir moviéndose todo el rato que se le ve. */
-    animation-range: cover 0% cover 100%;
-  }
-}
-
-@keyframes nyxAcercarBanda {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.12);
-  }
-}
-
-/* DOS DEGRADADOS, NO UN NEGRO AL 60 %.
-
-   Un velo plano apaga la foto entera para poder leer cuatro renglones que
-   ocupan la esquina. Con uno de abajo arriba y otro de izquierda a derecha, el
-   negro se concentra justo donde va el texto y la foto se queda limpia en la
-   parte de arriba y a la derecha, que es donde no estorba. */
-.rincon3dVelo {
-  background:
-    linear-gradient(
-      0deg,
-      rgba(8, 8, 8, 0.96) 0%,
-      rgba(8, 8, 8, 0.78) 36%,
-      rgba(8, 8, 8, 0.24) 100%
-    ),
-    linear-gradient(90deg, rgba(8, 8, 8, 0.84) 0%, rgba(8, 8, 8, 0) 66%);
+     El 1 de reserva es el tamaño normal: así, mientras el componente no haya
+     dicho nada todavía, la foto se ve entera y bien. */
+  transform: scale(var(--acerque, 1));
+  will-change: transform;
 }
 
 .rincon3dContenido {

@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { crearClienteServidor } from '@/lib/supabase/server'
+import { patronIlike, seParecen } from '@/lib/busqueda'
 import {
   AJUSTES_DEMO,
   CATEGORIAS_DEMO,
@@ -409,9 +410,14 @@ export async function obtenerCatalogo(
       salida = salida.filter((p) => (p.tecnica ?? '').toLowerCase() === t)
     }
     if (filtros.busqueda) {
-      const q = filtros.busqueda.toLowerCase()
+      // Lo mismo que mira la base: nombre, referencia, técnica y categoría.
+      const q = filtros.busqueda
       salida = salida.filter(
-        (p) => p.nombre.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)
+        (p) =>
+          seParecen(q, p.nombre) ||
+          seParecen(q, p.sku) ||
+          seParecen(q, p.tecnica) ||
+          seParecen(q, p.categoria)
       )
     }
     const desde = (pagina - 1) * porPagina
@@ -435,9 +441,31 @@ export async function obtenerCatalogo(
     // ilike y no eq: la tecnica se escribe a mano en el panel y "DTF" tiene
     // que encontrar tambien "dtf".
     if (filtros.tecnica) consulta = consulta.ilike('tecnica', filtros.tecnica)
+    // LO QUE SE BUSCA, Y DÓNDE.
+    //
+    // Miraba el nombre en español y la referencia, y nada más. Dos agujeros:
+    //
+    //   · La web está en inglés. Un producto con su nombre inglés puesto en el
+    //     panel se enseña en inglés y se buscaba en español: quien escribía lo
+    //     que estaba leyendo en la pantalla no lo encontraba.
+    //   · La técnica no se miraba. «Embroidery» está escrita en veinte sitios
+    //     de la web y no encontraba ni una gorra bordada.
+    //
+    // La categoría se resuelve antes, en la página del catálogo, porque ahí ya
+    // están cargadas y se puede filtrar por ella de verdad en vez de buscar su
+    // nombre dentro del producto.
     if (filtros.busqueda) {
-      const q = filtros.busqueda.replace(/[%,()]/g, ' ').trim()
-      if (q) consulta = consulta.or(`nombre_es.ilike.%${q}%,sku.ilike.%${q}%`)
+      const patron = patronIlike(filtros.busqueda)
+      if (patron) {
+        consulta = consulta.or(
+          [
+            `nombre_es.ilike.${patron}`,
+            `nombre_en.ilike.${patron}`,
+            `sku.ilike.${patron}`,
+            `tecnica.ilike.${patron}`,
+          ].join(',')
+        )
+      }
     }
     if (filtros.categoria) {
       const { data: cat } = await supabase

@@ -18,6 +18,7 @@ import { textos } from '@/lib/textos'
 import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
 import Servicios from '@/componentes/sitio/Servicios'
 import PortadaRotativa, { type Diapositiva } from '@/componentes/sitio/PortadaRotativa'
+import FondoConZoom from '@/componentes/sitio/FondoConZoom'
 import Faq from '@/componentes/sitio/Faq'
 import Icono from '@/componentes/sitio/Icono'
 import s from '@/componentes/sitio/Secciones.module.css'
@@ -345,9 +346,7 @@ export default async function Portada({
       {rincon && (
         <section className={s.rincon3d} id="my-3d-corner">
           {portadaRincon && (
-            <div className={s.rincon3dFondo}>
-              <Image src={portadaRincon} alt="" fill sizes="100vw" />
-            </div>
+            <FondoConZoom src={portadaRincon} className={s.rincon3dFondo} />
           )}
           <div className={s.rincon3dVelo} />
 

@@ -10,6 +10,7 @@ import {
 import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
 import FotosTecnica from '@/componentes/sitio/FotosTecnica'
 import { ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
+import { seParecen } from '@/lib/busqueda'
 import { textos } from '@/lib/textos'
 import { urlCompleta } from '@/lib/sitio'
 import Icono from '@/componentes/sitio/Icono'
@@ -106,19 +107,24 @@ export default async function Catalogo({
   // Y se avisa de que se ha hecho, con un enlace para deshacerlo: una búsqueda
   // que hace otra cosa sin decirlo es peor que una que no encuentra nada.
   // ---------------------------------------------------------------------
+  // SE COMPARA CON `seParecen` Y NO CON `includes` A SECAS.
+  //
+  // Escribir «t shirts» no encontraba la categoría «T-shirts»: el guion no
+  // está en lo que se teclea y `'t-shirts'.includes('t shirts')` es falso.
+  // Tampoco «tshirts» del tirón, ni «caps» cuando la categoría es «Cap».
+  // `seParecen` pasa los dos lados por el mismo rasero —sin mayúsculas, sin
+  // tildes y con los signos convertidos en espacios— y los compara en los dos
+  // sentidos.
   const consulta = (parametros.q ?? '').trim()
-  const comparable = consulta.toLowerCase()
 
   const categoriaBuscada =
     consulta && !parametros.categoria
-      ? categorias.find((c) => c.nombre.toLowerCase().includes(comparable))
+      ? categorias.find((c) => seParecen(consulta, c.nombre))
       : undefined
 
   const tecnicaBuscada =
     consulta && !parametros.tecnica && !categoriaBuscada
-      ? categorias
-          .flatMap((c) => c.subcategorias)
-          .find((s) => s.nombre.toLowerCase().includes(comparable))
+      ? categorias.flatMap((c) => c.subcategorias).find((s) => seParecen(consulta, s.nombre))
       : undefined
 
   const interpretada = categoriaBuscada?.nombre ?? tecnicaBuscada?.nombre ?? null
