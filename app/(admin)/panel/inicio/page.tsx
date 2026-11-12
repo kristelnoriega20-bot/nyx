@@ -70,6 +70,11 @@ const SECCIONES: Seccion[] = [
       { clave: 'hero-1', etiqueta: 'Photo 1 · the only one shown on mobile' },
       { clave: 'hero-2', etiqueta: 'Photo 2 · center' },
       { clave: 'hero-3', etiqueta: 'Photo 3 · right' },
+      // La segunda portada, la de Navidad. Son los mismos tres huecos de
+      // arriba para la pantalla que sale después, no fotos de adorno.
+      { clave: 'navidad-1', etiqueta: 'Christmas photo 1 · the only one shown on mobile' },
+      { clave: 'navidad-2', etiqueta: 'Christmas photo 2 · center' },
+      { clave: 'navidad-3', etiqueta: 'Christmas photo 3 · right' },
     ],
   },
   {

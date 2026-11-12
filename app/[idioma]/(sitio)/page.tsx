@@ -16,6 +16,7 @@ import { ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
 import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
 import Servicios from '@/componentes/sitio/Servicios'
+import PortadaRotativa, { type Diapositiva } from '@/componentes/sitio/PortadaRotativa'
 import Faq from '@/componentes/sitio/Faq'
 import Icono from '@/componentes/sitio/Icono'
 import s from '@/componentes/sitio/Secciones.module.css'
@@ -56,6 +57,53 @@ const FOTOS_PORTADA = [
   { clave: 'hero-2', src: '/assets/bottle-create.jpeg', alt: 'Termo personalizado NYX' },
   { clave: 'hero-3', src: '/assets/kit-blue.jpeg', alt: 'Kit corporativo NYX' },
 ]
+
+/**
+ * LAS FOTOS DE LA SEGUNDA PORTADA, la de regalos de Navidad para empresas.
+ *
+ * Son trabajos reales de NYX: la caja de Navidad con la taza y la bola, y los
+ * termos grabados con el nombre de cada persona de una empresa. La tercera es
+ * la de las tazas con nombre que ya estaba en la casa.
+ *
+ * Como las de arriba, cada una se puede cambiar desde /panel/inicio: la clave
+ * es la que identifica el hueco. Lo de `/assets` es el respaldo.
+ */
+const FOTOS_NAVIDAD = [
+  {
+    clave: 'navidad-1',
+    src: '/assets/navidad-caja.jpg',
+    alt: 'NYX Christmas gift box with a personalized mug and bauble',
+  },
+  {
+    clave: 'navidad-2',
+    src: '/assets/navidad-empresas.jpg',
+    alt: 'Corporate Christmas boxes with tumblers engraved with each employee name',
+  },
+  {
+    clave: 'navidad-3',
+    src: '/assets/mug-gift.jpeg',
+    alt: 'Personalized mugs with each name, boxed and ready to hand out',
+  },
+]
+
+/**
+ * La categoría a la que lleva el botón de la portada de Navidad.
+ *
+ * Si alguien le cambia el slug desde el panel, el enlace llevaría a un
+ * catálogo filtrado por algo que no existe —"no encontramos nada con esos
+ * filtros" en la primera pantalla de la web—, así que antes se comprueba que
+ * la categoría esté y, si no, se lleva al catálogo entero.
+ */
+const CATEGORIA_EMPRESAS = 'libretas-y-kits'
+
+/**
+ * LA PORTADA DE NAVIDAD, ENCENDIDA O APAGADA.
+ *
+ * Es de temporada. En enero se pone en `false` y la portada vuelve a ser una
+ * sola, sin puntos y sin temporizador, sin borrar nada: en noviembre se
+ * vuelve a poner en `true` y está igual que estaba.
+ */
+const NAVIDAD = true
 
 /** El identificador de My 3D Corner en la base. El mismo que en su página. */
 const SLUG_RINCON = 'my-3d-corner'
@@ -145,6 +193,57 @@ export default async function Portada({
   const portadaRincon =
     rincon?.imagen ?? rincon?.subcategorias.flatMap((sub) => sub.fotos).find(Boolean) ?? null
 
+  // ---------------------------------------------------------- Las portadas
+  // La de siempre, intacta, y la de Navidad detrás. El componente las va
+  // cambiando; con `NAVIDAD` en false solo recibe la primera y se comporta
+  // como la portada de toda la vida.
+  const hayCategoriaEmpresas = categorias.some((c) => c.slug === CATEGORIA_EMPRESAS)
+
+  const diapositivas: Diapositiva[] = [
+    {
+      id: 'portada',
+      etiqueta: portada.etiqueta ?? 'NYX Creations',
+      titular: portada.titular ?? 'Anything you imagine,',
+      titularEnfasis: portada.titularEnfasis ?? 'personalized',
+      fotos: FOTOS_PORTADA.map((f) => ({
+        clave: f.clave,
+        ...media(imagenes, 'portada', f.clave, f.src, f.alt),
+      })),
+      botones: [
+        { texto: t.nav.catalogo, href: ruta('/catalogo', idioma), principal: true },
+        { texto: t.nav.cotizar, href: ruta('/cotizar', idioma), principal: false },
+      ],
+      datos: [t.portada.pedidosEntregados, t.portada.respuesta24, t.portada.arteRevisado],
+    },
+  ]
+
+  if (NAVIDAD) {
+    diapositivas.push({
+      id: 'navidad',
+      etiqueta: t.portada.navidadEtiqueta,
+      titular: t.portada.navidadTitular,
+      titularEnfasis: t.portada.navidadTitularEnfasis,
+      fotos: FOTOS_NAVIDAD.map((f) => ({
+        clave: f.clave,
+        ...media(imagenes, 'portada', f.clave, f.src, f.alt),
+      })),
+      botones: [
+        // Primero cotizar: un regalo de empresa son cincuenta cajas iguales y
+        // eso se habla, no se mete en un carrito.
+        { texto: t.nav.cotizar, href: ruta('/cotizar', idioma), principal: true },
+        {
+          texto: t.portada.navidadRegalos,
+          href: ruta(
+            hayCategoriaEmpresas ? `/catalogo?categoria=${CATEGORIA_EMPRESAS}` : '/catalogo',
+            idioma
+          ),
+          principal: false,
+        },
+      ],
+      datos: [t.portada.navidadNombres, t.portada.navidadEntrega, t.portada.respuesta24],
+    })
+  }
+
   const etiquetasEmpresa = (empresas.etiquetas ?? '')
     .split(',')
     .map((t) => t.trim())
@@ -153,53 +252,12 @@ export default async function Portada({
   return (
     <>
       {/* ---------------------------------------------------------- Portada */}
-      <section className={s.hero}>
-        <div className={s.heroFondo}>
-          {FOTOS_PORTADA.map((f, i) => {
-            const foto = media(imagenes, 'portada', f.clave, f.src, f.alt)
-            return (
-              <div key={f.clave} className={s.heroImagen}>
-                <Image
-                  src={foto.src}
-                  alt={foto.alt}
-                  fill
-                  priority={i === 0}
-                  sizes="(max-width: 720px) 100vw, 33vw"
-                />
-              </div>
-            )
-          })}
-        </div>
-        <div className={s.heroVelo} />
-
-        <div className={s.heroContenido}>
-          <span className={s.etiqueta}>{portada.etiqueta ?? 'NYX Creations'}</span>
-          <h1 className={s.heroTitulo}>
-            {portada.titular ?? 'Anything you imagine,'}
-            <br />
-            <em>{portada.titularEnfasis ?? 'personalized'}</em>
-          </h1>
-
-          <div className={s.botones}>
-            <Link href={ruta('/catalogo', idioma)} className="boton-oro">
-              {t.nav.catalogo}
-            </Link>
-            <Link
-              href={ruta('/cotizar', idioma)}
-              className="boton-linea"
-              style={{ borderColor: 'rgba(255,255,255,.35)' }}
-            >
-              {t.nav.cotizar}
-            </Link>
-          </div>
-
-          <div className={s.heroDatos}>
-            <div className={s.heroDato}>{t.portada.pedidosEntregados}</div>
-            <div className={s.heroDato}>{t.portada.respuesta24}</div>
-            <div className={s.heroDato}>{t.portada.arteRevisado}</div>
-          </div>
-        </div>
-      </section>
+      {/* Dos portadas que se van cambiando solas: la de siempre y la de
+          regalos de Navidad para empresas. El componente es de cliente
+          porque hay que contar siete segundos y escuchar los puntos; todo
+          lo que enseña —fotos, titulares y botones— se decide aquí, en el
+          servidor, y le llega ya hecho. */}
+      <PortadaRotativa diapositivas={diapositivas} idioma={idioma} />
 
       {/* ------------------------------------------------------- Categorías */}
       <section className={`${s.seccionClara} seccion`}>

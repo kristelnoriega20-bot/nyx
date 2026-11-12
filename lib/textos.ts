@@ -74,6 +74,19 @@ interface Textos {
     pedidosEntregados: string
     respuesta24: string
     arteRevisado: string
+    /* --- La segunda portada, la de regalos de Navidad para empresas ------
+       Va en código y no en el panel porque es de temporada: se escribe una
+       vez y se enciende y se apaga desde un sitio, no se reescribe cada
+       diciembre. */
+    navidadEtiqueta: string
+    navidadTitular: string
+    navidadTitularEnfasis: string
+    navidadRegalos: string
+    navidadNombres: string
+    navidadEntrega: string
+    /** El carrusel, para quien navega con lector de pantalla o teclado. */
+    carruselTitulo: string
+    carruselIr: (n: number) => string
   }
   /**
    * La sección «Lo que hacemos» de la portada.
@@ -291,6 +304,14 @@ const ES: Textos = {
     pedidosEntregados: '+850 pedidos entregados',
     respuesta24: 'Respuesta en 24 horas hábiles',
     arteRevisado: 'Arte revisado antes de producir',
+    navidadEtiqueta: 'Regalos de Navidad para empresas',
+    navidadTitular: 'Un regalo que tu equipo',
+    navidadTitularEnfasis: 'va a recordar',
+    navidadRegalos: 'Ver regalos para empresas',
+    navidadNombres: 'Con el nombre de cada persona',
+    navidadEntrega: 'Pedidos por volumen para toda la oficina',
+    carruselTitulo: 'Portada',
+    carruselIr: (n) => `Ver la portada ${n}`,
   },
   servicios: {
     antetitulo: 'Lo que hacemos',
@@ -523,6 +544,14 @@ const EN: Textos = {
     pedidosEntregados: '+850 orders delivered',
     respuesta24: 'Reply within 24 business hours',
     arteRevisado: 'Artwork reviewed before producing',
+    navidadEtiqueta: 'Corporate Christmas gifts',
+    navidadTitular: 'Gifts your team',
+    navidadTitularEnfasis: 'will keep all year',
+    navidadRegalos: 'See corporate gifts',
+    navidadNombres: 'Personalized with each name',
+    navidadEntrega: 'Bulk orders for the whole office',
+    carruselTitulo: 'Cover',
+    carruselIr: (n) => `Show cover ${n}`,
   },
   servicios: {
     antetitulo: 'What we do',

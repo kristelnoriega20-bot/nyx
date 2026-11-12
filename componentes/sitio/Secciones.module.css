@@ -20,11 +20,20 @@
   }
 }
 
+/* LAS DOS PORTADAS ESTÁN PUESTAS A LA VEZ, una encima de otra, y lo que
+   cambia es la opacidad. Por eso no hay ni un parpadeo al cambiar: la de
+   debajo ya está cargada y pintada antes de que le toque salir. */
 .heroFondo {
   position: absolute;
   inset: 0;
   display: grid;
   grid-template-columns: 1fr;
+  opacity: 0;
+  transition: opacity 1s var(--curva);
+}
+
+.heroFondoActivo {
+  opacity: 1;
 }
 
 @media (min-width: 720px) {
@@ -117,6 +126,55 @@
 .heroDato {
   font: 400 13.5px/1.5 var(--fuente-sans), sans-serif;
   color: var(--gris-muy-claro);
+}
+
+/* El texto entra cada vez que cambia la portada. React lo remonta —lleva una
+   `key`— y con el montaje vuelve a arrancar la animación. */
+.heroTexto {
+  animation: nyxRise 0.8s var(--curva) both;
+}
+
+/* --- Los puntos para cambiar de portada a mano ---------------------------
+
+   BARRITAS Y NO BOLITAS. Tres puntos de seis píxeles en la esquina de una
+   portada a pantalla completa no se ven y no se aciertan con el dedo. Una
+   barra de 44 px se ve, se pulsa y además dice cuántas portadas hay y en
+   cuál se está sin tener que contar nada.                                  */
+.puntos {
+  display: flex;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+/* El botón es más alto que la barra a propósito: la zona que se pulsa con el
+   dedo mide 44 × 30, la raya que se ve mide 44 × 3. */
+.punto {
+  display: flex;
+  align-items: center;
+  width: 44px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.puntoBarra {
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.28);
+  transition: background-color 0.3s var(--curva);
+}
+
+.punto:hover .puntoBarra {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.puntoActivo .puntoBarra,
+.puntoActivo:hover .puntoBarra {
+  background: var(--oro);
 }
 
 /* --- Encabezado de sección ---------------------------------------------- */
