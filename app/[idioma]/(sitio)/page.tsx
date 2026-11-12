@@ -254,7 +254,7 @@ export default async function Portada({
       {/* ---------------------------------------------------------- Portada */}
       {/* Dos portadas que se van cambiando solas: la de siempre y la de
           regalos de Navidad para empresas. El componente es de cliente
-          porque hay que contar siete segundos y escuchar los puntos; todo
+          porque hay que contar los segundos y escuchar los puntos; todo
           lo que enseña —fotos, titulares y botones— se decide aquí, en el
           servidor, y le llega ya hecho. */}
       <PortadaRotativa diapositivas={diapositivas} idioma={idioma} />

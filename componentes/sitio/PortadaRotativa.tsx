@@ -21,8 +21,15 @@ export interface Diapositiva {
   datos: string[]
 }
 
-/** Cada cuánto cambia sola. */
-const CADA = 7000
+/**
+ * Cada cuánto cambia sola.
+ *
+ * Cuatro segundos y medio. Eran siete, y siete segundos mirando lo mismo es
+ * tiempo de sobra para decidir que la portada no se mueve e irse. Por debajo
+ * de cuatro ya no da tiempo a leer el titular entero, que es lo único que
+ * esta sección tiene que conseguir.
+ */
+const CADA = 4500
 
 interface Props {
   diapositivas: Diapositiva[]
@@ -33,14 +40,14 @@ interface Props {
  * LA PORTADA, QUE AHORA SON DOS.
  *
  * La de siempre y la de regalos de Navidad para empresas, cambiando sola cada
- * siete segundos.
+ * cuatro segundos y medio.
  *
  * TRES DECISIONES QUE NO SE VEN PERO SE NOTAN:
  *
  *   · LAS FOTOS DE LAS DOS ESTÁN SIEMPRE PUESTAS, una encima de otra, y lo
  *     que cambia es la opacidad. Montarlas y desmontarlas haría que la
  *     segunda portada empezara a descargar sus fotos justo cuando le toca
- *     salir: se vería el negro siete segundos mientras cargan.
+ *     salir: se vería el negro unos segundos mientras cargan.
  *
  *   · EL TEXTO, EN CAMBIO, SE MONTA Y SE DESMONTA. Así solo hay un <h1> en la
  *     página —dos titulares, uno escondido, es lo que confunde a Google y a un

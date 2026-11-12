@@ -29,7 +29,7 @@
   display: grid;
   grid-template-columns: 1fr;
   opacity: 0;
-  transition: opacity 1s var(--curva);
+  transition: opacity 0.7s var(--curva);
 }
 
 .heroFondoActivo {
@@ -131,7 +131,7 @@
 /* El texto entra cada vez que cambia la portada. React lo remonta —lleva una
    `key`— y con el montaje vuelve a arrancar la animación. */
 .heroTexto {
-  animation: nyxRise 0.8s var(--curva) both;
+  animation: nyxRise 0.6s var(--curva) both;
 }
 
 /* --- Los puntos para cambiar de portada a mano ---------------------------
