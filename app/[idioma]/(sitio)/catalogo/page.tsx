@@ -175,21 +175,69 @@ export default async function Catalogo({
   // productos que se hacen con ella —que se pulsan y abren su ficha— y las
   // fotos de trabajos, que se abren grandes.
   // ---------------------------------------------------------------------
-  const secciones = (subcategoriaActiva ? [subcategoriaActiva] : subcategorias).map((sub) => ({
+  /** La técnica que se ha pedido, esté o no dada de alta en la categoría. */
+  const tecnicaPedida = parametros.tecnica ?? tecnicaBuscada?.nombre
+
+  const secciones = (
+    subcategoriaActiva
+      ? [subcategoriaActiva]
+      : // Se ha pedido una técnica que no está dada de alta en esta categoría:
+        // enseñar aquí las demás, todas vacías, sería ruido.
+        tecnicaPedida
+        ? []
+        : subcategorias
+  ).map((sub) => ({
     sub,
     productos: resultado.productos.filter((p) => igual(p.tecnica, sub.nombre)),
   }))
 
-  // AQUÍ HABÍA UN BLOQUE «MÁS DE ESTA CATEGORÍA» con los productos que no caían
-  // en ninguna técnica. Se quita: le contaba al cliente un problema que no es
-  // suyo —decía literalmente que al producto le falta la técnica «en el
-  // panel»— y lo ponía en el mismo sitio donde debería ir lo bueno.
+  // ---------------------------------------------------------------------
+  // LOS PRODUCTOS QUE NO CAEN EN NINGUNA TÉCNICA
   //
-  // El producto que no cuadre con ninguna técnica de su categoría ya no sale en
-  // la página de esa categoría. Sigue estando en el catálogo entero y en el
-  // buscador, y vuelve a su sitio en cuanto su técnica coincida con una de las
-  // de la categoría.
-  const porTecnicas = Boolean(categoriaActiva) && secciones.length > 0
+  // La página de una categoría reparte sus productos entre las técnicas que
+  // esa categoría tiene dadas de alta en el panel. El producto cuya técnica no
+  // coincide con ninguna —porque está escrita de otra forma, o porque esa
+  // técnica no se ha añadido a esa categoría— se quedaba fuera y no salía.
+  //
+  // No es un caso raro: de los cinco productos publicados, DOS desaparecían
+  // así. La botella Pixel pone «Laser engraving», que no está dada de alta en
+  // «Tumblers & bottles», y los Clickers 3D no tienen técnica escrita. La
+  // página llegaba a decir «Showing 1–1 of 1 products» y no dibujaba ninguno.
+  //
+  // Aquí hubo un bloque «Más de esta categoría» y se quitó, con razón: le
+  // contaba al cliente un problema que no es suyo —decía que al producto le
+  // falta la técnica «en el panel»— y lo ponía donde debería ir lo bueno. Pero
+  // la solución fue tirar el producto con el aviso. Ahora se queda solo lo
+  // bueno: el producto sale, y de la avería no se entera nadie.
+  //
+  //   · Si tiene técnica escrita, aunque no esté dada de alta, se agrupa bajo
+  //     ese nombre y sale como una sección más. Para el cliente es idéntica a
+  //     las otras; lo único que no lleva son las fotos de trabajos, que
+  //     cuelgan de la técnica en el panel y por eso no existen.
+  //   · Si no tiene ninguna, va a una rejilla al final.
+  // ---------------------------------------------------------------------
+  const colocados = new Set(secciones.flatMap((s) => s.productos.map((p) => p.id)))
+  const sueltos = subcategoriaActiva
+    ? []
+    : resultado.productos.filter((p) => !colocados.has(p.id))
+
+  const seccionesSueltas: typeof secciones = []
+  const sinTecnica: typeof resultado.productos = []
+
+  for (const producto of sueltos) {
+    const nombre = (producto.tecnica ?? '').trim()
+    if (!nombre) {
+      sinTecnica.push(producto)
+      continue
+    }
+    const ya = seccionesSueltas.find((s) => igual(s.sub.nombre, nombre))
+    if (ya) ya.productos.push(producto)
+    else seccionesSueltas.push({ sub: { nombre, descripcion: null, fotos: [] }, productos: [producto] })
+  }
+
+  const porTecnicas =
+    Boolean(categoriaActiva) &&
+    secciones.length + seccionesSueltas.length + sinTecnica.length > 0
 
   const desde = resultado.total === 0 ? 0 : (resultado.pagina - 1) * porPagina + 1
   const hasta = Math.min(resultado.total, resultado.pagina * porPagina)
@@ -498,7 +546,35 @@ export default async function Catalogo({
                 </Link>
               </Estado>
             ) : porTecnicas ? (
-              <>{secciones.map(({ sub, productos }) => bloqueTecnica(sub, productos))}</>
+              <>
+                {secciones.map(({ sub, productos }) => bloqueTecnica(sub, productos))}
+
+                {/* Las técnicas que los productos traen escritas pero que no
+                    están dadas de alta en esta categoría. Salen igual que las
+                    de arriba: sin ellas, estos productos no saldrían. */}
+                {seccionesSueltas.map(({ sub, productos }) => bloqueTecnica(sub, productos))}
+
+                {/* Y los que no traen técnica ninguna. Sin título de técnica,
+                    porque no la tienen, pero en la página de su categoría,
+                    que es donde el cliente los está buscando. */}
+                {sinTecnica.length > 0 && (
+                  <section className={e.bloqueTecnica}>
+                    <h2 className={e.bloqueTitulo}>
+                      {txt.catalogo.masDeCategoria(categoriaActiva?.nombre ?? '')}
+                    </h2>
+                    <div className={e.rejilla}>
+                      {sinTecnica.map((p) => (
+                        <TarjetaProducto
+                          key={p.id}
+                          producto={p}
+                          variante="oscura"
+                          idioma={idioma}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </>
             ) : (
               <>
                 <div className={e.rejilla}>
