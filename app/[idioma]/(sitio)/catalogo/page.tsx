@@ -10,7 +10,7 @@ import {
 import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
 import FotosTecnica from '@/componentes/sitio/FotosTecnica'
 import { ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
-import { seParecen } from '@/lib/busqueda'
+import { mejorCoincidencia } from '@/lib/busqueda'
 import { textos } from '@/lib/textos'
 import { urlCompleta } from '@/lib/sitio'
 import Icono from '@/componentes/sitio/Icono'
@@ -119,12 +119,16 @@ export default async function Catalogo({
 
   const categoriaBuscada =
     consulta && !parametros.categoria
-      ? categorias.find((c) => seParecen(consulta, c.nombre))
+      ? mejorCoincidencia(consulta, categorias, (c) => c.nombre)
       : undefined
 
   const tecnicaBuscada =
     consulta && !parametros.tecnica && !categoriaBuscada
-      ? categorias.flatMap((c) => c.subcategorias).find((s) => seParecen(consulta, s.nombre))
+      ? mejorCoincidencia(
+          consulta,
+          categorias.flatMap((c) => c.subcategorias),
+          (s) => s.nombre
+        )
       : undefined
 
   const interpretada = categoriaBuscada?.nombre ?? tecnicaBuscada?.nombre ?? null

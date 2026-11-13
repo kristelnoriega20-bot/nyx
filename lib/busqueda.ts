@@ -47,6 +47,25 @@ function palabras(texto: string | null | undefined): string[] {
 }
 
 /**
+ * Si las palabras de `corto` aparecen ENTERAS Y SEGUIDAS dentro de `largo`.
+ *
+ *   ('t shirts', 'shirts')            → sí
+ *   ('hooded sweatshirts', 'tshirt')  → no, aunque la cadena lo contenga
+ *
+ * Es lo mismo que un `includes` de toda la vida, pero respetando dónde
+ * empieza y dónde acaba cada palabra, que es justo lo que no hacía antes.
+ */
+function contienePalabras(largo: string, corto: string): boolean {
+  const l = palabras(largo)
+  const c = palabras(corto)
+  if (c.length === 0 || c.length > l.length) return false
+  for (let i = 0; i + c.length <= l.length; i++) {
+    if (c.every((palabra, k) => palabra === l[i + k])) return true
+  }
+  return false
+}
+
+/**
  * Todas las formas de pegar palabras ENTERAS Y SEGUIDAS de un texto.
  *
  *   'Hooded sweatshirts' → 'hooded', 'hoodedsweatshirts', 'sweatshirts'
@@ -94,6 +113,7 @@ const GRUPOS: string[][] = [
   ['pillow', 'cojin', 'almohada'],
   ['sign', 'letrero', 'rotulo', 'cartel'],
   ['wristband', 'manilla', 'pulsera', 'brazalete'],
+  ['opener', 'abridor', 'destapador'],
   ['notebook', 'libreta', 'cuaderno', 'agenda'],
   ['corporate', 'empresa', 'corporativo', 'oficina', 'company'],
   ['gift', 'regalo', 'obsequio'],
@@ -178,42 +198,107 @@ export function seParecen(
   consulta: string | null | undefined,
   nombre: string | null | undefined
 ): boolean {
+  return puntuar(consulta, nombre) > 0
+}
+
+/**
+ * CUÁNTO SE PARECEN, DE 0 A 4.
+ *
+ * No basta con contestar sí o no. Varios nombres pueden encajar con lo mismo
+ * y hay que quedarse con UNO: «tumblers» encaja con «Tumblers & bottles», que
+ * es lo que se pedía, pero también con «Bottle openers», porque un abridor de
+ * botellas comparte la palabra con un termo en la lista de sinónimos. Con un
+ * sí o un no se elegía el primero de la lista del panel, y quien buscaba
+ * termos acababa mirando abridores.
+ *
+ * Los peldaños, de más seguro a más tirado por los pelos:
+ *
+ *   4 · Es exactamente el mismo nombre.
+ *   3 · Lo escrito está dentro del nombre en palabras enteras —«shirts» en
+ *       «T-shirts»— o pegando sus palabras: «tshirts».
+ *   2 · Palabra a palabra, con las palabras que se escribieron: «caps» y
+ *       «Cap», «hoodies» y «Hooded sweatshirts».
+ *   1 · Palabra a palabra, pero pasando por la lista de sinónimos: «gorras» y
+ *       «Caps». Encaja, y aun así cede ante cualquiera de los de arriba.
+ *   0 · No se parecen.
+ */
+export function puntuar(
+  consulta: string | null | undefined,
+  nombre: string | null | undefined
+): number {
   const q = normalizar(consulta)
   const n = normalizar(nombre)
-  if (q.length < 2 || n.length === 0) return false
+  if (q.length < 2 || n.length === 0) return 0
 
-  if (n.includes(q) || q.includes(n)) return true
+  if (q === n) return 4
 
-  // PEGANDO LAS PALABRAS, PERO SIN ROMPERLAS.
-  //
-  // Esto es lo que hace que «tshirts» encuentre «T-shirts». La tentación es
-  // quitar los espacios de los dos lados y mirar si uno contiene al otro, y
-  // eso estaba mal de una forma que no se ve a simple vista: «tshirts» está
-  // dentro de «sweatshirts» —swea-TSHIRTS—, así que quien buscaba «t shirts»
-  // aterrizaba en las sudaderas, que además no tienen productos. Era
-  // exactamente lo que NYX veía.
-  //
-  // Por eso se pegan solo palabras enteras y seguidas: de «hooded
-  // sweatshirts» salen «hooded», «sweatshirts» y «hoodedsweatshirts», y
-  // «tshirts» no es ninguna.
-  const qPegado = q.replace(/ /g, '')
-  const nPegado = n.replace(/ /g, '')
-  if (pegados(n).has(qPegado) || pegados(q).has(nPegado)) return true
+  // NUNCA A MEDIA PALABRA. Este es el fallo que mandaba a quien buscaba
+  // «t shirts» a las sudaderas, y cuesta de ver: «tshirt» está DENTRO de
+  // «sweatshirt» —swea-TSHIRT—, así que mirar si una cadena contiene a la
+  // otra emparejaba las camisetas con «Hooded sweatshirts», que encima no
+  // tiene productos. Por eso aquí se comparan palabras enteras y seguidas.
+  if (contienePalabras(n, q) || contienePalabras(q, n)) return 3
+
+  // PEGANDO LAS PALABRAS, PERO SIN ROMPERLAS. Esto es lo que hace que
+  // «tshirts» encuentre «T-shirts»: de «T-shirts» salen «t», «shirts» y
+  // «tshirts». Y por la misma razón de arriba se pegan solo palabras enteras
+  // y seguidas: de «hooded sweatshirts» salen «hooded», «sweatshirts» y
+  // «hoodedsweatshirts», y «tshirts» no es ninguna.
+  if (pegados(n).has(q.replace(/ /g, '')) || pegados(q).has(n.replace(/ /g, ''))) return 3
 
   const delNombre = palabras(n)
-  // Las palabras de una letra —la «t» de «t shirts»— ya las ha mirado el paso
-  // de arriba pegando la cadena; aquí solo estorbarían, porque «t» no se
-  // parece a nada y tumbaría la comparación entera.
+  // Las palabras de una letra —la «t» de «t shirts»— ya las han mirado los
+  // pasos de arriba; aquí solo estorbarían, porque «t» no se parece a nada y
+  // tumbaría la comparación entera.
   const buscadas = palabras(q).filter((p) => p.length >= 2)
-  if (buscadas.length === 0) return false
+  if (buscadas.length === 0) return 0
 
-  return buscadas.every((p) =>
-    sinonimosDe(p).some((s) =>
-      // Un sinónimo puede ser de dos palabras —«t shirt»—, así que se compara
-      // cada trozo contra cada palabra del nombre.
-      palabras(s).some((trozo) => delNombre.some((otra) => mismaPalabra(trozo, otra)))
-    )
-  )
+  /** Si una palabra está en el nombre. Un término puede ser de dos palabras
+      —«t shirt»—, así que se compara cada trozo con cada palabra del nombre. */
+  const estaEnElNombre = (termino: string) =>
+    palabras(termino).some((trozo) => delNombre.some((otra) => mismaPalabra(trozo, otra)))
+
+  if (buscadas.every(estaEnElNombre)) return 2
+
+  // EL PELDAÑO DE LOS SINÓNIMOS, CON SU PROPIO DESEMPATE.
+  //
+  // Dentro de un grupo, el primer término es el que da nombre a la cosa:
+  // «tumbler» antes que «bottle». Importa porque «Tumblers & bottles» y
+  // «Bottle openers» encajan las dos con «termos» —un abridor de botellas
+  // comparte palabra con un termo— y hay que quedarse con una. Cuanto más
+  // cerca del principio de su grupo esté el término que coincidió, mejor
+  // puntúa, así que los termos van a los termos y no a los abridores.
+  let peor = 0
+  for (const p of buscadas) {
+    const grupo = sinonimosDe(p)
+    const donde = grupo.findIndex(estaEnElNombre)
+    if (donde < 0) return 0
+    peor = Math.max(peor, donde / grupo.length)
+  }
+  return 1 + 0.5 * (1 - peor)
+}
+
+/**
+ * De una lista, el que mejor encaja con lo escrito, o nada.
+ *
+ * Empate a puntos: gana el primero, que es el orden que NYX le ha dado a sus
+ * categorías en el panel.
+ */
+export function mejorCoincidencia<T>(
+  consulta: string | null | undefined,
+  lista: readonly T[],
+  nombreDe: (elemento: T) => string
+): T | undefined {
+  let elegido: T | undefined
+  let mejor = 0
+  for (const elemento of lista) {
+    const punto = puntuar(consulta, nombreDe(elemento))
+    if (punto > mejor) {
+      mejor = punto
+      elegido = elemento
+    }
+  }
+  return elegido
 }
 
 /** Cuántos patrones se mandan a la base como mucho. */

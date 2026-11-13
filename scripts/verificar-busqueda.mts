@@ -15,7 +15,7 @@
  * en la lupa, con el nombre que NYX le tiene puesto en el panel al lado.
  */
 
-import { normalizar, seParecen, patronesIlike } from '../lib/busqueda.ts'
+import { normalizar, seParecen, patronesIlike, mejorCoincidencia } from '../lib/busqueda.ts'
 
 let fallos = 0
 
@@ -112,7 +112,13 @@ encuentra('navidad', 'Christmas gifts')
 console.log('\nLo que NO tiene que encontrar')
 // ---------------------------------------------------------------------------
 
+// LA TRAMPA DE MEDIA PALABRA, que es la que fallaba en la web publicada:
+// «tshirt» está dentro de «swea-TSHIRT», así que las camisetas aterrizaban en
+// las sudaderas. Estas cuatro líneas son las que lo impiden.
 noEncuentra('t shirts', 'Hooded sweatshirts')
+noEncuentra('tshirts', 'Hooded sweatshirts')
+noEncuentra('tshirt', 'Hooded sweatshirts')
+noEncuentra('shirt', 'Hooded sweatshirts')
 noEncuentra('hoodies', 'T-shirts')
 noEncuentra('hoodies', 'QR keychains')
 noEncuentra('caps', 'Blankets')
@@ -122,6 +128,57 @@ noEncuentra('xyzxyz', 'T-shirts')
 noEncuentra('a', 'Caps')
 comprobar('lo vacío no encuentra nada', !seParecen('', 'Caps'))
 comprobar('y un nombre vacío tampoco', !seParecen('caps', ''))
+
+// ---------------------------------------------------------------------------
+console.log('\nCuando encajan varias, cuál gana')
+// ---------------------------------------------------------------------------
+
+{
+  // Las categorías de NYX, en el orden que tienen en el panel: con un sí o un
+  // no se quedaba la primera que encajara, y eso mandaba los termos a los
+  // abridores de botellas.
+  const CATEGORIAS = [
+    'Hooded sweatshirts',
+    '3D nail displays',
+    'Signs',
+    'Pillows',
+    'Bottle openers',
+    'T-shirts',
+    'Tumblers & bottles',
+    'Mugs',
+    'Caps',
+    'Blankets',
+    'QR keychains',
+    'Corporate gifts',
+    'My 3D Corner',
+  ]
+
+  const gana = (consulta: string, esperado: string | null) =>
+    comprobar(
+      `«${consulta}» abre ${esperado ?? 'nada'}`,
+      (mejorCoincidencia(consulta, CATEGORIAS, (n) => n) ?? null) === esperado,
+      String(mejorCoincidencia(consulta, CATEGORIAS, (n) => n))
+    )
+
+  // Las dos que NYX escribió en la lupa y no funcionaban.
+  gana('t shirts', 'T-shirts')
+  gana('tshirt', 'T-shirts')
+  gana('hoodies', 'Hooded sweatshirts')
+
+  // «Tumblers & bottles» y «Bottle openers» encajan las dos con un termo.
+  gana('tumblers', 'Tumblers & bottles')
+  gana('termos', 'Tumblers & bottles')
+  gana('bottle openers', 'Bottle openers')
+
+  gana('caps', 'Caps')
+  gana('gorras', 'Caps')
+  gana('sudaderas', 'Hooded sweatshirts')
+  gana('cobijas', 'Blankets')
+  gana('llaveros', 'QR keychains')
+  gana('cojines', 'Pillows')
+  gana('letreros', 'Signs')
+  gana('xyzxyz', null)
+}
 
 // ---------------------------------------------------------------------------
 console.log('\nLo que se le pregunta a la base')
