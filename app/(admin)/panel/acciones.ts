@@ -331,8 +331,16 @@ export async function guardarTextoProducto(datos: FormData): Promise<void> {
     const { error } = await supabase
       .from('productos')
       .update({
-        nombre_es: nombre,
-        descripcion_es: texto(datos, 'descripcion') || null,
+        nombre_en: nombre,
+        // EL ESPAÑOL PUEDE IR VACÍO Y EL INGLÉS NO. Es la regla en todo el
+        // panel: el inglés es el idioma principal del sitio y el que se
+        // enseña cuando falta el otro, así que es el que no puede faltar.
+        // Y como la columna del español no admite vacío en la base, lo que
+        // se guarda ahí es el inglés: la web acaba enseñando lo mismo que
+        // enseñaría por el camino del respaldo.
+        nombre_es: texto(datos, 'nombre_es') || nombre,
+        descripcion_en: texto(datos, 'descripcion') || null,
+        descripcion_es: texto(datos, 'descripcion_es') || null,
         categoria_id: texto(datos, 'categoria_id') || null,
         tecnica: texto(datos, 'tecnica') || null,
       })
@@ -369,11 +377,13 @@ export async function guardarProducto(datos: FormData): Promise<void> {
   // Las columnas se quedan como estan. Quitarlas seria una migracion que no se
   // puede deshacer, y esto si.
   const campos = {
-    nombre_es: nombre,
+    nombre_en: nombre,
+    nombre_es: texto(datos, 'nombre_es') || nombre,
     categoria_id: texto(datos, 'categoria_id') || null,
     // Ya no se pregunta: NYX trabaja por encargo y todo es personalizable.
     tipo: 'personalizable' as const,
-    descripcion_es: texto(datos, 'descripcion') || null,
+    descripcion_en: texto(datos, 'descripcion') || null,
+    descripcion_es: texto(datos, 'descripcion_es') || null,
     tecnica: texto(datos, 'tecnica') || null,
     // De supabase/ficha-producto.sql. Si no se ha ejecutado, estas dos
     // columnas no existen y Supabase rechaza el guardado entero; por eso se
@@ -462,16 +472,16 @@ export async function eliminarProducto(datos: FormData): Promise<void> {
 export async function guardarCategoria(datos: FormData): Promise<void> {
   const base = volverA(datos, '/panel/categorias')
   const id = texto(datos, 'id')
-  const nombreEs = texto(datos, 'nombre_es')
+  const nombreEn = texto(datos, 'nombre_en')
 
-  if (!nombreEs) {
+  if (!nombreEn) {
     redirect(conError(base, new Error('The name is required.'), 'categoría sin nombre'))
   }
 
-  // Un solo texto por campo, escrito en inglés desde el panel. Las columnas
-  // _en siguen en la base y ya no las lee ni las escribe nadie.
   const campos = {
-    nombre_es: nombreEs,
+    nombre_en: nombreEn,
+    nombre_es: texto(datos, 'nombre_es') || nombreEn,
+    descripcion_en: texto(datos, 'descripcion_en') || null,
     descripcion_es: texto(datos, 'descripcion_es') || null,
     imagen_portada: texto(datos, 'imagen') || null,
     orden: entero(datos, 'orden') ?? 0,
@@ -493,7 +503,7 @@ export async function guardarCategoria(datos: FormData): Promise<void> {
       // que sigue es llenarla.
       const { data, error } = await supabase
         .from('categorias')
-        .insert({ ...campos, slug: aSlug(nombreEs) })
+        .insert({ ...campos, slug: aSlug(nombreEn) })
         .select('id')
         .single()
 
@@ -550,9 +560,9 @@ export async function guardarSubcategoria(datos: FormData): Promise<void> {
   const base = volverA(datos, '/panel/categorias')
   const id = texto(datos, 'id')
   const categoriaId = texto(datos, 'categoria_id')
-  const nombreEs = texto(datos, 'nombre_es')
+  const nombreEn = texto(datos, 'nombre_en')
 
-  if (!nombreEs) {
+  if (!nombreEn) {
     redirect(
       conError(base, new Error('The name is required.'), 'subcategoría sin nombre')
     )
@@ -563,7 +573,9 @@ export async function guardarSubcategoria(datos: FormData): Promise<void> {
   }
 
   const campos = {
-    nombre_es: nombreEs,
+    nombre_en: nombreEn,
+    nombre_es: texto(datos, 'nombre_es') || nombreEn,
+    descripcion_en: texto(datos, 'descripcion_en') || null,
     descripcion_es: texto(datos, 'descripcion_es') || null,
     orden: entero(datos, 'orden') ?? 0,
     visible: texto(datos, 'visible') !== 'false',
@@ -780,10 +792,10 @@ export async function eliminarFotoSubcategoria(datos: FormData): Promise<void> {
 export async function guardarPregunta(datos: FormData): Promise<void> {
   const base = '/panel/preguntas'
   const id = texto(datos, 'id')
-  const preguntaEs = texto(datos, 'pregunta_es')
-  const respuestaEs = texto(datos, 'respuesta_es')
+  const preguntaEn = texto(datos, 'pregunta_en')
+  const respuestaEn = texto(datos, 'respuesta_en')
 
-  if (!preguntaEs || !respuestaEs) {
+  if (!preguntaEn || !respuestaEn) {
     redirect(
       conError(
         base,
@@ -794,8 +806,10 @@ export async function guardarPregunta(datos: FormData): Promise<void> {
   }
 
   const campos = {
-    pregunta_es: preguntaEs,
-    respuesta_es: respuestaEs,
+    pregunta_en: preguntaEn,
+    respuesta_en: respuestaEn,
+    pregunta_es: texto(datos, 'pregunta_es') || preguntaEn,
+    respuesta_es: texto(datos, 'respuesta_es') || respuestaEn,
     orden: entero(datos, 'orden') ?? 0,
     visible: texto(datos, 'visible') !== 'false',
   }
@@ -851,16 +865,18 @@ export async function eliminarPregunta(datos: FormData): Promise<void> {
 export async function guardarBloque(datos: FormData): Promise<void> {
   const base = volverA(datos, '/panel/inicio')
 
-  // Los campos llegan como campo_<id>_es: así un bloque entero se guarda de
-  // una vez, que es como lo edita la persona. El inglés ya no llega del
-  // formulario, se traduce aquí.
-  const cambios = new Map<string, { valor_es: string | null }>()
+  // Los campos llegan como campo_<id>_en y campo_<id>_es: así un bloque
+  // entero, en los dos idiomas, se guarda de una vez, que es como lo edita la
+  // persona.
+  const cambios = new Map<string, { valor_en?: string | null; valor_es?: string | null }>()
 
   for (const [clave, valor] of datos.entries()) {
-    const coincidencia = /^campo_(.+)_es$/.exec(clave)
+    const coincidencia = /^campo_(.+)_(en|es)$/.exec(clave)
     if (!coincidencia || typeof valor !== 'string') continue
 
-    cambios.set(coincidencia[1], { valor_es: valor.trim() || null })
+    const [, id, idioma] = coincidencia
+    const anterior = cambios.get(id) ?? {}
+    cambios.set(id, { ...anterior, [`valor_${idioma}`]: valor.trim() || null })
   }
 
   if (cambios.size === 0) redirect(base)

@@ -90,9 +90,12 @@ function FormularioProducto({
   producto?: {
     id: string
     sku: string
+    /** El español: es la columna que el panel ha escrito siempre. */
     nombre: string
+    nombreEn: string | null
     categoriaId: string | null
     descripcion: string | null
+    descripcionEn: string | null
     tecnica: string | null
     materiales: string | null
     personalizacion: string | null
@@ -110,9 +113,12 @@ function FormularioProducto({
       )}
 
       <div className={e.rejillaCampos}>
+        {/* EL INGLÉS ES OBLIGATORIO Y EL ESPAÑOL NO: el sitio se sirve en
+            inglés por defecto y el inglés es lo que se enseña cuando falta el
+            español, así que es el que no puede faltar. */}
         <div>
           <label className={e.etiqueta} htmlFor={`nombre-${prefijo}`}>
-            Name
+            Name · English
           </label>
           <input
             className={e.campo}
@@ -120,8 +126,22 @@ function FormularioProducto({
             name="nombre"
             required
             maxLength={160}
-            defaultValue={producto?.nombre}
+            defaultValue={producto?.nombreEn ?? producto?.nombre ?? ''}
             placeholder="Signature tumbler 750 ml"
+          />
+        </div>
+
+        <div>
+          <label className={e.etiqueta} htmlFor={`nombrees-${prefijo}`}>
+            Nombre · Español
+          </label>
+          <input
+            className={e.campo}
+            id={`nombrees-${prefijo}`}
+            name="nombre_es"
+            maxLength={160}
+            defaultValue={producto?.nombre ?? ''}
+            placeholder="Termo Signature 750 ml"
           />
         </div>
 
@@ -191,12 +211,25 @@ function FormularioProducto({
 
         <div className={e.completo}>
           <label className={e.etiqueta} htmlFor={`descripcion-${prefijo}`}>
-            Description for the site
+            Description for the site · English
           </label>
           <textarea
             className={e.area}
             id={`descripcion-${prefijo}`}
             name="descripcion"
+            maxLength={1200}
+            defaultValue={producto?.descripcionEn ?? producto?.descripcion ?? ''}
+          />
+        </div>
+
+        <div className={e.completo}>
+          <label className={e.etiqueta} htmlFor={`descripciones-${prefijo}`}>
+            Descripción para el sitio · Español
+          </label>
+          <textarea
+            className={e.area}
+            id={`descripciones-${prefijo}`}
+            name="descripcion_es"
             maxLength={1200}
             defaultValue={producto?.descripcion ?? ''}
           />

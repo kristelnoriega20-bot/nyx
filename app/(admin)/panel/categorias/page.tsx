@@ -89,18 +89,38 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
       )}
 
       <div className={e.rejillaCampos}>
+        {/* EL NOMBRE, EN LOS DOS IDIOMAS.
+
+            El inglés es obligatorio y el español no: el sitio se sirve en
+            inglés por defecto y es el inglés lo que se enseña cuando falta el
+            español, así que es el que no puede faltar. Dejar el español vacío
+            no deja un hueco en la web en español: enseña el inglés. */}
+        <div>
+          <label className={e.etiqueta} htmlFor={`en-${prefijo}`}>
+            Name · English
+          </label>
+          <input
+            className={e.campo}
+            id={`en-${prefijo}`}
+            name="nombre_en"
+            required
+            maxLength={120}
+            defaultValue={categoria?.nombreEn ?? categoria?.nombreEs ?? ''}
+            placeholder="Tumblers & bottles"
+          />
+        </div>
+
         <div>
           <label className={e.etiqueta} htmlFor={`es-${prefijo}`}>
-            Name
+            Nombre · Español
           </label>
           <input
             className={e.campo}
             id={`es-${prefijo}`}
             name="nombre_es"
-            required
             maxLength={120}
-            defaultValue={categoria?.nombreEs}
-            placeholder="Tumblers & bottles"
+            defaultValue={categoria?.nombreEs ?? ''}
+            placeholder="Termos y botellas"
           />
         </div>
 
@@ -108,8 +128,23 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
             no se entienden solas por el nombre: "Tazas" no hace falta
             explicarla, "My 3D Corner" sí. */}
         <div className={e.completo}>
+          <label className={e.etiqueta} htmlFor={`desen-${prefijo}`}>
+            Description, under the title · English
+          </label>
+          <textarea
+            className={e.area}
+            id={`desen-${prefijo}`}
+            name="descripcion_en"
+            rows={2}
+            maxLength={400}
+            defaultValue={categoria?.descripcionEn ?? categoria?.descripcionEs ?? ''}
+            placeholder="A corner full of creativity, original accessories and small details printed in 3D."
+          />
+        </div>
+
+        <div className={e.completo}>
           <label className={e.etiqueta} htmlFor={`des-${prefijo}`}>
-            Description, under the title
+            Descripción, bajo el título · Español
           </label>
           <textarea
             className={e.area}
@@ -118,7 +153,7 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
             rows={2}
             maxLength={400}
             defaultValue={categoria?.descripcionEs ?? ''}
-            placeholder="A corner full of creativity, original accessories and small details printed in 3D."
+            placeholder="Un rincón lleno de creatividad, accesorios originales y detalles pequeños impresos en 3D."
           />
         </div>
 
@@ -288,23 +323,52 @@ function FormularioSubcategoria({
 
         <div className={e.rejillaCampos}>
           <div>
+            <label className={e.etiqueta} htmlFor={`sub-en-${prefijo}`}>
+              Name · English
+            </label>
+            <input
+              className={e.campo}
+              id={`sub-en-${prefijo}`}
+              name="nombre_en"
+              required
+              maxLength={120}
+              defaultValue={sub?.nombreEn ?? sub?.nombreEs ?? ''}
+              placeholder="Embroidery"
+            />
+          </div>
+
+          <div>
             <label className={e.etiqueta} htmlFor={`sub-es-${prefijo}`}>
-              Name
+              Nombre · Español
             </label>
             <input
               className={e.campo}
               id={`sub-es-${prefijo}`}
               name="nombre_es"
-              required
               maxLength={120}
-              defaultValue={sub?.nombreEs}
-              placeholder="Embroidery"
+              defaultValue={sub?.nombreEs ?? ''}
+              placeholder="Bordado"
+            />
+          </div>
+
+          <div className={e.completo}>
+            <label className={e.etiqueta} htmlFor={`sub-desen-${prefijo}`}>
+              Description · English
+            </label>
+            <textarea
+              className={e.area}
+              id={`sub-desen-${prefijo}`}
+              name="descripcion_en"
+              rows={2}
+              maxLength={400}
+              defaultValue={sub?.descripcionEn ?? sub?.descripcionEs ?? ''}
+              placeholder="Thread stitched into the fabric. Survives washing and never peels."
             />
           </div>
 
           <div className={e.completo}>
             <label className={e.etiqueta} htmlFor={`sub-des-${prefijo}`}>
-              Description
+              Descripción · Español
             </label>
             <textarea
               className={e.area}
@@ -313,7 +377,7 @@ function FormularioSubcategoria({
               rows={2}
               maxLength={400}
               defaultValue={sub?.descripcionEs ?? ''}
-              placeholder="Thread stitched into the fabric. Survives washing and never peels."
+              placeholder="Hilo cosido en la tela. Aguanta los lavados y no se despega."
             />
           </div>
 

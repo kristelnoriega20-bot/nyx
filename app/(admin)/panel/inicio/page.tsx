@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
@@ -468,13 +469,26 @@ function TextosDestacado({
       <div className={e.rejillaCampos}>
         <div>
           <label className={e.etiqueta} htmlFor={`nom-${producto.id}`}>
-            Name
+            Name · English
           </label>
           <input
             className={e.campo}
             id={`nom-${producto.id}`}
             name="nombre"
             required
+            maxLength={160}
+            defaultValue={producto.nombreEn ?? producto.nombre}
+          />
+        </div>
+
+        <div>
+          <label className={e.etiqueta} htmlFor={`nomes-${producto.id}`}>
+            Nombre · Español
+          </label>
+          <input
+            className={e.campo}
+            id={`nomes-${producto.id}`}
+            name="nombre_es"
             maxLength={160}
             defaultValue={producto.nombre}
           />
@@ -565,28 +579,23 @@ function Textos({ bloque }: { bloque: BloquePanel }) {
 
       <div className={e.rejillaCampos}>
         {bloque.campos.map((campo) => (
-          <div key={campo.id} className={campo.multilinea ? e.completo : undefined}>
-            <label className={e.etiqueta} htmlFor={`campo_${campo.id}_es`}>
-              {campo.etiqueta}
-            </label>
-            {campo.multilinea ? (
-              <textarea
-                className={e.area}
-                id={`campo_${campo.id}_es`}
-                name={`campo_${campo.id}_es`}
-                defaultValue={campo.valorEs ?? ''}
-                maxLength={2000}
-              />
-            ) : (
-              <input
-                className={e.campo}
-                id={`campo_${campo.id}_es`}
-                name={`campo_${campo.id}_es`}
-                defaultValue={campo.valorEs ?? ''}
-                maxLength={500}
-              />
-            )}
-          </div>
+          <Fragment key={campo.id}>
+            {/* CADA TEXTO, DOS VECES. Primero el inglés, que es lo que ve
+                quien entra sin pedir idioma; debajo el español, que puede ir
+                vacío: vacío se enseña el inglés, no un hueco. */}
+            <CampoTexto
+              campo={campo}
+              idioma="en"
+              etiqueta={`${campo.etiqueta} · English`}
+              valor={campo.valorEn ?? campo.valorEs ?? ''}
+            />
+            <CampoTexto
+              campo={campo}
+              idioma="es"
+              etiqueta={`${campo.etiqueta} · Español`}
+              valor={campo.valorEs ?? ''}
+            />
+          </Fragment>
         ))}
       </div>
 
@@ -764,5 +773,52 @@ export default async function InicioPanel({
         })}
       </div>
     </>
+  )
+}
+
+/**
+ * Una casilla de texto de la portada, en un idioma.
+ *
+ * El nombre del campo lleva el idioma dentro —campo_<id>_en, campo_<id>_es—
+ * porque es lo que lee `guardarBloque` para saber en qué columna escribir.
+ * Así un bloque entero, en los dos idiomas, se guarda de una sola vez: es
+ * como se edita de verdad, leyendo las dos versiones una al lado de la otra.
+ */
+function CampoTexto({
+  campo,
+  idioma,
+  etiqueta,
+  valor,
+}: {
+  campo: { id: string; multilinea: boolean }
+  idioma: 'en' | 'es'
+  etiqueta: string
+  valor: string
+}) {
+  const nombre = `campo_${campo.id}_${idioma}`
+
+  return (
+    <div className={campo.multilinea ? e.completo : undefined}>
+      <label className={e.etiqueta} htmlFor={nombre}>
+        {etiqueta}
+      </label>
+      {campo.multilinea ? (
+        <textarea
+          className={e.area}
+          id={nombre}
+          name={nombre}
+          defaultValue={valor}
+          maxLength={2000}
+        />
+      ) : (
+        <input
+          className={e.campo}
+          id={nombre}
+          name={nombre}
+          defaultValue={valor}
+          maxLength={500}
+        />
+      )}
+    </div>
   )
 }

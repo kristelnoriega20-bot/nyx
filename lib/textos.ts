@@ -727,10 +727,10 @@ ${enlace}`,
   },
 }
 
-// El español se queda escrito aunque hoy no se sirva: el sitio es solo en
-// inglés, pero el diccionario entero sigue aquí para que volver a tenerlo sea
-// añadir 'es' a IDIOMAS y esta línea, y no reescribir quinientas cadenas.
-const DICCIONARIOS: Record<Idioma, Textos> = { en: EN }
+// Los dos idiomas que se sirven. El español estuvo aquí escrito y sin servir
+// durante meses, mientras la web era solo inglesa; haberlo mantenido al día
+// es lo que ha permitido que volver cueste esta línea y no quinientas cadenas.
+const DICCIONARIOS: Record<Idioma, Textos> = { en: EN, es: ES }
 
 export function textos(idioma: Idioma): Textos {
   return DICCIONARIOS[idioma] ?? ES

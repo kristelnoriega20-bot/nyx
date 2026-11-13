@@ -44,6 +44,10 @@ const PALABRAS_MARQUESINA: Record<Idioma, string[]> = {
     'DTF', 'Sublimation', 'Vinyl', 'Laser engraving',
     'Embroidery', 'Acrylic signs', 'NFC', '3D printing',
   ],
+  es: [
+    'DTF', 'Sublimación', 'Vinil', 'Grabado láser',
+    'Bordado', 'Letreros en acrílico', 'NFC', 'Impresión 3D',
+  ],
 }
 
 /**

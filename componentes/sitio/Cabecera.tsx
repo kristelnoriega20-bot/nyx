@@ -4,7 +4,14 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { ruta, type Idioma } from '@/lib/i18n'
+import {
+  IDIOMAS,
+  NOMBRE_IDIOMA,
+  SIGLA_IDIOMA,
+  mismaRuta,
+  ruta,
+  type Idioma,
+} from '@/lib/i18n'
 import { textos } from '@/lib/textos'
 import Icono from './Icono'
 import estilos from './Cabecera.module.css'
@@ -163,6 +170,17 @@ export default function Cabecera({
       {/* Fuera de <nav> a propósito: la navegación se oculta en pantalla
           estrecha y lo de aquí quedaría inalcanzable en el móvil. */}
       <div className={estilos.acciones}>
+        {/* EL IDIOMA, ARRIBA Y SIEMPRE A LA VISTA. Estuvo un rato dentro del
+            menú del teléfono y ahí quedaba por debajo del borde de la
+            pantalla, detrás de diez técnicas y del botón de cotizar: quien
+            entra y quiere leer en su idioma no va a buscarlo tan abajo. */}
+        <Idiomas
+          idioma={idioma}
+          rutaActual={rutaActual}
+          etiqueta={t.comun.cambiarIdioma}
+          className={estilos.idiomas}
+        />
+
         {/* Buscar, desde cualquier página.
 
             El buscador vivía solo dentro del catálogo, y desde que cada
@@ -270,8 +288,57 @@ export default function Cabecera({
           >
             {t.nav.cotizar}
           </Link>
+
         </div>
       )}
     </header>
+  )
+}
+
+/**
+ * EL SELECTOR DE IDIOMA.
+ *
+ * Dos enlaces, no un desplegable: con dos idiomas, un menú que hay que abrir
+ * para elegir entre dos cosas son dos pulsaciones donde cabía una. El que se
+ * está leyendo se queda marcado en vez de desaparecer, porque desaparecer deja
+ * un solo botón y quien lo mira no sabe si eso es el idioma actual o el otro.
+ *
+ * CADA ENLACE LLEVA A ESTA MISMA PÁGINA EN EL OTRO IDIOMA, no a la portada.
+ * Quien está leyendo la ficha de una gorra en inglés y pulsa «ES» quiere esa
+ * gorra en español; mandarlo a la portada le obliga a volver a buscarla.
+ *
+ * `hrefLang` se lo dice al navegador y a Google; `aria-label` hace que un
+ * lector de pantalla diga «Español» y no deletree «E, S».
+ */
+function Idiomas({
+  idioma,
+  rutaActual,
+  etiqueta,
+  className,
+  alPulsar,
+}: {
+  idioma: Idioma
+  rutaActual: string
+  etiqueta: string
+  className?: string
+  alPulsar?: () => void
+}) {
+  return (
+    <div className={className} role="group" aria-label={etiqueta}>
+      {IDIOMAS.map((otro) => (
+        <Link
+          key={otro}
+          href={mismaRuta(rutaActual, otro)}
+          hrefLang={otro}
+          aria-label={NOMBRE_IDIOMA[otro]}
+          aria-current={otro === idioma ? 'true' : undefined}
+          data-activo={otro === idioma}
+          className={estilos.idioma}
+          onClick={alPulsar}
+        >
+          {SIGLA_IDIOMA[otro]}
+        </Link>
+      ))}
+    </div>
   )
 }

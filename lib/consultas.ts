@@ -54,29 +54,26 @@ function avisar(que: string, detalle?: unknown) {
 }
 
 /**
- * El texto de un campo. Hoy solo hay uno.
+ * EL TEXTO DE UN CAMPO, EN EL IDIOMA QUE TOQUE.
  *
- * La base guarda cada texto dos veces -- nombre_es y nombre_en -- porque la
- * web fue bilingue. Ya no lo es: se escribe directamente en ingles desde el
- * panel, y el panel escribe en la columna _es, que es la que siempre ha
- * escrito.
+ * La base guarda cada texto dos veces: nombre_es y nombre_en, descripcion_es y
+ * descripcion_en, y asi en cinco tablas. Cada idioma lee la suya.
  *
- * ASI QUE SE LEE LA _es Y SE IGNORA LA _en, y el orden importa. Antes ganaba
- * la _en, y eso significaba que en las categorias que ya tenian ingles
- * -- T-shirts, Mugs, Caps -- lo que se escribiera en el panel NO SE VERIA
- * NUNCA: la columna vieja seguiria ganando y nadie entenderia por que el
- * cambio no sale.
+ * Y SI LA SUYA ESTA VACIA, LEE LA OTRA. Esto no es un detalle: es lo que hace
+ * que la web nunca ensene un hueco. NYX escribe sus productos desde el panel,
+ * que ahora tiene las dos casillas, pero el dia que suba una gorra nueva con
+ * prisa y solo rellene el ingles, la version en espanol ensenara esa gorra en
+ * ingles en vez de ensenar un nombre en blanco o, peor, no ensenarla. Un
+ * nombre en el otro idioma se entiende; un hueco, no.
  *
- * supabase/un-solo-idioma.sql movio el ingles que habia a la columna _es. Las
- * _en se quedan en la base sin que nadie las lea; borrarlas es una migracion
- * que no se puede deshacer.
- *
- * Se conserva la firma con los dos textos y el idioma para no tocar las
- * treinta llamadas que hay repartidas por el archivo, y porque es donde habria
- * que volver el dia que haya un segundo idioma.
+ * Tambien se mira que el texto no sean solo espacios: una casilla con un
+ * espacio dentro no esta rellenada, pero `?? ` la daria por buena.
  */
-function enIdioma(es: string | null, _en: string | null, _idioma: Idioma): string {
-  return es ?? ''
+function enIdioma(es: string | null, en: string | null, idioma: Idioma): string {
+  const propio = idioma === 'es' ? es : en
+  const otro = idioma === 'es' ? en : es
+
+  return propio?.trim() || otro?.trim() || ''
 }
 
 /** Las rutas del seed vienen sin barra inicial; en Next viven bajo /assets. */

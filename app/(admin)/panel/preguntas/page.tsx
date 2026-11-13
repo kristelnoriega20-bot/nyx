@@ -15,32 +15,63 @@ function FormularioPregunta({ pregunta }: { pregunta?: FaqPanel }) {
       {pregunta && <input type="hidden" name="id" value={pregunta.id} />}
 
       <div className={e.rejillaCampos}>
+        {/* EL INGLÉS ES OBLIGATORIO Y EL ESPAÑOL NO. El sitio se sirve en
+            inglés por defecto, y el inglés es lo que se enseña cuando falta
+            el español: dejar el español vacío no deja un hueco en la web en
+            español, enseña el inglés. */}
         <div className={e.completo}>
-          <label className={e.etiqueta} htmlFor={`pes-${prefijo}`}>
-            Pregunta (español)
+          <label className={e.etiqueta} htmlFor={`pen-${prefijo}`}>
+            Question · English
           </label>
           <input
             className={e.campo}
-            id={`pes-${prefijo}`}
-            name="pregunta_es"
+            id={`pen-${prefijo}`}
+            name="pregunta_en"
             required
             maxLength={300}
-            defaultValue={pregunta?.preguntaEs}
+            defaultValue={pregunta?.preguntaEn ?? pregunta?.preguntaEs ?? ''}
             placeholder="How long does an order take?"
           />
         </div>
 
         <div className={e.completo}>
+          <label className={e.etiqueta} htmlFor={`ren-${prefijo}`}>
+            Answer · English
+          </label>
+          <textarea
+            className={e.area}
+            id={`ren-${prefijo}`}
+            name="respuesta_en"
+            required
+            maxLength={1200}
+            defaultValue={pregunta?.respuestaEn ?? pregunta?.respuestaEs ?? ''}
+          />
+        </div>
+
+        <div className={e.completo}>
+          <label className={e.etiqueta} htmlFor={`pes-${prefijo}`}>
+            Pregunta · Español
+          </label>
+          <input
+            className={e.campo}
+            id={`pes-${prefijo}`}
+            name="pregunta_es"
+            maxLength={300}
+            defaultValue={pregunta?.preguntaEs ?? ''}
+            placeholder="¿Cuánto tarda un pedido?"
+          />
+        </div>
+
+        <div className={e.completo}>
           <label className={e.etiqueta} htmlFor={`res-${prefijo}`}>
-            Respuesta (español)
+            Respuesta · Español
           </label>
           <textarea
             className={e.area}
             id={`res-${prefijo}`}
             name="respuesta_es"
-            required
             maxLength={1200}
-            defaultValue={pregunta?.respuestaEs}
+            defaultValue={pregunta?.respuestaEs ?? ''}
           />
         </div>
 

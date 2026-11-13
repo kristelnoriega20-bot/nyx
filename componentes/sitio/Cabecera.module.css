@@ -377,3 +377,55 @@
   color: var(--blanco);
   border-left-color: var(--oro);
 }
+
+/* --- El idioma ------------------------------------------------------------
+
+   DOS SIGLAS PEGADAS, NO UN DESPLEGABLE. Con dos idiomas, un menú que hay que
+   abrir para elegir entre dos cosas es una pulsación de más. Y la que se está
+   leyendo se queda marcada: si desapareciera quedaría un botón solo, y quien
+   lo mira no sabría si es el idioma en el que está o el otro.
+
+   Cuarenta y cuatro píxeles de alto aunque el texto mida diez: es lo que mide
+   un dedo, y esto vive pegado a la lupa y al botón del menú.               */
+
+.idiomas {
+  display: flex;
+  align-items: center;
+  flex: none;
+  border: 1px solid var(--linea-tenue);
+  border-radius: var(--radio-chico);
+  overflow: hidden;
+}
+
+.idioma {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* En el teléfono, 44 píxeles de alto: es lo que mide un dedo y esto vive
+     pegado a la lupa y al botón del menú. En el escritorio baja a la altura
+     de la lupa, 38, para que la fila de arriba no se descuadre. */
+  min-width: 40px;
+  height: 44px;
+  padding: 0 6px;
+  font: 600 10.5px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.1em;
+  color: var(--gris-claro);
+  transition: color 0.22s var(--curva), background-color 0.22s var(--curva);
+}
+
+.idioma:hover {
+  color: var(--blanco);
+}
+
+.idioma[data-activo='true'] {
+  color: var(--negro);
+  background: var(--oro-degradado);
+}
+
+@media (min-width: 1080px) {
+  .idioma {
+    min-width: 42px;
+    height: 38px;
+  }
+}
+

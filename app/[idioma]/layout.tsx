@@ -1,7 +1,14 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CLASES_FUENTES } from '@/app/fuentes'
-import { ETIQUETA_HTML, IDIOMAS, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
+import {
+  ETIQUETA_HTML,
+  IDIOMAS,
+  esIdioma,
+  ruta,
+  type Idioma,
+  IDIOMA_POR_DEFECTO,
+} from '@/lib/i18n'
 import '@/app/globals.css'
 import { urlDelSitio } from '@/lib/sitio'
 
@@ -23,10 +30,18 @@ import { urlDelSitio } from '@/lib/sitio'
 
 const DESCRIPCION: Record<Idioma, string> = {
   en: 'We personalize every detail to create products that represent your brand, event or idea. Shirts, mugs, tumblers, caps and corporate kits.',
+  es: 'Personalizamos cada detalle para crear productos que representen tu marca, tu evento o tu idea. Camisetas, tazas, termos, gorras y kits para empresas.',
 }
 
 const TITULO: Record<Idioma, string> = {
   en: 'NYX Creations — Personalized products',
+  es: 'NYX Creations — Productos personalizados',
+}
+
+/** Lo que espera Open Graph: idioma y país, con guion bajo. */
+const LOCALE: Record<Idioma, string> = {
+  en: 'en_US',
+  es: 'es_US',
 }
 
 export function generateStaticParams() {
@@ -51,15 +66,26 @@ export async function generateMetadata({
     metadataBase: new URL(urlDelSitio()),
     title: { default: TITULO[idioma], template: '%s · NYX Creations' },
     description: DESCRIPCION[idioma],
-    // Sin hreflang: ya no hay dos versiones que distinguir. Dejar el de
-    // español apuntando a / le diría a Google que existe una página que ahora
-    // redirige, y acabaría indexando un rodeo.
-    alternates: { canonical: '/' },
+    // HREFLANG. Le dice a Google que estas dos páginas son la misma cosa en
+    // dos idiomas, y no dos páginas que se copian. Sin esto, una de las dos
+    // acaba fuera del índice por contenido duplicado, y quien busca en español
+    // no encuentra la que le sirve.
+    //
+    // x-default es la que se sirve a quien no encaja en ninguna: el inglés,
+    // que es el principal.
+    alternates: {
+      canonical: ruta('/', idioma),
+      languages: {
+        en: '/',
+        es: '/es',
+        'x-default': '/',
+      },
+    },
     openGraph: {
       title: TITULO[idioma],
       description: DESCRIPCION[idioma],
       type: 'website',
-      locale: 'en_US',
+      locale: LOCALE[idioma],
     },
   }
 }

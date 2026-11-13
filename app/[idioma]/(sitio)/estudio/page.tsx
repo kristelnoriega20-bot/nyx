@@ -15,6 +15,11 @@ const META: Record<Idioma, { title: string; description: string }> = {
     description:
       'Pick the color, place your logo and see your personalized garment in 3D before ordering.',
   },
+  es: {
+    title: 'Estudio de diseño',
+    description:
+      'Elige el color, coloca tu logo y mira tu prenda personalizada en 3D antes de pedirla.',
+  },
 }
 
 export async function generateMetadata({
