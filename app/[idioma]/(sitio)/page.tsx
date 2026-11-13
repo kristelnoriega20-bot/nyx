@@ -346,7 +346,15 @@ export default async function Portada({
       {rincon && (
         <section className={s.rincon3d} id="my-3d-corner">
           {portadaRincon && (
-            <FondoConZoom src={portadaRincon} className={s.rincon3dFondo} />
+            <FondoConZoom
+              src={portadaRincon}
+              className={s.rincon3dFondo}
+              /* MÁS QUE EL 12 % DE SERIE. La banda cruza la pantalla entera, así
+                 que el acercamiento se reparte entre pantalla y media de rueda:
+                 al 12 % se mueve, pero tan despacio que no se nota. Al 22 % se
+                 ve que la foto se acerca sin que llegue a marear. */
+              acercamiento={0.22}
+            />
           )}
           <div className={s.rincon3dVelo} />
 

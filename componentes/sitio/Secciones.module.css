@@ -916,6 +916,28 @@
      dicho nada todavía, la foto se ve entera y bien. */
   transform: scale(var(--acerque, 1));
   will-change: transform;
+  /* BAJA DE BRILLO, los mismos valores que la portada de la página del rincón.
+     Encima de esta foto va el nombre en blanco y un párrafo en gris claro: sin
+     esto, una foto clara —una pieza blanca, un fondo con luz— se los come. Se
+     desatura un punto a la vez para que el negro de al lado no parezca sucio. */
+  filter: brightness(0.46) saturate(0.9);
+}
+
+/* DOS DEGRADADOS, NO UN NEGRO AL 60 %.
+
+   Un velo plano apaga la foto entera para poder leer cuatro renglones que
+   ocupan la esquina. Con uno de abajo arriba y otro de izquierda a derecha, el
+   negro se concentra justo donde va el texto y la foto se queda limpia en la
+   parte de arriba y a la derecha, que es donde no estorba. */
+.rincon3dVelo {
+  background:
+    linear-gradient(
+      0deg,
+      rgba(8, 8, 8, 0.96) 0%,
+      rgba(8, 8, 8, 0.78) 36%,
+      rgba(8, 8, 8, 0.24) 100%
+    ),
+    linear-gradient(90deg, rgba(8, 8, 8, 0.84) 0%, rgba(8, 8, 8, 0) 66%);
 }
 
 .rincon3dContenido {
