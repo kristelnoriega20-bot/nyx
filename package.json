@@ -27,9 +27,10 @@
     "verificar:rutas": "node scripts/verificar-rutas.mts",
     "verificar:contacto": "node scripts/verificar-contacto.mts",
     "verificar:servicios": "node scripts/verificar-servicios.mts",
-    "verificar": "npm run verificar:mapeo && npm run verificar:estudio && npm run verificar:whatsapp && npm run verificar:contenido && npm run verificar:rutas && npm run verificar:contacto && npm run verificar:servicios",
+    "verificar": "npm run verificar:mapeo && npm run verificar:estudio && npm run verificar:whatsapp && npm run verificar:contenido && npm run verificar:rutas && npm run verificar:contacto && npm run verificar:servicios && npm run verificar:busqueda",
     "modelo:demo": "node scripts/generar-modelo-demo.mts",
-    "sql:instalacion": "node scripts/generar-instalacion.mts"
+    "sql:instalacion": "node scripts/generar-instalacion.mts",
+    "verificar:busqueda": "node scripts/verificar-busqueda.mts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.8",

@@ -1,7 +1,7 @@
 import 'server-only'
 
 import { crearClienteServidor } from '@/lib/supabase/server'
-import { patronIlike, seParecen } from '@/lib/busqueda'
+import { patronesIlike, seParecen } from '@/lib/busqueda'
 import {
   AJUSTES_DEMO,
   CATEGORIAS_DEMO,
@@ -455,15 +455,24 @@ export async function obtenerCatalogo(
     // están cargadas y se puede filtrar por ella de verdad en vez de buscar su
     // nombre dentro del producto.
     if (filtros.busqueda) {
-      const patron = patronIlike(filtros.busqueda)
-      if (patron) {
+      // VARIOS PATRONES, NO UNO.
+      //
+      // Con uno solo, «hoodies» preguntaba literalmente por «%hoodies%» y no
+      // encontraba un producto llamado «Hooded sweatshirt with logo». Ahora se
+      // pregunta también por las variantes de lo escrito —el plural, la
+      // palabra pegada, los sinónimos en los dos idiomas— y basta con que
+      // cualquiera de ellas aparezca en cualquiera de las cuatro columnas.
+      const patrones = patronesIlike(filtros.busqueda)
+      if (patrones.length > 0) {
         consulta = consulta.or(
-          [
-            `nombre_es.ilike.${patron}`,
-            `nombre_en.ilike.${patron}`,
-            `sku.ilike.${patron}`,
-            `tecnica.ilike.${patron}`,
-          ].join(',')
+          patrones
+            .flatMap((patron) => [
+              `nombre_es.ilike.${patron}`,
+              `nombre_en.ilike.${patron}`,
+              `sku.ilike.${patron}`,
+              `tecnica.ilike.${patron}`,
+            ])
+            .join(',')
         )
       }
     }
