@@ -1,5 +1,6 @@
 import Cabecera from '@/componentes/sitio/Cabecera'
 import Pie from '@/componentes/sitio/Pie'
+import AlLlegarArriba from '@/componentes/sitio/AlLlegarArriba'
 import { obtenerCategorias } from '@/lib/consultas'
 import { aServicios } from '@/lib/servicios'
 import { esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
@@ -37,6 +38,9 @@ export default async function LayoutSitio({
 
   return (
     <>
+      {/* No pinta nada: se encarga de que al abrir una página se empiece por
+          arriba y no a la altura a la que se estaba leyendo la anterior. */}
+      <AlLlegarArriba />
       <Cabecera idioma={idioma} servicios={servicios} />
       <main>{children}</main>
       <Pie idioma={idioma} />
