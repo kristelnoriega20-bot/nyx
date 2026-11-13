@@ -51,15 +51,53 @@
   gap: 2px;
 }
 
+/* La fila y su papelera. La papelera no puede ir DENTRO del enlace de la fila
+   —un enlace dentro de otro no es HTML válido—, así que va encima. */
+.filaCaja {
+  position: relative;
+}
+
 .fila {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr) auto;
   gap: 14px;
   align-items: center;
   padding: 14px;
+  /* Sitio a la derecha para la papelera, que va flotando encima. */
+  padding-right: 54px;
   background: var(--blanco);
   border: 1px solid rgba(0, 0, 0, 0.08);
   transition: 0.2s ease;
+}
+
+/* --- La papelera ----------------------------------------------------------
+
+   GRIS HASTA QUE SE LA BUSCA. En gris claro está ahí para quien la necesita y
+   no le quita sitio a lo que importa de cada fila, que es de quién es el
+   pedido y qué pidió; al pasar por encima se pone roja, que es lo que avisa
+   de que eso no es un botón más.
+
+   Cuarenta y cuatro píxeles de alto y de ancho aunque el dibujo mida quince:
+   es lo que mide un dedo, y esta en concreto está pegada a una fila que abre
+   el pedido. Fallar el toque aquí significa abrir lo que no era.          */
+.papelera {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: #b4b4b4;
+  transition: 0.2s ease;
+}
+
+.papelera:hover,
+.papelera:focus-visible {
+  color: #7a2020;
+  background: #f2e4e4;
 }
 
 .fila:hover {
@@ -120,6 +158,64 @@
   font: 300 10.5px/1 var(--fuente-sans), sans-serif;
   color: #9a9a9a;
   white-space: nowrap;
+}
+
+/* --- La pregunta de la papelera -------------------------------------------
+
+   EN AMARILLO DE AVISO Y NO EN ROJO. Lo que se propone primero es anular, que
+   no rompe nada y se deshace; el rojo es para el botón de borrar, que es el
+   único de los dos que no tiene vuelta atrás. Pintar la caja entera de rojo
+   haría que las dos salidas parecieran igual de graves.              */
+
+.confirmar {
+  margin-bottom: 22px;
+  padding: 18px;
+  background: #fdf8ec;
+  border: 1px solid rgba(176, 137, 46, 0.35);
+}
+
+.confirmarTitulo {
+  font: 600 13px/1.4 var(--fuente-sans), sans-serif;
+  color: var(--negro);
+}
+
+.confirmarTexto {
+  margin: 10px 0 0;
+  font: 300 12px/1.75 var(--fuente-sans), sans-serif;
+  color: #6d6d6d;
+  text-wrap: pretty;
+}
+
+.confirmarTexto strong {
+  font-weight: 600;
+  color: var(--negro);
+}
+
+.confirmarBotones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 18px;
+}
+
+/* La salida sin consecuencias: se lee, pero no compite con el botón negro. */
+.botonSuave {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  font: 500 11px/1.2 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6d6d6d;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  transition: 0.2s ease;
+}
+
+.botonSuave:hover {
+  color: var(--negro);
+  border-color: var(--negro);
 }
 
 /* --- Detalle -------------------------------------------------------------- */

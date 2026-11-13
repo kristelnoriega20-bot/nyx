@@ -28,6 +28,10 @@ const FILTROS: { id: string; etiqueta: string }[] = [
   { id: 'en_revision', etiqueta: 'In review' },
   { id: 'en_produccion', etiqueta: 'In production' },
   { id: 'entregado', etiqueta: 'Delivered' },
+  // Hasta ahora los anulados solo salían en «All», mezclados con todo. Anular
+  // sirve de poco si después no hay manera de ver lo que se anuló: desde aquí
+  // se les vuelve a poner cualquier otro estado si fue un error.
+  { id: 'cancelado', etiqueta: 'Canceled' },
 ]
 
 const ESTADOS_ORDENADOS: EstadoPedido[] = [
@@ -47,7 +51,16 @@ function Chip({ estado }: { estado: EstadoPedido }) {
   )
 }
 
-async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string }) {
+async function Detalle({
+  pedido,
+  volver,
+  quitando,
+}: {
+  pedido: PedidoPanel
+  volver: string
+  /** La papelera de este pedido está pulsada: hay que preguntar qué hacer. */
+  quitando: boolean
+}) {
   // Las URLs se firman al renderizar y caducan en una hora: el bucket es
   // privado y no hay enlace permanente que se pueda reenviar por ahí.
   const archivos = await Promise.all(
@@ -59,6 +72,55 @@ async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string
 
   return (
     <div className={p.detalle}>
+      {/* LA PREGUNTA, ARRIBA DEL TODO Y CON EL PEDIDO DEBAJO.
+
+          Se llega aquí desde la papelera de la lista. La papelera no borra:
+          abre esto. Así, antes de decidir, se está viendo de quién es el
+          pedido, qué pidió y cuándo, que es justo lo que hace falta para
+          saber si es un pedido de verdad o la prueba que se hizo uno mismo. */}
+      {quitando && (
+        <div className={p.confirmar}>
+          <div className={p.confirmarTitulo}>What do you want to do with {pedido.ref}?</div>
+
+          <p className={p.confirmarTexto}>
+            <strong>Cancelling is usually the right one.</strong> A cancelled order stays
+            in the inbox with everything it came with — who asked, what they asked for and
+            when — and you can put it back to any other status whenever you want.
+          </p>
+
+          <div className={p.confirmarBotones}>
+            <form action={cambiarEstadoPedido}>
+              <input type="hidden" name="id" value={pedido.id} />
+              <input type="hidden" name="volver" value={volver} />
+              <input type="hidden" name="estado" value="cancelado" />
+              <button type="submit" className={e.boton}>
+                Cancel this order
+              </button>
+            </form>
+
+            <Link href={volver} className={p.botonSuave}>
+              Leave it as it is
+            </Link>
+          </div>
+
+          <p className={p.confirmarTexto}>
+            Deleting is for the other case: your own test, a form full of spam, a
+            duplicate. It also takes with it the lines, the status history and the files
+            the customer uploaded, and <strong>it cannot be undone</strong>. A studio
+            design, if there is one, is kept: it belongs to the customer and their link has
+            to keep working.
+          </p>
+
+          <form action={eliminarPedido}>
+            <input type="hidden" name="id" value={pedido.id} />
+            <input type="hidden" name="volver" value={volver} />
+            <button type="submit" className={e.botonPeligro}>
+              Delete {pedido.ref} forever
+            </button>
+          </form>
+        </div>
+      )}
+
       <div className={p.detalleCabecera}>
         <div>
           <span className={p.referencia}>{pedido.ref}</span>
@@ -268,40 +330,26 @@ async function Detalle({ pedido, volver }: { pedido: PedidoPanel; volver: string
         </div>
       </form>
 
-      {/* Plegado, y el último de la ficha. Borrar un pedido no se deshace, y
-          un botón rojo suelto entre "Guardar" y el siguiente pedido se acaba
-          pulsando por error algún día. Hay que abrirlo a propósito. */}
-      <details className={p.seccion}>
-        <summary className={p.tituloSeccion} style={{ cursor: 'pointer' }}>
-          Delete this order
-        </summary>
-
-        <p
-          style={{
-            margin: '12px 0 16px',
-            font: '300 12px/1.7 var(--fuente-sans), sans-serif',
-            color: '#8a8a8a',
-          }}
-        >
-          <strong style={{ color: '#6d6d6d' }}>Cancelling is usually better.</strong> A
-          cancelled order stays in the inbox with its history, and you can still see what
-          was asked for. Deleting is for the other case: your own test, a spam form, a
-          duplicate.
-          <br />
-          This also deletes its lines, its status history and the files the customer
-          uploaded. It cannot be undone. The studio design, if there is one, is kept: it
-          belongs to the customer and their link has to keep working.
-        </p>
-
-        <form action={eliminarPedido}>
-          <input type="hidden" name="id" value={pedido.id} />
-          <input type="hidden" name="volver" value={volver} />
-          <button type="submit" className={e.botonPeligro}>
-            Delete order {pedido.ref}
-          </button>
-        </form>
-      </details>
+      {/* AQUÍ ABAJO HABÍA OTRO SITIO PARA BORRAR, plegado dentro de un
+          «Delete this order». Ya no: lo mismo se pedía dos veces en dos
+          pantallas distintas, y de las dos la de abajo era la que no se
+          encontraba. Ahora se entra por la papelera de la lista y se decide
+          arriba, con el pedido delante. */}
     </div>
+  )
+}
+
+/**
+ * La papelera.
+ *
+ * Dibujada aquí y no traída de un archivo: son cuatro trazos y así no depende
+ * de una petición más que puede llegar después que la lista.
+ */
+function IconoPapelera() {
+  return (
+    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor">
+      <path d="M9 3h6a1 1 0 0 1 1 1v1h4a1 1 0 1 1 0 2h-1.07l-.86 12.07A3 3 0 0 1 15.08 22H8.92a3 3 0 0 1-2.99-2.79L5.07 7H4a1 1 0 0 1 0-2h4V4a1 1 0 0 1 1-1zm1 2h4V5h-4zM7.08 7l.85 11.93a1 1 0 0 0 1 .93h6.15a1 1 0 0 0 1-.93L16.92 7H7.08zM10 9a1 1 0 0 1 1 1v7a1 1 0 1 1-2 0v-7a1 1 0 0 1 1-1zm4 0a1 1 0 0 1 1 1v7a1 1 0 1 1-2 0v-7a1 1 0 0 1 1-1z" />
+    </svg>
   )
 }
 
@@ -311,6 +359,8 @@ export default async function Pedidos({
   searchParams: Promise<{
     estado?: string
     pedido?: string
+    /** El id del pedido cuya papelera se ha pulsado. */
+    quitar?: string
     aviso?: string
     error?: string
   }>
@@ -318,6 +368,7 @@ export default async function Pedidos({
   const {
     estado: filtro = 'todos',
     pedido: idSeleccionado,
+    quitar,
     aviso,
     error: errorUrl,
   } = await searchParams
@@ -391,47 +442,77 @@ export default async function Pedidos({
       ) : (
         <div className={p.columnas}>
           <div className={p.lista}>
-            {pedidos.map((pedido) => (
-              <Link
-                key={pedido.id}
-                href={`/panel/pedidos?${new URLSearchParams({
-                  ...(filtro !== 'todos' ? { estado: filtro } : {}),
-                  pedido: pedido.id,
-                })}`}
-                className={p.fila}
-                data-activa={seleccionado?.id === pedido.id}
-              >
-                <div className={p.miniatura}>
-                  {pedido.items[0]?.foto && (
-                    <Image src={pedido.items[0].foto} alt="" fill sizes="56px" />
-                  )}
+            {pedidos.map((pedido) => {
+              const abrir = `/panel/pedidos?${new URLSearchParams({
+                ...(filtro !== 'todos' ? { estado: filtro } : {}),
+                pedido: pedido.id,
+              })}`
+
+              return (
+                // LA PAPELERA VA FUERA DEL ENLACE DE LA FILA, no dentro: un
+                // enlace dentro de otro enlace no es HTML válido y el
+                // navegador decide por su cuenta cuál de los dos abre. Por eso
+                // la caja: la fila ocupa todo y la papelera se pone encima.
+                <div key={pedido.id} className={p.filaCaja}>
+                  <Link
+                    href={abrir}
+                    className={p.fila}
+                    data-activa={seleccionado?.id === pedido.id}
+                  >
+                    <div className={p.miniatura}>
+                      {pedido.items[0]?.foto && (
+                        <Image src={pedido.items[0].foto} alt="" fill sizes="56px" />
+                      )}
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <span className={p.referencia}>{pedido.ref}</span>
+                      <div className={p.clienteNombre}>
+                        {pedido.cliente?.nombre ?? 'Customer without a name'}
+                      </div>
+                      <div className={p.resumenLinea}>
+                        {pedido.items
+                          .map((i) => `${i.cantidad} × ${i.nombre}`)
+                          .join(' · ') || 'No lines'}
+                      </div>
+                    </div>
+                    <div className={p.meta}>
+                      <Chip estado={pedido.estado} />
+                      <span className={p.cuando}>{fechaRelativa(pedido.creadoEn)}</span>
+                    </div>
+                  </Link>
+
+                  {/* NO BORRA: PREGUNTA. Es un enlace, no un botón de borrar,
+                      y abre el pedido con la pregunta encima. Una papelera
+                      que borra de verdad al primer clic, en una lista donde
+                      las filas están pegadas, se pulsa por error algún día y
+                      ese día no hay vuelta atrás. */}
+                  <Link
+                    href={`${abrir}&quitar=${pedido.id}`}
+                    className={p.papelera}
+                    aria-label={`Cancel or delete order ${pedido.ref}`}
+                    title="Cancel or delete this order"
+                  >
+                    <IconoPapelera />
+                  </Link>
                 </div>
-                <div style={{ minWidth: 0 }}>
-                  <span className={p.referencia}>{pedido.ref}</span>
-                  <div className={p.clienteNombre}>
-                    {pedido.cliente?.nombre ?? 'Customer without a name'}
-                  </div>
-                  <div className={p.resumenLinea}>
-                    {pedido.items
-                      .map((i) => `${i.cantidad} × ${i.nombre}`)
-                      .join(' · ') || 'No lines'}
-                  </div>
-                </div>
-                <div className={p.meta}>
-                  <Chip estado={pedido.estado} />
-                  <span className={p.cuando}>{fechaRelativa(pedido.creadoEn)}</span>
-                </div>
-              </Link>
-            ))}
+              )
+            })}
           </div>
 
           {seleccionado && (
             <Detalle
               pedido={seleccionado}
+              // `volver` NO lleva `quitar`: es a donde se vuelve después de
+              // anular o de borrar, y volver a la pregunta justo después de
+              // haberla contestado sería absurdo.
               volver={`/panel/pedidos?${new URLSearchParams({
                 ...(filtro !== 'todos' ? { estado: filtro } : {}),
                 pedido: seleccionado.id,
               })}`}
+              // Se compara con el pedido que se está enseñando, no con el de
+              // la dirección: si el pedido ya no existe —se acaba de borrar—
+              // se enseña el primero de la lista, y ese no se pregunta.
+              quitando={quitar === seleccionado.id}
             />
           )}
         </div>
