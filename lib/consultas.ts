@@ -2,6 +2,7 @@ import 'server-only'
 
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { patronesIlike, seParecen } from '@/lib/busqueda'
+import { AL_ESPANOL, AL_INGLES } from '@/lib/traduccion-inicial'
 import {
   AJUSTES_DEMO,
   CATEGORIAS_DEMO,
@@ -73,7 +74,34 @@ function enIdioma(es: string | null, en: string | null, idioma: Idioma): string 
   const propio = idioma === 'es' ? es : en
   const otro = idioma === 'es' ? en : es
 
-  return propio?.trim() || otro?.trim() || ''
+  return arreglarIdioma(propio?.trim() || otro?.trim() || '', idioma)
+}
+
+/**
+ * EL REMIENDO QUE ARREGLA LO QUE NADIE HA TRADUCIDO.
+ *
+ * Hay textos guardados en el idioma que no toca, y se ven. En la web INGLESA
+ * salen cinco técnicas con el nombre en español —«Vinilo», los tres de
+ * llaveros 3D— y una con un nombre viejo, «Nails», que se quedó dormido en esa
+ * columna cuando NYX la renombró. En la ESPAÑOLA sale en inglés casi todo lo
+ * que se escribe desde el panel, porque hasta hace nada solo se guardaba una
+ * vez.
+ *
+ * Lo que de verdad arregla esto es escribir las dos casillas, y para eso está
+ * el botón de Ajustes, que deja la base en orden de una vez. Pero mientras no
+ * se pulse, la web enseña lo que enseña, y lo que enseña está mal. Esto lo
+ * corrige al leer, así que no hay que pulsar nada ni esperar a nadie.
+ *
+ * SOLO TOCA LO QUE NADIE HA TRADUCIDO. Busca el texto exacto en una lista
+ * corta y escrita a mano. En cuanto NYX escriba su propia versión desde el
+ * panel, esa versión ya no está en la lista, no se encuentra, y gana la suya.
+ * No hay forma de que esto pise su trabajo.
+ */
+function arreglarIdioma(texto: string, idioma: Idioma): string {
+  if (!texto) return texto
+
+  const tabla = idioma === 'es' ? AL_ESPANOL : AL_INGLES
+  return tabla[texto] ?? texto
 }
 
 /** Las rutas del seed vienen sin barra inicial; en Next viven bajo /assets. */

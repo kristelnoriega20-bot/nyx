@@ -180,6 +180,148 @@ export const PREGUNTAS: {
   },
 ]
 
+/**
+ * LAS DOS TABLAS QUE USA LA WEB AL LEER, armadas a partir de las de arriba.
+ *
+ * Lo de arriba lo escribe el botón del panel: deja la base en orden y es lo
+ * que se quiere a la larga. Esto es lo que arregla la pantalla MIENTRAS TANTO,
+ * sin que nadie tenga que pulsar nada.
+ *
+ * CÓMO DECIDE SI TOCAR O NO. Busca el texto tal cual está guardado:
+ *
+ *   · En la web inglesa, «Vinilo» encuentra «Vinyl» y se enseña «Vinyl». Si
+ *     algún día NYX escribe «Vinyl» en la casilla inglesa, ya no encuentra
+ *     nada y se enseña lo suyo.
+ *   · En la española, «DTF printing» encuentra «Impresión DTF». Si NYX escribe
+ *     el español a mano, lo suyo no está en esta lista y se enseña lo suyo.
+ *
+ * Es decir: solo actúa sobre lo que NADIE ha traducido todavía, y lo escrito
+ * en el panel siempre gana. No hay forma de que pise el trabajo de NYX.
+ */
+export const AL_INGLES: Record<string, string> = {
+  ...TECNICAS_AL_INGLES,
+  ...Object.fromEntries(
+    Object.entries(TECNICAS_RENOMBRADAS).map(([viejo, par]) => [viejo, par.en])
+  ),
+}
+
+export const AL_ESPANOL: Record<string, string> = {
+  ...TECNICAS,
+  ...Object.fromEntries(
+    Object.entries(TECNICAS_RENOMBRADAS).map(([, par]) => [par.en, par.es])
+  ),
+  // Las categorías se traducen por su slug, que es más seguro que por el
+  // nombre; estas son las que además conviene pillar por el nombre inglés,
+  // porque el mismo texto sale en sitios donde no hay slug a mano —la línea
+  // «Mugs · Sublimation» bajo la foto de un producto, por ejemplo—.
+  'Hooded sweatshirts': 'Sudaderas con capucha',
+  'T-shirts': 'Camisetas',
+  'Tumblers & bottles': 'Termos y botellas',
+  Mugs: 'Tazas',
+  Caps: 'Gorras',
+  Blankets: 'Cobijas',
+  'QR keychains': 'Llaveros QR',
+  'Corporate gifts': 'Regalos para empresas',
+  Signs: 'Letreros',
+  Pillows: 'Almohadas',
+  'Bottle openers': 'Destapadores',
+  // «Vinilo» y los tres de llaveros 3D ya están escritos en español: en la web
+  // española se quedan como están. Solo hacía falta su inglés, que va arriba.
+
+  // --- Los nombres de los productos --------------------------------------
+  'Pixel bottle 500 ml': 'Botella Pixel 500 ml',
+  'Ceramic mug with name': 'Taza de cerámica con nombre',
+  'Embroidered cap': 'Gorra bordada',
+  'Silicone wristband': 'Manilla de silicona',
+  'NYX oversize tee': 'Camiseta oversize NYX',
+  'Hooded sweatshirt': 'Sudadera con capucha',
+  'Signature tumbler 750 ml': 'Termo Signature 750 ml',
+  'A5 executive notebook': 'Libreta ejecutiva A5',
+
+  // --- Lo que explica cada técnica ---------------------------------------
+  'Ink on film pressed into the fabric. Works on any garment color and holds gradients and photographs without losing detail.':
+    'Tinta sobre film prensada en la tela. Funciona en prendas de cualquier color y aguanta degradados y fotografías sin perder detalle.',
+  'The logo printed and pressed on the front. Cheaper than embroidery on small runs, with no stitch minimum.':
+    'El logo impreso y prensado al frente. Sale más barato que el bordado en cantidades pequeñas, y no hay mínimo de puntadas.',
+  'Thread stitched into the cap. The classic finish: it survives washing, never peels and you can feel it.':
+    'Hilo cosido en la gorra. El acabado de siempre: aguanta los lavados, no se despega y se nota al tacto.',
+  'Photos, names and phrases on ceramic, microwave and dishwasher safe. The gift we are asked for most.':
+    'Fotos, nombres y frases sobre cerámica, apta para microondas y lavavajillas. Es el regalo que más nos piden.',
+  'Blankets and cushions with photos. The whole fabric is printed, so the image runs edge to edge.':
+    'Cobijas y cojines con fotos. Se imprime la tela entera, así que la imagen llega de borde a borde.',
+  'Complete kits with the same logo on every piece: hoodie, jacket, polo and cap from the same order.':
+    'Kits completos con el mismo logo en cada pieza: sudadera, chaqueta, polo y gorra en un mismo pedido.',
+  'No ink at all: the laser marks the surface itself, so the design cannot fade or come off. On a steel tumbler it shows the metal underneath; on wood or leather it burns a shade darker.':
+    'Sin tinta: el láser marca la superficie misma, así que el diseño no se borra ni se despega. En un termo de acero deja ver el metal de debajo; en madera o cuero quema un tono más oscuro.',
+  'The ink becomes part of the material instead of sitting on top of it, so there is nothing to feel with your finger and nothing that can peel. It needs a light-colored polyester or a coated surface, which is why it is the technique for mugs, tumblers and blankets.':
+    'La tinta pasa a formar parte del material en vez de quedarse encima, así que no se nota con el dedo y no hay nada que se despegue. Necesita poliéster claro o una superficie tratada, y por eso es la técnica de las tazas, los termos y las cobijas.',
+  'Pieces to spin, click and fidget with. Printed in one go, already articulated: they come off the printer ready to use.':
+    'Piezas para girar, pulsar y entretener las manos. Se imprimen de una vez y ya articuladas: salen de la impresora listas para usar.',
+  'With a name, a figure or whatever shape you come up with. No mold needed, so a single unit works as well as fifty.':
+    'Con un nombre, una figura o la forma que se te ocurra. No hace falta molde, así que una sola unidad sale igual de bien que cincuenta.',
+  'Stands, organizers and everyday pieces made to measure. The things no shop carries because only you need them.':
+    'Soportes, organizadores y piezas de diario hechas a medida. Esas cosas que no vende ninguna tienda porque solo las necesitas tú.',
+  'Press-on nail sets printed in 3D, in the shape, length and finish you pick. Reusable, and no two sets have to look alike.':
+    'Juegos de uñas postizas impresas en 3D, con la forma, el largo y el acabado que elijas. Reutilizables, y no hay dos juegos que tengan que parecerse.',
+  'A keychain with a QR code built in. A phone camera opens whatever you point it at: a menu, a profile, a playlist, your contact details.':
+    'Un llavero con un código QR dentro. La cámara del teléfono abre lo que le pongas: un menú, un perfil, una lista de canciones, tus datos de contacto.',
+  'A corner full of creativity, original accessories and small details printed in 3D.':
+    'Un rincón lleno de creatividad, accesorios originales y detalles pequeños impresos en 3D.',
+
+  // --- Los textos de la portada ------------------------------------------
+  'Anything you imagine,': 'Todo lo que imagines,',
+  personalized: 'personalizado',
+  'Choose your product': 'Elige tu producto',
+  'Browse the catalog by category and pick the item you want to personalize.':
+    'Explora el catálogo por categoría y elige el artículo que quieres personalizar.',
+  'Upload your logo or design': 'Carga tu logotipo o diseño',
+  'PNG, JPG, PDF, AI or SVG. We check the resolution before producing.':
+    'PNG, JPG, PDF, AI o SVG. Revisamos la resolución antes de producir.',
+  'Set quantity, colors and details': 'Indica cantidad, colores y detalles',
+  'Sizes, colors, logo placement and the date you need it.':
+    'Tallas, colores, ubicación del logotipo y la fecha en la que lo necesitas.',
+  'Get NYX confirmation': 'Recibe la confirmación de NYX',
+  'We reply with the final price and lead time within 24 business hours.':
+    'Respondemos con el precio final y el tiempo de entrega en menos de 24 horas hábiles.',
+  'We personalize your company identity': 'Personalizamos la identidad de tu empresa',
+  'We create personalized corporate products to strengthen your brand, recognize your team or stand out at every event.':
+    'Creamos productos corporativos personalizados para fortalecer tu marca, reconocer a tu equipo o destacar en cada evento.',
+  'Uniforms, Welcome kits, Events, Awards, Merchandising':
+    'Uniformes, Kits de bienvenida, Eventos, Reconocimientos, Merchandising',
+  'Detail, craft and rebirth': 'Detalle, oficio y renacimiento',
+  'NYX was born from the craft of sublimation: turning an idea into an object that is used, gifted and remembered. We work with selected materials, color control and piece-by-piece review before delivery.':
+    'NYX nació del oficio de la sublimación: convertir una idea en un objeto que se usa, se regala y se recuerda. Trabajamos con materiales seleccionados, control de color y revisión pieza por pieza antes de entregar.',
+  '6 years': '6 años',
+  'of experience': 'de experiencia',
+  '1 to 1': '1 a 1',
+  'design review': 'revisión de diseño',
+
+  // --- Las preguntas frecuentes ------------------------------------------
+  'How long does an order take?': '¿Cuánto tarda un pedido?',
+  'Personalized orders are delivered in 3 to 7 business days depending on quantity and complexity.':
+    'Los pedidos personalizados se entregan entre 3 y 7 días hábiles según la cantidad y la complejidad.',
+  '3 to 7 business days depending on quantity and complexity. Ready-to-ship items can be picked up the same day.':
+    'Entre 3 y 7 días hábiles según la cantidad y la complejidad. Los productos de entrega inmediata se retiran el mismo día.',
+  'What is the minimum quantity?': '¿Cuál es la cantidad mínima?',
+  'No minimum for individual products. Corporate orders with exclusive artwork start at 10 units.':
+    'No hay mínimo para productos individuales. Los pedidos de empresa con diseño exclusivo empiezan en 10 unidades.',
+  'Can I send my own design?': '¿Puedo enviar mi propio diseño?',
+  'Yes. PNG, JPG, PDF, AI or SVG. High resolution or vectors recommended.':
+    'Sí. PNG, JPG, PDF, AI o SVG. Recomendamos alta resolución o vectores.',
+  'Do you handle corporate orders?': '¿Hacen pedidos para empresas?',
+  'Yes — corporate kits, uniforms, awards and event items with a dedicated quote.':
+    'Sí: kits corporativos, uniformes, reconocimientos y artículos para eventos, con cotización dedicada.',
+  'Do you deliver or ship?': '¿Hacen entregas o envíos?',
+  'Scheduled local delivery and nationwide courier shipping. The cost is confirmed in the quote.':
+    'Entregas locales coordinadas y envíos a todo el país por mensajería. El costo se confirma en la cotización.',
+  'How is the price confirmed?': '¿Cómo se confirma el precio?',
+  'Website prices are for reference; NYX confirms the final amount by quantity, material and finish.':
+    'Los precios de la web son de referencia; NYX confirma el valor final según cantidad, material y acabado.',
+  'Which payment methods do you accept?': '¿Qué métodos de pago aceptan?',
+  'Bank transfer and cash on pickup. We do not process online payments at this stage.':
+    'Transferencia bancaria y efectivo al retirar. Por ahora no procesamos pagos en línea.',
+}
+
 /** Textos de la portada, por «bloque/clave», que no cambian nunca. */
 export const PORTADA: Record<string, string> = {
   'portada/etiqueta': 'NYX Creations',
