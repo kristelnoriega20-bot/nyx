@@ -141,7 +141,20 @@ export async function obtenerCategorias(
 ): Promise<CategoriaVista[]> {
   if (!hayBaseDeDatos()) {
     avisar('Supabase sin configurar')
-    return CATEGORIAS_DEMO
+    // Los datos de muestra pasan por el mismo arreglo que los de verdad. No es
+    // por ellos -están bien escritos-: es para que probar el sitio sin base de
+    // datos recorra el mismo camino que recorre publicado, y un fallo aquí se
+    // vea aquí y no en la web de NYX.
+    return CATEGORIAS_DEMO.map((c) => ({
+      ...c,
+      nombre: arreglarIdioma(c.nombre, idioma),
+      descripcion: c.descripcion ? arreglarIdioma(c.descripcion, idioma) : c.descripcion,
+      subcategorias: c.subcategorias.map((s) => ({
+        ...s,
+        nombre: arreglarIdioma(s.nombre, idioma),
+        descripcion: s.descripcion ? arreglarIdioma(s.descripcion, idioma) : s.descripcion,
+      })),
+    }))
   }
 
   try {
