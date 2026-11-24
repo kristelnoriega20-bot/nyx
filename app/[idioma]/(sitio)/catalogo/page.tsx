@@ -11,6 +11,7 @@ import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
 import FotosTecnica from '@/componentes/sitio/FotosTecnica'
 import { ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import { mejorCoincidencia } from '@/lib/busqueda'
+import { mismaTecnica } from '@/lib/traduccion-inicial'
 import { textos } from '@/lib/textos'
 import { urlCompleta } from '@/lib/sitio'
 import Icono from '@/componentes/sitio/Icono'
@@ -70,9 +71,19 @@ function construirEnlace(
   return ruta(cadena ? `/catalogo?${cadena}` : '/catalogo', idioma)
 }
 
-/** Para comparar nombres de técnica escritos a mano en el panel. */
-const igual = (a: string | null | undefined, b: string | null | undefined) =>
-  (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase()
+/**
+ * Para comparar nombres de técnica escritos a mano en el panel.
+ *
+ * Primero tal cual, y si no, reconociendo la misma técnica escrita en el otro
+ * idioma: la sección «Bordado» tiene que recoger el producto cuya columna dice
+ * «Embroidery», o se queda vacía teniendo productos dentro.
+ */
+const igual = (a: string | null | undefined, b: string | null | undefined): boolean => {
+  const uno = (a ?? '').trim().toLowerCase()
+  const otro = (b ?? '').trim().toLowerCase()
+  if (!uno || !otro) return false
+  return uno === otro || mismaTecnica(a, b)
+}
 
 export default async function Catalogo({
   params,

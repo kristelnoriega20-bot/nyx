@@ -2,7 +2,12 @@ import 'server-only'
 
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { patronesIlike, seParecen } from '@/lib/busqueda'
-import { AL_ESPANOL, AL_INGLES } from '@/lib/traduccion-inicial'
+import {
+  AL_ESPANOL,
+  AL_INGLES,
+  mismaTecnica,
+  variantesDeTecnica,
+} from '@/lib/traduccion-inicial'
 import {
   AJUSTES_DEMO,
   CATEGORIAS_DEMO,
@@ -102,6 +107,41 @@ function arreglarIdioma(texto: string, idioma: Idioma): string {
 
   const tabla = idioma === 'es' ? AL_ESPANOL : AL_INGLES
   return tabla[texto] ?? texto
+}
+
+/**
+ * Los productos de muestra, leídos como se leen los de la base.
+ *
+ * Sin esto no hay forma de probar la traducción en este ordenador: la muestra
+ * trae las técnicas en inglés —«Embroidery», «Sublimation»— igual que la base
+ * de verdad, pero se devolvía en crudo, así que aquí todo parecía correcto y
+ * el fallo solo se veía en la web publicada. Ya pasó una vez.
+ */
+function productosDemo(idioma: Idioma): ProductoVista[] {
+  return PRODUCTOS_DEMO.map((producto) => ({
+    ...producto,
+    nombre: arreglarIdioma(producto.nombre, idioma),
+    categoria: arreglarIdioma(producto.categoria, idioma),
+    descripcion: producto.descripcion ? arreglarIdioma(producto.descripcion, idioma) : null,
+    tecnica: arreglarIdioma((producto.tecnica ?? '').trim(), idioma) || null,
+  }))
+}
+
+/**
+ * Un nombre, convertido en patrón para preguntar por él a la base.
+ *
+ * «Figures & collectibles» pasa a «%figures%collectibles%». Se parte por todo
+ * lo que no sea letra o número porque esos signos —la «&», los dos puntos, la
+ * coma— son justo los que la base entiende como parte de la consulta y no como
+ * parte del texto buscado.
+ */
+function comoPatronIlike(nombre: string): string {
+  const trozos = nombre
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+
+  return trozos.length === 0 ? '' : `%${trozos.join('%')}%`
 }
 
 /** Las rutas del seed vienen sin barra inicial; en Next viven bajo /assets. */
@@ -280,7 +320,11 @@ function aProductoVista(fila: FilaProducto, idioma: Idioma): ProductoVista {
     tipo: fila.tipo,
     stock: fila.stock,
     bajoPedido: fila.bajo_pedido,
-    tecnica: fila.tecnica,
+    // La técnica vive en UNA columna, escrita a mano en el panel y a veces en
+    // el idioma que no toca: «Embroidery» salía igual en la web española. Se
+    // traduce al leerla, como todo lo demás. Lo que no esté en la lista se
+    // enseña tal cual, así que lo que NYX escriba sigue ganando.
+    tecnica: arreglarIdioma((fila.tecnica ?? '').trim(), idioma) || null,
     materiales: limpiar(fila.materiales),
     personalizacion: limpiar(fila.personalizacion),
     imagen: fotos[0] ?? null,
@@ -323,9 +367,10 @@ function repartirPorTecnica(lista: ProductoVista[], limite: number): ProductoVis
   for (const tecnica of TECNICAS_DESTACADAS) {
     if (elegidos.length >= limite) break
 
-    const encontrado = lista.find(
-      (p) => !usados.has(p.id) && (p.tecnica ?? '').toLowerCase() === tecnica.toLowerCase()
-    )
+    // mismaTecnica y no comparar las cadenas: esta lista está en español y la
+    // técnica del producto llega ya traducida al idioma de quien navega, así
+    // que en la web inglesa «Sublimación» tiene que reconocer «Sublimation».
+    const encontrado = lista.find((p) => !usados.has(p.id) && mismaTecnica(p.tecnica, tecnica))
 
     if (encontrado) {
       elegidos.push(encontrado)
@@ -348,7 +393,7 @@ export async function obtenerDestacados(
   limite = 6,
   idioma: Idioma = IDIOMA_POR_DEFECTO
 ): Promise<ProductoVista[]> {
-  if (!hayBaseDeDatos()) return repartirPorTecnica(PRODUCTOS_DEMO, limite)
+  if (!hayBaseDeDatos()) return repartirPorTecnica(productosDemo(idioma), limite)
 
   try {
     const supabase = await crearClienteServidor()
@@ -391,7 +436,7 @@ export async function obtenerDestacados(
     return repartirPorTecnica(todos, limite)
   } catch (error) {
     avisar('Error al leer productos destacados', error)
-    return repartirPorTecnica(PRODUCTOS_DEMO, limite)
+    return repartirPorTecnica(productosDemo(idioma), limite)
   }
 }
 
@@ -444,8 +489,8 @@ export async function obtenerCatalogo(
     let salida = lista
     if (filtros.categoria) salida = salida.filter((p) => p.categoriaSlug === filtros.categoria)
     if (filtros.tecnica) {
-      const t = filtros.tecnica.toLowerCase()
-      salida = salida.filter((p) => (p.tecnica ?? '').toLowerCase() === t)
+      const pedida = filtros.tecnica
+      salida = salida.filter((p) => mismaTecnica(p.tecnica, pedida))
     }
     if (filtros.busqueda) {
       // Lo mismo que mira la base: nombre, referencia, técnica y categoría.
@@ -467,7 +512,7 @@ export async function obtenerCatalogo(
     }
   }
 
-  if (!hayBaseDeDatos()) return filtrarEnMemoria(PRODUCTOS_DEMO)
+  if (!hayBaseDeDatos()) return filtrarEnMemoria(productosDemo(idioma))
 
   try {
     const supabase = await crearClienteServidor()
@@ -478,7 +523,21 @@ export async function obtenerCatalogo(
 
     // ilike y no eq: la tecnica se escribe a mano en el panel y "DTF" tiene
     // que encontrar tambien "dtf".
-    if (filtros.tecnica) consulta = consulta.ilike('tecnica', filtros.tecnica)
+    //
+    // Y no una sola, sino todas sus formas: la web pide la técnica por el
+    // nombre que acaba de enseñar —«Bordado» en español— y la columna puede
+    // tener «Embroidery». Preguntando solo por lo pedido, el filtro devolvía
+    // cero productos en toda la web española.
+    //
+    // Los nombres se vuelven patrón (%bordado%) en vez de ir literales: así no
+    // hay que entrecomillar nada y un nombre con «&» o con tilde no rompe la
+    // consulta. Es lo mismo que ya se hace con la búsqueda.
+    if (filtros.tecnica) {
+      const patrones = variantesDeTecnica(filtros.tecnica).map(comoPatronIlike).filter(Boolean)
+      if (patrones.length > 0) {
+        consulta = consulta.or(patrones.map((patron) => `tecnica.ilike.${patron}`).join(','))
+      }
+    }
     // LO QUE SE BUSCA, Y DÓNDE.
     //
     // Miraba el nombre en español y la referencia, y nada más. Dos agujeros:
@@ -542,7 +601,7 @@ export async function obtenerCatalogo(
     }
   } catch (error) {
     avisar('Error al leer el catálogo', error)
-    return filtrarEnMemoria(PRODUCTOS_DEMO)
+    return filtrarEnMemoria(productosDemo(idioma))
   }
 }
 
@@ -582,7 +641,7 @@ export async function obtenerProducto(
 
   const comparable = buscada.toLowerCase()
   const deDemo =
-    PRODUCTOS_DEMO.find(
+    productosDemo(idioma).find(
       (p) =>
         p.slug.toLowerCase() === comparable ||
         p.id.toLowerCase() === comparable ||
@@ -662,12 +721,22 @@ export async function obtenerSlugsDeProductos(): Promise<string[]> {
  * puestos, que es el comportamiento de siempre.
  */
 export async function obtenerTecnicasConProductos(): Promise<Set<string> | null> {
-  const deDemo = () =>
-    new Set(
-      PRODUCTOS_DEMO.map((p) => (p.tecnica ?? '').trim().toLowerCase()).filter(Boolean)
-    )
+  // EN LOS DOS IDIOMAS, CADA UNA.
+  //
+  // Esta lista se compara contra el nombre de la técnica tal y como se acaba
+  // de enseñar en la pantalla, que está traducido. La columna, en cambio,
+  // guarda el idioma en que se escribió: en la web española se preguntaba por
+  // «bordado» contra una lista que decía «embroidery», ninguna coincidía, y la
+  // portada española escondía el botón de TODOS los servicios.
+  const conSusFormas = (nombres: (string | null | undefined)[]): Set<string> => {
+    const formas = new Set<string>()
+    for (const nombre of nombres) {
+      for (const forma of variantesDeTecnica(nombre)) formas.add(forma.toLowerCase())
+    }
+    return formas
+  }
 
-  if (!hayBaseDeDatos()) return deDemo()
+  if (!hayBaseDeDatos()) return conSusFormas(PRODUCTOS_DEMO.map((p) => p.tecnica))
 
   try {
     const supabase = await crearClienteServidor()
@@ -677,11 +746,7 @@ export async function obtenerTecnicasConProductos(): Promise<Set<string> | null>
       .eq('visible', true)
     if (error) throw error
 
-    return new Set(
-      (data ?? [])
-        .map((fila) => (fila.tecnica ?? '').trim().toLowerCase())
-        .filter(Boolean)
-    )
+    return conSusFormas((data ?? []).map((fila) => fila.tecnica))
   } catch (error) {
     avisar('Error al leer las técnicas que tienen productos', error)
     return null

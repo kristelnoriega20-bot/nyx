@@ -28,6 +28,8 @@ import {
   TECNICAS_AL_INGLES,
   TECNICAS_RENOMBRADAS,
   PRODUCTOS,
+  mismaTecnica,
+  variantesDeTecnica,
 } from '../lib/traduccion-inicial.ts'
 
 let fallos = 0
@@ -177,6 +179,59 @@ console.log('\nQue las dos tablas no se peleen')
     'cada técnica renombrada trae sus dos nombres',
     Object.values(TECNICAS_RENOMBRADAS).every((p) => p.en.length > 0 && p.es.length > 0)
   )
+}
+
+// ---------------------------------------------------------------------------
+console.log('\nLa técnica, reconocida en los dos idiomas')
+// ---------------------------------------------------------------------------
+
+/*
+ * POR QUÉ ESTO IMPORTA MÁS QUE UNA PALABRA MAL ESCRITA.
+ *
+ * `productos.tecnica` es UNA columna, y la web la usa para cuatro cosas:
+ * pintarla, agrupar el catálogo en secciones, filtrar por ella y decidir si un
+ * servicio enseña su botón. Si no se reconoce escrita en el otro idioma, en la
+ * web española la gorra bordada se enseñaba bajo «Bordado» mientras su columna
+ * decía «Embroidery»: la sección salía vacía teniendo productos dentro, el
+ * filtro devolvía cero, y la portada escondía el botón de todos los servicios.
+ */
+{
+  comprobar('«Embroidery» y «Bordado» son la misma', mismaTecnica('Embroidery', 'Bordado'))
+  comprobar('«Vinilo» y «Vinyl» son la misma', mismaTecnica('Vinilo', 'Vinyl'))
+  comprobar(
+    '«Nails» y el nombre nuevo son la misma',
+    mismaTecnica('Nails', '3D Nail Display Holder')
+  )
+  comprobar(
+    'y también contra su español',
+    mismaTecnica('Nails', 'Soporte exhibidor de uñas 3D')
+  )
+  comprobar('no importan las mayúsculas', mismaTecnica('EMBROIDERY', 'bordado'))
+
+  // Lo que NO tiene que reconocer, que es la mitad del trabajo: si dos
+  // técnicas distintas se dieran por iguales, el catálogo mezclaría productos.
+  comprobar('«Embroidery» no es «Sublimation»', !mismaTecnica('Embroidery', 'Sublimation'))
+  comprobar('«Bordado» no es «Sublimación»', !mismaTecnica('Bordado', 'Sublimación'))
+  comprobar('«3D keychains» no es «3D clickers»', !mismaTecnica('3D keychains', '3D clickers'))
+  comprobar('lo vacío no es igual a nada', !mismaTecnica('', 'Bordado'))
+  comprobar('ni al revés', !mismaTecnica('Bordado', null))
+
+  // Una técnica que NYX escriba a mano se compara consigo misma y con nadie.
+  comprobar('lo escrito a mano se reconoce solo', mismaTecnica('Vinil texturizado', 'Vinil texturizado'))
+  comprobar('y no se confunde con otra', !mismaTecnica('Vinil texturizado', 'Vinyl'))
+
+  // Cada técnica de la web tiene que poder reconocerse desde su traducción,
+  // en los dos sentidos.
+  for (const [ingles, español] of Object.entries(TECNICAS)) {
+    comprobar(`«${ingles}» ↔ «${español}»`, mismaTecnica(ingles, español))
+  }
+  for (const [español, ingles] of Object.entries(TECNICAS_AL_INGLES)) {
+    comprobar(`«${español}» ↔ «${ingles}»`, mismaTecnica(español, ingles))
+  }
+
+  comprobar('una técnica desconocida devuelve solo ella misma',
+    variantesDeTecnica('Algo que nadie ha escrito').length === 1)
+  comprobar('y una vacía, ninguna', variantesDeTecnica('   ').length === 0)
 }
 
 console.log(fallos === 0 ? '\nTodo correcto.\n' : `\n${fallos} comprobacion(es) fallan.\n`)

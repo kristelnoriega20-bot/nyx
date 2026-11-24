@@ -90,6 +90,75 @@ export const TECNICAS_RENOMBRADAS: Record<string, { en: string; es: string }> = 
   Nails: { en: '3D Nail Display Holder', es: 'Soporte exhibidor de uñas 3D' },
 }
 
+/**
+ * TODAS LAS FORMAS DE ESCRIBIR LA MISMA TÉCNICA.
+ *
+ * `productos.tecnica` es UNA sola columna: no tiene versión española y versión
+ * inglesa, y guarda lo que se escribió en el panel el día que se creó el
+ * producto —unas veces en inglés («Embroidery»), otras en español («Vinilo»)—.
+ * La web, en cambio, enseña la técnica traducida al idioma que se esté
+ * leyendo, y la usa para tres cosas más: agrupar el catálogo en secciones,
+ * filtrar por una técnica y repartir los destacados de la portada.
+ *
+ * Ahí estaba el fallo: en la web española la gorra bordada se enseñaba bajo
+ * «Bordado», pero su columna decía «Embroidery», así que la sección «Bordado»
+ * salía vacía y el filtro no devolvía nada. No era solo una palabra mal
+ * escrita: eran productos que no aparecían.
+ *
+ * Esto devuelve las dos o tres formas con las que una técnica puede estar
+ * guardada, para poder comparar sin que importe en qué idioma se escribió.
+ */
+const FORMAS_DE_TECNICA: Map<string, Set<string>> = (() => {
+  const mapa = new Map<string, Set<string>>()
+
+  // Cada pareja o trío que nombra la MISMA técnica.
+  const grupos: string[][] = [
+    ...Object.entries(TECNICAS).map(([en, es]) => [en, es]),
+    ...Object.entries(TECNICAS_AL_INGLES).map(([es, en]) => [es, en]),
+    // El nombre viejo arrastra los dos nuevos: puede seguir guardado en la
+    // base aunque ya no se vea en ninguna pantalla.
+    ...Object.entries(TECNICAS_RENOMBRADAS).map(([viejo, par]) => [viejo, par.en, par.es]),
+  ]
+
+  for (const grupo of grupos) {
+    const nombres = grupo.map((n) => n.trim()).filter(Boolean)
+    const juntos = new Set<string>(nombres)
+
+    // Si alguno de estos nombres ya estaba en otro grupo, los dos grupos son
+    // uno: «3D Nail Display Holder» aparece como traducción y como nombre
+    // nuevo de «Nails», y los tres tienen que caer juntos.
+    for (const nombre of nombres) {
+      for (const otro of mapa.get(nombre.toLowerCase()) ?? []) juntos.add(otro)
+    }
+
+    // En minúsculas la clave, porque la técnica se teclea a mano en el panel y
+    // llega escrita de cualquier manera: «EMBROIDERY», «embroidery ».
+    for (const nombre of juntos) mapa.set(nombre.toLowerCase(), juntos)
+  }
+
+  return mapa
+})()
+
+export function variantesDeTecnica(nombre: string | null | undefined): string[] {
+  const limpio = (nombre ?? '').trim()
+  if (!limpio) return []
+
+  const grupo = FORMAS_DE_TECNICA.get(limpio.toLowerCase())
+  if (!grupo) return [limpio]
+
+  // El nombre pedido primero, tal y como venía escrito.
+  const resto = [...grupo].filter((t) => t.toLowerCase() !== limpio.toLowerCase())
+  return [limpio, ...resto]
+}
+
+/** ¿Son la misma técnica, aunque estén escritas en idiomas distintos? */
+export function mismaTecnica(a: string | null | undefined, b: string | null | undefined): boolean {
+  const unas = variantesDeTecnica(a).map((t) => t.toLowerCase())
+  if (unas.length === 0) return false
+  const otras = variantesDeTecnica(b).map((t) => t.toLowerCase())
+  return otras.some((t) => unas.includes(t))
+}
+
 /** Productos, por el slug de su ficha. */
 export const PRODUCTOS: Record<string, string> = {
   'botella-pixel-500': 'Botella Pixel 500 ml',
