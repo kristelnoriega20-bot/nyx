@@ -272,6 +272,18 @@ export const AL_INGLES: Record<string, string> = {
   ...Object.fromEntries(
     Object.entries(TECNICAS_RENOMBRADAS).map(([viejo, par]) => [viejo, par.en])
   ),
+  // LA VUELTA DE TECNICAS, que es el agujero que quedaba.
+  //
+  // Esta tabla tenía cinco entradas y la española cien, así que la web inglesa
+  // solo sabía arreglar los cinco casos que se vieron a ojo. Cualquier otro
+  // texto guardado en español se quedaba en español delante de un cliente que
+  // está leyendo en inglés: apareció un producto llamado «Clickers 3D» en la
+  // portada inglesa, y habría ido pasando lo mismo cada vez que se escribiera
+  // algo en español desde el panel.
+  //
+  // Siendo la vuelta exacta de TECNICAS, no hay nada que mantener dos veces:
+  // lo que se añada allí queda cubierto en los dos sentidos.
+  ...Object.fromEntries(Object.entries(TECNICAS).map(([en, es]) => [es, en])),
 }
 
 export const AL_ESPANOL: Record<string, string> = {

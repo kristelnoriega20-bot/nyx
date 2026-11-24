@@ -182,6 +182,32 @@ console.log('\nQue las dos tablas no se peleen')
 }
 
 // ---------------------------------------------------------------------------
+console.log('\nNada en español se queda en la web inglesa')
+// ---------------------------------------------------------------------------
+
+/*
+ * La tabla del inglés tenía cinco entradas y la del español cien, así que la
+ * web inglesa solo sabía arreglar los cinco casos que alguien vio a ojo. Lo
+ * demás se quedaba en español delante de un cliente que lee en inglés: así
+ * apareció un producto llamado «Clickers 3D» en la portada inglesa.
+ */
+{
+  comprobar('«Clickers 3D» se enseña como «3D clickers»',
+    enIngles('Clickers 3D') === '3D clickers', enIngles('Clickers 3D'))
+
+  // Toda traducción española tiene que saber volver al inglés.
+  for (const [ingles, español] of Object.entries(TECNICAS)) {
+    comprobar(`«${español}» vuelve a «${ingles}»`, enIngles(español) === ingles, enIngles(español))
+  }
+
+  // Y sin romper lo de antes: lo inglés sigue tal cual en la web inglesa.
+  for (const ingles of Object.keys(TECNICAS)) {
+    comprobar(`«${ingles}» no se toca en la web inglesa`, enIngles(ingles) === ingles,
+      enIngles(ingles))
+  }
+}
+
+// ---------------------------------------------------------------------------
 console.log('\nLa técnica, reconocida en los dos idiomas')
 // ---------------------------------------------------------------------------
 
