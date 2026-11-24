@@ -73,6 +73,23 @@ export const TECNICAS_AL_INGLES: Record<string, string> = {
   'Llaveros 3D empresariales': '3D corporate keychains',
 }
 
+/**
+ * TÉCNICAS QUE SE RENOMBRARON Y SE QUEDARON A MEDIAS.
+ *
+ * El caso que hay hoy: NYX renombró una técnica a «3D Nail Display Holder»
+ * desde el panel, que escribía en la columna del español. La del inglés se
+ * quedó con el nombre viejo, «Nails», dormida y sin que nadie la leyera. En
+ * cuanto la web volvió a leer esa columna, «Nails» salió a la portada.
+ *
+ * Normalmente lo arregla el primer paso del botón, que copia el español a la
+ * columna del inglés antes de traducir nada. Esto es el cinturón por si ese
+ * paso ya se dio en otro momento: entonces «Nails» sería lo que hay en las dos
+ * columnas y no habría quien lo pillara.
+ */
+export const TECNICAS_RENOMBRADAS: Record<string, { en: string; es: string }> = {
+  Nails: { en: '3D Nail Display Holder', es: 'Soporte exhibidor de uñas 3D' },
+}
+
 /** Productos, por el slug de su ficha. */
 export const PRODUCTOS: Record<string, string> = {
   'botella-pixel-500': 'Botella Pixel 500 ml',

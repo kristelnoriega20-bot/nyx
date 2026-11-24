@@ -1602,6 +1602,17 @@ async function escribirEspanol(supabase: any): Promise<number> {
     for (const fila of (data ?? []) as any[]) {
       const ingles = (fila.nombre_en ?? '').trim()
 
+      // Las que se renombraron y dejaron el nombre viejo en la columna del
+      // inglés: se arreglan las dos columnas de una vez.
+      const renombrada = TRADUCCION.TECNICAS_RENOMBRADAS[ingles]
+      if (renombrada) {
+        await actualizar('subcategorias', fila.id, {
+          nombre_en: renombrada.en,
+          nombre_es: renombrada.es,
+        })
+        continue
+      }
+
       const es = TRADUCCION.TECNICAS[ingles]
       if (es) {
         await actualizar('subcategorias', fila.id, { nombre_es: es })
