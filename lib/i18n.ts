@@ -97,3 +97,23 @@ export function mismaRuta(rutaActual: string, destino: Idioma): string {
 
   return ruta(limpia, destino)
 }
+
+/**
+ * El idioma que le toca a una dirección.
+ *
+ * Para los sitios donde el idioma no llega por props: un componente que monta
+ * Next por su cuenta —el rótulo de carga del visor 3D— no recibe nada, pero la
+ * dirección siempre está ahí.
+ *
+ *     idiomaDeLaRuta('/es/estudio')  ->  'es'
+ *     idiomaDeLaRuta('/estudio')     ->  'en'
+ */
+export function idiomaDeLaRuta(rutaActual: string | null | undefined): Idioma {
+  const ruta = rutaActual ?? '/'
+
+  for (const idioma of IDIOMAS) {
+    if (ruta === `/${idioma}` || ruta.startsWith(`/${idioma}/`)) return idioma
+  }
+
+  return SIN_PREFIJO
+}

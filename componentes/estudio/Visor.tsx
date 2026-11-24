@@ -1,6 +1,9 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { usePathname } from 'next/navigation'
+import { idiomaDeLaRuta } from '@/lib/i18n'
+import { textos } from '@/lib/textos'
 import type { PropsVisor } from '@/lib/estudio/tipos'
 
 /**
@@ -31,7 +34,17 @@ import type { PropsVisor } from '@/lib/estudio/tipos'
  * declarados en vez de leer el archivo.
  */
 
+/**
+ * El rótulo mientras llega el visor.
+ *
+ * Saca el idioma de la dirección y no de una prop porque `dynamic` no le pasa
+ * ninguna: este componente lo monta Next, no el estudio. Es un cartel que dura
+ * un segundo, pero estaba escrito solo en español y era lo primero que leía
+ * quien entraba en inglés.
+ */
 function Cargando() {
+  const t = textos(idiomaDeLaRuta(usePathname()))
+
   return (
     <div
       style={{
@@ -46,7 +59,7 @@ function Cargando() {
         color: 'var(--gris-suave)',
       }}
     >
-      Cargando visor 3D…
+      {t.estudio.cargandoVisor}
     </div>
   )
 }

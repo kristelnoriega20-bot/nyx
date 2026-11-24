@@ -1,10 +1,23 @@
 import { obtenerAjustes } from '@/lib/panel'
-import { guardarContacto, guardarNotificaciones } from '../acciones'
+import { guardarContacto, guardarNotificaciones, traducirContenido } from '../acciones'
 import SinDatos from '@/componentes/panel/SinDatos'
 import Aviso from '@/componentes/panel/Aviso'
 import e from '../Panel.module.css'
 
 export const metadata = { title: 'Contact & settings' }
+
+/** Los dos estilos que repiten todas las tarjetas de esta pantalla. */
+const TITULO_TARJETA = {
+  margin: '0 0 6px',
+  font: '400 19px/1.25 var(--fuente-serif), Georgia, serif',
+  color: 'var(--negro)',
+} as const
+
+const PISTA_TARJETA = {
+  margin: '0 0 22px',
+  font: '300 11.5px/1.7 var(--fuente-sans), sans-serif',
+  color: '#8a8a8a',
+} as const
 
 interface Contacto {
   email?: string
@@ -82,6 +95,36 @@ export default async function AjustesPanel({
       </div>
 
       <div style={{ display: 'grid', gap: 18, gridTemplateColumns: '1fr' }}>
+        {/* LA PRIMERA TARJETA A PROPOSITO: es lo unico de esta pantalla que
+            hay que hacer una vez y no volver a tocar, asi que o se ve nada
+            mas entrar o no se hace nunca. */}
+        <section className={e.tarjeta}>
+          <div className={e.tarjetaPad}>
+            <h2 style={TITULO_TARJETA}>Write the Spanish of what is already here</h2>
+            <p style={PISTA_TARJETA}>
+              The site now has an English and a Spanish version, but your categories,
+              techniques, products, questions and home texts were only ever saved once, in
+              English — so the Spanish version shows them in English. This writes the
+              Spanish for all of them at once: 13 categories, 19 techniques, the products,
+              the 7 questions and the home page texts.
+              <br />
+              <br />
+              It does not touch anything it does not recognize, and whatever you write in
+              the panel afterwards always wins. You can press it twice without breaking
+              anything.
+            </p>
+
+            <form action={traducirContenido}>
+              <input type="hidden" name="volver" value="/panel/ajustes" />
+              <div className={e.acciones}>
+                <button type="submit" className={e.boton}>
+                  Write the Spanish
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
         <section className={e.tarjeta}>
           <div className={e.tarjetaPad}>
             <h2

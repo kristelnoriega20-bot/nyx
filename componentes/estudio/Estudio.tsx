@@ -14,7 +14,6 @@ import {
 } from '@/lib/estudio/historial'
 import {
   disenoVacio,
-  ETIQUETA_VISTA,
   VISTAS,
   type CapaLogo,
   type CapaTexto,
@@ -30,6 +29,8 @@ import {
   subirVistaPrevia,
 } from '@/lib/estudio/subir'
 import { COLORES, FUENTES, POSICIONES } from '@/lib/estudio/preajustes'
+import { textos } from '@/lib/textos'
+import type { Idioma } from '@/lib/i18n'
 import Visor from './Visor'
 import e from './Estudio.module.css'
 
@@ -95,9 +96,20 @@ interface Props {
   disenoInicial?: DisenoEstudio
   /** Token del diseño que se está retomando, si venía en la URL. */
   tokenInicial?: string
+  /**
+   * EL IDIOMA, QUE ANTES NO LLEGABA AQUÍ.
+   *
+   * Esta pantalla tenía sus cuarenta cadenas escritas a pelo y mezcladas: la
+   * web inglesa enseñaba «Deshacer», «Frontal» y «Escribe aquí», y la
+   * española enseñaba «Save», «Garment color» y «Loading the model…». Pasaba
+   * desapercibido porque es una pantalla que se usa con el ratón y sin leer
+   * mucho, hasta que se mira de cerca.
+   */
+  idioma: Idioma
 }
 
-export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props) {
+export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }: Props) {
+  const t = textos(idioma)
   const [historial, setHistorial] = useState<Historial<DisenoEstudio>>(() =>
     iniciar(disenoInicial ?? disenoVacio(modelos[0]?.id ?? null))
   )
@@ -204,12 +216,12 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
 
       if (imagen.temporal) {
         setAviso(
-          'Supabase is not connected: the image shows, but it only lives in this tab and cannot be saved.'
+          t.estudio.imagenTemporal
         )
       }
     } catch (error) {
       setAviso(
-        error instanceof ErrorImagen ? error.message : 'We could not process the image.'
+        error instanceof ErrorImagen ? error.message : t.estudio.errorImagen
       )
     } finally {
       setSubiendo(false)
@@ -313,7 +325,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
   const exportar = () => {
     const png = capturarRef.current?.()
     if (!png) {
-      setAviso('Open the 3D view before exporting: all four views come from it.')
+      setAviso(t.estudio.abreEl3D)
       return
     }
     const enlace = document.createElement('a')
@@ -329,13 +341,10 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
       <div className={e.cabecera}>
         <div>
           <span className="antetitulo" style={{ color: 'var(--oro)' }}>
-            Design Studio
+            {t.estudio.antetitulo}
           </span>
-          <h1 className={e.titulo}>Design your garment</h1>
-          <p className={e.pista}>
-            Pick the garment color, place your logo and add text. Spin it in 3D to see it
-            before you order.
-          </p>
+          <h1 className={e.titulo}>{t.estudio.titulo}</h1>
+          <p className={e.pista}>{t.estudio.intro}</p>
         </div>
 
         <div className={e.barra}>
@@ -344,8 +353,8 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
             className={e.botonIcono}
             onClick={() => setHistorial(deshacer)}
             disabled={!puedeDeshacer(historial)}
-            title="Deshacer"
-            aria-label="Deshacer"
+            title={t.estudio.deshacer}
+            aria-label={t.estudio.deshacer}
           >
             <FlechaDeshacer />
           </button>
@@ -354,13 +363,13 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
             className={e.botonIcono}
             onClick={() => setHistorial(rehacer)}
             disabled={!puedeRehacer(historial)}
-            title="Rehacer"
-            aria-label="Rehacer"
+            title={t.estudio.rehacer}
+            aria-label={t.estudio.rehacer}
           >
             <FlechaDeshacer invertida />
           </button>
           <button type="button" className={e.botonTenue} onClick={exportar}>
-            Export 4 views
+            {t.estudio.exportar}
           </button>
           <button
             type="button"
@@ -368,7 +377,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
             onClick={() => void guardar()}
             disabled={guardando || !hayAlmacenamiento()}
           >
-            {guardando ? 'Saving…' : 'Save'}
+            {guardando ? t.estudio.guardando : t.estudio.guardar}
           </button>
           <button
             type="button"
@@ -376,7 +385,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
             onClick={() => void pedirCotizacion()}
             disabled={guardando}
           >
-            {guardando ? 'Saving…' : 'Request a quote'}
+            {guardando ? t.estudio.guardando : t.estudio.cotizar}
           </button>
         </div>
       </div>
@@ -405,13 +414,13 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
           que es cuando hace falta verla. */}
       <div className={e.guia}>
         <span className={e.guiaPaso}>
-          <span className={e.guiaNumero}>1</span> Pick the garment color
+          <span className={e.guiaNumero}>1</span> {t.estudio.paso1}
         </span>
         <span className={e.guiaPaso}>
-          <span className={e.guiaNumero}>2</span> Upload a logo or add text
+          <span className={e.guiaNumero}>2</span> {t.estudio.paso2}
         </span>
         <span className={e.guiaPaso}>
-          <span className={e.guiaNumero}>3</span> Place it with the controls and spin the garment
+          <span className={e.guiaNumero}>3</span> {t.estudio.paso3}
         </span>
       </div>
 
@@ -437,7 +446,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                 marginRight: 2,
               }}
             >
-              Side
+              {t.estudio.lado}
             </span>
 
             {VISTAS.map((v) => (
@@ -448,7 +457,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                 data-activa={vista === v}
                 onClick={() => setVista(v)}
               >
-                {ETIQUETA_VISTA[v]}
+                {t.estudio.vistas[v]}
               </button>
             ))}
           </div>
@@ -489,15 +498,12 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
 
           {/* ---------------------------------------------------- Prenda */}
           <div className={e.bloque}>
-            <div className={e.tituloBloque}>Garment color</div>
-            <p className={e.notaBloque}>
-              The color is the same front and back: the garment is bought ready-made and
-              printed on top.
-            </p>
+            <div className={e.tituloBloque}>{t.estudio.colorPrenda}</div>
+            <p className={e.notaBloque}>{t.estudio.notaColor}</p>
 
             {modelos.length > 1 && (
               <div className={e.fila}>
-                <span className={e.etiqueta}>Model</span>
+                <span className={e.etiqueta}>{t.estudio.modelo}</span>
                 <select
                   className={e.campoTexto}
                   value={diseno.modeloId ?? ''}
@@ -513,13 +519,13 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
             )}
 
             <div className={e.fila}>
-              <span className={e.etiqueta}>Color</span>
+              <span className={e.etiqueta}>{t.estudio.color}</span>
               <input
                 className={e.color}
                 type="color"
                 value={diseno.color}
                 onChange={(ev) => cambiarColor(ev.target.value)}
-                aria-label="Color de la prenda"
+                aria-label={t.estudio.colorPrenda}
               />
               <span className={e.valor}>{diseno.color}</span>
             </div>
@@ -542,7 +548,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
 
           {/* ------------------------------------------------------ Logos */}
           <div className={e.bloque}>
-            <div className={e.tituloBloque}>Logos</div>
+            <div className={e.tituloBloque}>{t.estudio.logos}</div>
 
             <input
               ref={entradaLogo}
@@ -561,13 +567,13 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
               {subiendo
                 ? 'Uploading…'
                 : diseno.logos.length === 0
-                  ? 'Upload a logo'
+                  ? t.estudio.subirLogo
                   : 'Add another logo'}
             </button>
 
             {diseno.logos.length === 0 ? (
               <p className={e.vacio}>
-                None yet. PNG with a transparent background or SVG give the best result.
+                {t.estudio.sinLogos}
               </p>
             ) : (
               <div className={e.listaCapas}>
@@ -587,7 +593,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img className={e.miniCapa} src={l.url} alt="" />
                       <span className={e.nombreCapa}>{l.nombre}</span>
-                      <span className={e.vistaCapa}>{ETIQUETA_VISTA[l.vista]}</span>
+                      <span className={e.vistaCapa}>{t.estudio.vistas[l.vista]}</span>
                     </button>
                   ))}
               </div>
@@ -597,7 +603,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
           {/* ------------------------------------------- Logo seleccionado */}
           {/* ------------------------------------------------------- Textos */}
           <div className={e.bloque}>
-            <div className={e.tituloBloque}>Text</div>
+            <div className={e.tituloBloque}>{t.estudio.texto}</div>
 
             <button
               type="button"
@@ -605,7 +611,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
               onClick={anadirTexto}
               style={{ marginBottom: (diseno.textos ?? []).length > 0 ? 14 : 0 }}
             >
-              {(diseno.textos ?? []).length === 0 ? 'Add text' : 'Add another text'}
+              {(diseno.textos ?? []).length === 0 ? t.estudio.anadirTexto : t.estudio.anadirOtroTexto}
             </button>
 
             {(diseno.textos ?? []).length > 0 && (
@@ -624,7 +630,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                       }}
                     >
                       <span className={e.nombreCapa}>{x.texto.split('\n')[0]}</span>
-                      <span className={e.vistaCapa}>{ETIQUETA_VISTA[x.vista]}</span>
+                      <span className={e.vistaCapa}>{t.estudio.vistas[x.vista]}</span>
                     </button>
                   ))}
               </div>
@@ -634,7 +640,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
           {/* --------------------------------------------- Texto seleccionado */}
           {textoActivo && (
             <div className={e.bloque}>
-              <div className={e.tituloBloque}>Edit text</div>
+              <div className={e.tituloBloque}>{t.estudio.editarTexto}</div>
 
               <textarea
                 className={e.campoTexto}
@@ -643,7 +649,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                 rows={2}
                 onChange={(ev) => cambiarTexto(textoActivo.id, { texto: ev.target.value }, true)}
                 style={{ width: '100%', marginBottom: 14, resize: 'vertical' }}
-                placeholder="Escribe aquí"
+                placeholder={t.estudio.escribeAqui}
               />
               <p
                 style={{
@@ -652,12 +658,12 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                   color: 'var(--gris-suave)',
                 }}
               >
-                Break the line to add more than one.
+                {t.estudio.saltoDeLinea}
               </p>
 
               {/* Cada botón se muestra con SU tipografía: es la única forma de
                   elegir una sin tener que probarlas todas. */}
-              <span className={e.etiqueta}>Typeface</span>
+              <span className={e.etiqueta}>{t.estudio.tipografia}</span>
               <div className={e.fuentes}>
                 {FUENTES.map((f) => (
                   <button
@@ -682,7 +688,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
               {/* Los mismos sitios que para los logos. Faltaban aquí, así que
                   colocar un texto en el pecho izquierdo obligaba a afinarlo a
                   mano mientras que con un logo era un clic. */}
-              <span className={e.etiqueta}>Place on</span>
+              <span className={e.etiqueta}>{t.estudio.colocarEn}</span>
               <div className={e.posiciones}>
                 {POSICIONES.filter((p) => !p.vista || p.vista === textoActivo.vista).map((p) => (
                   <button
@@ -691,7 +697,11 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                     className={e.posicion}
                     onClick={() => cambiarTexto(textoActivo.id, { x: p.x, y: p.y })}
                   >
-                    {p.nombre}
+                    {/* El nombre del preajuste vive en lib/estudio en español; el
+                        que se ensena sale del diccionario, que lo tiene en los dos
+                        idiomas. Si alguna vez se anade uno nuevo y se olvida el
+                        diccionario, se ensena el de la lista y no un hueco. */}
+                    {t.estudio.posiciones[p.id] ?? p.nombre}
                   </button>
                 ))}
               </div>
@@ -703,11 +713,11 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                   color: 'var(--gris-suave)',
                 }}
               >
-                Spin the garment to check how it looks on each side.
+                {t.estudio.giraParaVer}
               </p>
 
               <div className={e.fila}>
-                <span className={e.etiqueta}>Color</span>
+                <span className={e.etiqueta}>{t.estudio.color}</span>
                 <input
                   className={e.color}
                   type="color"
@@ -715,7 +725,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                   onChange={(ev) =>
                     cambiarTexto(textoActivo.id, { color: ev.target.value }, true)
                   }
-                  aria-label="Color del texto"
+                  aria-label={t.estudio.colorTexto}
                 />
                 <span className={e.valor}>{textoActivo.color}</span>
               </div>
@@ -735,7 +745,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
               </div>
 
               <div className={e.fila}>
-                <span className={e.etiqueta}>Size</span>
+                <span className={e.etiqueta}>{t.estudio.tamano}</span>
                 <input
                   className={e.deslizador}
                   type="range"
@@ -751,7 +761,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
               </div>
 
               <div className={e.fila}>
-                <span className={e.etiqueta}>Rotation</span>
+                <span className={e.etiqueta}>{t.estudio.rotacion}</span>
                 <input
                   className={e.deslizador}
                   type="range"
@@ -766,7 +776,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
               </div>
 
               <div className={e.fila}>
-                <span className={e.etiqueta}>Horizontal</span>
+                <span className={e.etiqueta}>{t.estudio.horizontal}</span>
                 <input
                   className={e.deslizador}
                   type="range"
@@ -782,7 +792,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
               </div>
 
               <div className={e.fila}>
-                <span className={e.etiqueta}>Vertical</span>
+                <span className={e.etiqueta}>{t.estudio.vertical}</span>
                 <input
                   className={e.deslizador}
                   type="range"
@@ -798,7 +808,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
               </div>
 
               <div className={e.fila}>
-                <span className={e.etiqueta}>Side</span>
+                <span className={e.etiqueta}>{t.estudio.lado}</span>
                 <select
                   className={e.campoTexto}
                   value={textoActivo.vista}
@@ -810,7 +820,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                 >
                   {VISTAS.map((v) => (
                     <option key={v} value={v}>
-                      {ETIQUETA_VISTA[v]}
+                      {t.estudio.vistas[v]}
                     </option>
                   ))}
                 </select>
@@ -821,7 +831,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                 className={e.botonBorrar}
                 onClick={() => borrarTexto(textoActivo.id)}
               >
-                Eliminar texto
+                {t.estudio.eliminarTexto}
               </button>
             </div>
           )}
@@ -833,7 +843,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
               {/* Colocación rápida: casi todo el mundo quiere el logo en uno de
                   estos sitios, y llevarlo a ojo hasta el pecho izquierdo cuesta
                   más que pulsar un botón. Después se sigue pudiendo arrastrar. */}
-              <span className={e.etiqueta}>Place on</span>
+              <span className={e.etiqueta}>{t.estudio.colocarEn}</span>
               <div className={e.posiciones}>
                 {POSICIONES.filter((p) => !p.vista || p.vista === logoActivo.vista).map((p) => (
                   <button
@@ -842,7 +852,11 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                     className={e.posicion}
                     onClick={() => cambiarLogo(logoActivo.id, { x: p.x, y: p.y, ancho: p.ancho })}
                   >
-                    {p.nombre}
+                    {/* El nombre del preajuste vive en lib/estudio en español; el
+                        que se ensena sale del diccionario, que lo tiene en los dos
+                        idiomas. Si alguna vez se anade uno nuevo y se olvida el
+                        diccionario, se ensena el de la lista y no un hueco. */}
+                    {t.estudio.posiciones[p.id] ?? p.nombre}
                   </button>
                 ))}
               </div>
@@ -854,7 +868,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                   color: 'var(--gris-suave)',
                 }}
               >
-                O ajústalo al milímetro aquí abajo.
+                {t.estudio.ajusteFino}
               </p>
 
               {/* Posición numérica.
@@ -862,7 +876,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                   misma colocación en varias prendas o para afinar dos puntos
                   que a mano no se cogen. */}
               <div className={e.fila}>
-                <span className={e.etiqueta}>Horizontal</span>
+                <span className={e.etiqueta}>{t.estudio.horizontal}</span>
                 <input
                   className={e.deslizador}
                   type="range"
@@ -878,7 +892,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
               </div>
 
               <div className={e.fila}>
-                <span className={e.etiqueta}>Vertical</span>
+                <span className={e.etiqueta}>{t.estudio.vertical}</span>
                 <input
                   className={e.deslizador}
                   type="range"
@@ -894,7 +908,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
               </div>
 
               <div className={e.fila}>
-                <span className={e.etiqueta}>Size</span>
+                <span className={e.etiqueta}>{t.estudio.tamano}</span>
                 <input
                   className={e.deslizador}
                   type="range"
@@ -909,7 +923,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
               </div>
 
               <div className={e.fila}>
-                <span className={e.etiqueta}>Rotation</span>
+                <span className={e.etiqueta}>{t.estudio.rotacion}</span>
                 <input
                   className={e.deslizador}
                   type="range"
@@ -924,7 +938,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
               </div>
 
               <div className={e.fila}>
-                <span className={e.etiqueta}>Opacity</span>
+                <span className={e.etiqueta}>{t.estudio.opacidad}</span>
                 <input
                   className={e.deslizador}
                   type="range"
@@ -940,7 +954,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
               </div>
 
               <div className={e.fila}>
-                <span className={e.etiqueta}>Side</span>
+                <span className={e.etiqueta}>{t.estudio.lado}</span>
                 <select
                   className={e.campoTexto}
                   value={logoActivo.vista}
@@ -952,7 +966,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                 >
                   {VISTAS.map((v) => (
                     <option key={v} value={v}>
-                      {ETIQUETA_VISTA[v]}
+                      {t.estudio.vistas[v]}
                     </option>
                   ))}
                 </select>
@@ -963,7 +977,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                 className={e.botonBorrar}
                 onClick={() => borrarLogo(logoActivo.id)}
               >
-                Remove logo
+                {t.estudio.quitarLogo}
               </button>
             </div>
           )}
@@ -971,8 +985,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
           {!hayAlmacenamiento() && (
             <div className={e.bloque}>
               <p className={e.vacio}>
-                Supabase is not connected. You can design and export the image, but the
-                images you upload are not saved and are lost on reload.
+                {t.estudio.sinAlmacenamiento}
               </p>
             </div>
           )}
@@ -989,7 +1002,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial }: Props)
                   El modelo no se pudo cargar: {diagnostico.error}
                 </span>
               ) : diagnostico.mallas === undefined ? (
-                <span>Loading the model…</span>
+                <span>{t.estudio.cargandoModelo}</span>
               ) : (
                 <>
                   <span className={diagnostico.mallas > 0 ? e.diagnosticoBien : e.diagnosticoMal}>

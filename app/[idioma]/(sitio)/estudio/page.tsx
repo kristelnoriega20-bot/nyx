@@ -32,10 +32,14 @@ export async function generateMetadata({
 }
 
 export default async function PaginaEstudio({
+  params,
   searchParams,
 }: {
+  params: Promise<{ idioma: string }>
   searchParams: Promise<{ d?: string }>
 }) {
+  const { idioma: crudo } = await params
+  const idioma: Idioma = esIdioma(crudo) ? crudo : IDIOMA_POR_DEFECTO
   // ?d=<token> retoma un diseno guardado. Va en la URL y no solo en el
   // almacenamiento del navegador para que el enlace se pueda compartir: el
   // cliente manda su diseno a un companero, o NYX lo abre desde el pedido.
@@ -48,6 +52,7 @@ export default async function PaginaEstudio({
     // en esta pagina.
     <div className={CLASES_FUENTES}>
       <Estudio
+        idioma={idioma}
         modelos={modelos}
         disenoInicial={diseno ?? undefined}
         // Si el token no resolvio a nada (borrado, o mal copiado), se empieza

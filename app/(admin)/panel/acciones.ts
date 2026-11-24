@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
+import * as TRADUCCION from '@/lib/traduccion-inicial'
 import { crearClienteServidor } from '@/lib/supabase/server'
 import { slug as aSlug } from '@/lib/formato'
 import type { EstadoPedido, TipoProducto } from '@/lib/database.types'
@@ -1446,4 +1447,220 @@ export async function guardarMaterialesExcluidos(datos: FormData): Promise<void>
   }
 
   redirect(destino)
+}
+
+// ---------------------------------------------------------------------------
+// Poner en español lo que ya estaba escrito
+// ---------------------------------------------------------------------------
+
+/**
+ * ESCRIBE DE UNA VEZ EL ESPAÑOL DE TODO LO QUE YA EXISTE.
+ *
+ * La web se sirve en dos idiomas, pero lo que se escribe desde el panel
+ * —categorías, técnicas, productos, preguntas y los textos de la portada—
+ * llevaba años guardado una sola vez, en inglés. Sin esto, la versión española
+ * enseña media página en inglés hasta que alguien teclee cincuenta
+ * traducciones a mano.
+ *
+ * POR QUÉ UN BOTÓN Y NO UN ARCHIVO SQL. Había uno —supabase/dos-idiomas.sql— y
+ * sigue ahí por si algún día hace falta repetir esto desde la base. Pero pedir
+ * que se abra Supabase, se pegue un archivo y se le dé a Run es pedir algo que
+ * no se hace: lleva once días sin ejecutarse y la web en español sigue en
+ * inglés. Un botón en la pantalla donde ya se está trabajando, sí.
+ *
+ * HACE DOS COSAS, EN ESTE ORDEN:
+ *
+ *   1. COPIA A LA COLUMNA DEL INGLÉS lo que hoy está en la del español, que es
+ *      el inglés que NYX mantiene desde el panel. Esto arregla de paso un
+ *      fallo visible: una técnica que NYX había renombrado a «3D Nail Display
+ *      Holder» salía en la web inglesa como «Nails», que era lo viejo que se
+ *      quedó dormido en esa columna.
+ *   2. ESCRIBE EL ESPAÑOL de lo que reconoce, emparejando por lo que no
+ *      cambia: el slug de la dirección, el texto inglés o la clave del campo.
+ *      Lo que no reconozca se queda en inglés, que es lo que había.
+ *
+ * SE PUEDE PULSAR DOS VECES. El paso 1 solo corre la primera vez —después
+ * copiaría el español encima del inglés y se perdería—, y para eso se guarda
+ * una marca en `ajustes`. El paso 2 vuelve a escribir las mismas traducciones,
+ * que es inofensivo.
+ */
+export async function traducirContenido(datos: FormData): Promise<void> {
+  const base = volverA(datos, '/panel/ajustes')
+
+  let destino: string
+  try {
+    const supabase = await crearClienteServidor()
+
+    // ¿Es la primera vez? La marca vive en `ajustes`, que ya existe y ya se
+    // lee desde el panel: no hace falta una tabla nueva para una fila.
+    const { data: marca } = await supabase
+      .from('ajustes')
+      .select('clave')
+      .eq('clave', 'idiomas_separados')
+      .maybeSingle()
+
+    const primeraVez = !marca
+
+    if (primeraVez) await copiarInglesASuColumna(supabase)
+
+    const cuantas = await escribirEspanol(supabase)
+
+    if (primeraVez) {
+      // Upsert y no insert: es lo que hace el resto de esta pantalla, y si la
+      // fila ya existiera -por haber ejecutado el SQL antes- un insert fallaria
+      // y tiraria el aviso de error encima de un trabajo que si se hizo.
+      const { error } = await supabase.from('ajustes').upsert(
+        {
+          clave: 'idiomas_separados',
+          valor: { hecho: new Date().toISOString() },
+          descripcion: 'El inglés ya está en su columna; el español se escribe aparte.',
+          publico: false,
+        },
+        { onConflict: 'clave' }
+      )
+      if (error) throw error
+    }
+
+    revalidatePath(soloRuta(base))
+    refrescarPublico()
+    destino = conAviso(base, `Spanish written for ${cuantas} texts`)
+  } catch (error) {
+    destino = conError(base, error, 'no se pudo traducir el contenido')
+  }
+
+  redirect(destino)
+}
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+/**
+ * El inglés, a la columna del inglés.
+ *
+ * Hasta ahora el panel escribía en las columnas _es y la web leía de ahí,
+ * fuera cual fuera el idioma. Las _en guardaban lo que quedó de cuando la web
+ * era bilingüe: viejo y sin leer. Ahora cada columna vuelve a significar lo
+ * que dice su nombre, así que el inglés de verdad —el que NYX mantiene— se
+ * copia a la suya.
+ */
+async function copiarInglesASuColumna(supabase: any): Promise<void> {
+  const TABLAS: { tabla: string; campos: string[] }[] = [
+    { tabla: 'categorias', campos: ['nombre', 'descripcion'] },
+    { tabla: 'subcategorias', campos: ['nombre', 'descripcion'] },
+    { tabla: 'productos', campos: ['nombre', 'descripcion'] },
+    { tabla: 'faq', campos: ['pregunta', 'respuesta'] },
+    { tabla: 'contenido_campos', campos: ['valor'] },
+  ]
+
+  for (const { tabla, campos } of TABLAS) {
+    const columnas = ['id', ...campos.map((c) => `${c}_es`)].join(', ')
+    const { data, error } = await supabase.from(tabla).select(columnas)
+    if (error) throw error
+
+    for (const fila of (data ?? []) as any[]) {
+      const cambio: Record<string, unknown> = {}
+      for (const campo of campos) cambio[`${campo}_en`] = fila[`${campo}_es`]
+
+      const { error: errorFila } = await supabase.from(tabla).update(cambio).eq('id', fila.id)
+      if (errorFila) throw errorFila
+    }
+  }
+}
+
+/** Escribe el español que se reconoce. Devuelve cuántos textos se tocaron. */
+async function escribirEspanol(supabase: any): Promise<number> {
+  let tocados = 0
+
+  const actualizar = async (
+    tabla: string,
+    id: string,
+    cambio: Record<string, unknown>
+  ): Promise<void> => {
+    const { error } = await supabase.from(tabla).update(cambio).eq('id', id)
+    if (error) throw error
+    tocados++
+  }
+
+  // --- Categorías y productos, por su slug --------------------------------
+  for (const [tabla, diccionario] of [
+    ['categorias', TRADUCCION.CATEGORIAS],
+    ['productos', TRADUCCION.PRODUCTOS],
+  ] as const) {
+    const { data, error } = await supabase.from(tabla).select('id, slug')
+    if (error) throw error
+
+    for (const fila of (data ?? []) as any[]) {
+      const es = diccionario[fila.slug]
+      if (es) await actualizar(tabla, fila.id, { nombre_es: es })
+    }
+  }
+
+  // --- Técnicas, por su nombre en inglés ----------------------------------
+  {
+    const { data, error } = await supabase.from('subcategorias').select('id, nombre_en')
+    if (error) throw error
+
+    for (const fila of (data ?? []) as any[]) {
+      const ingles = (fila.nombre_en ?? '').trim()
+
+      const es = TRADUCCION.TECNICAS[ingles]
+      if (es) {
+        await actualizar('subcategorias', fila.id, { nombre_es: es })
+        continue
+      }
+
+      // Las cuatro que estaban escritas en español: aquí lo que falta es el
+      // inglés, y el español ya es el que hay.
+      const alIngles = TRADUCCION.TECNICAS_AL_INGLES[ingles]
+      if (alIngles) {
+        await actualizar('subcategorias', fila.id, { nombre_en: alIngles, nombre_es: ingles })
+      }
+    }
+  }
+
+  // --- Preguntas frecuentes -----------------------------------------------
+  {
+    const { data, error } = await supabase.from('faq').select('id, pregunta_en, respuesta_en')
+    if (error) throw error
+
+    for (const fila of (data ?? []) as any[]) {
+      const pregunta = (fila.pregunta_en ?? '').trim()
+      const respuesta = (fila.respuesta_en ?? '').trim()
+
+      // La respuesta solo se traduce si sigue siendo una de las conocidas: si
+      // NYX la reescribió, traducir la versión vieja publicaría en español
+      // algo que ya no es verdad.
+      const exacta = TRADUCCION.PREGUNTAS.find(
+        (p) => p.en === pregunta && p.respuestaEn === respuesta
+      )
+      if (exacta) {
+        await actualizar('faq', fila.id, {
+          pregunta_es: exacta.es,
+          respuesta_es: exacta.respuestaEs,
+        })
+        continue
+      }
+
+      // Si solo coincide la pregunta, se traduce la pregunta y la respuesta se
+      // queda en inglés hasta que se escriba a mano.
+      const soloPregunta = TRADUCCION.PREGUNTAS.find((p) => p.en === pregunta)
+      if (soloPregunta) await actualizar('faq', fila.id, { pregunta_es: soloPregunta.es })
+    }
+  }
+
+  // --- Los textos de la portada, por bloque y clave -----------------------
+  {
+    const { data, error } = await supabase
+      .from('contenido_bloques')
+      .select('clave, contenido_campos ( id, clave )')
+    if (error) throw error
+
+    for (const bloque of (data ?? []) as any[]) {
+      for (const campo of bloque.contenido_campos ?? []) {
+        const es = TRADUCCION.PORTADA[`${bloque.clave}/${campo.clave}`]
+        if (es) await actualizar('contenido_campos', campo.id, { valor_es: es })
+      }
+    }
+  }
+
+  return tocados
 }

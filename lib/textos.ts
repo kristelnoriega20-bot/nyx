@@ -244,13 +244,137 @@ interface Textos {
     precioACotizar: string
     cambiarIdioma: string
   }
+  /**
+   * EL ESTUDIO DE DISEÑO.
+   *
+   * Estaba escrito a pelo dentro del componente, y además mezclado: la web
+   * inglesa enseñaba «Deshacer», «Frontal» y «Escribe aquí», y la española
+   * enseñaba «Save», «Garment color» y «Loading the model…». Son cuarenta
+   * cadenas en una pantalla que se usa con el ratón y sin leer mucho, así que
+   * el desorden pasaba desapercibido hasta que se mira de cerca.
+   */
+  estudio: {
+    antetitulo: string
+    titulo: string
+    intro: string
+    deshacer: string
+    rehacer: string
+    exportar: string
+    guardando: string
+    guardar: string
+    cotizar: string
+    paso1: string
+    paso2: string
+    paso3: string
+    lado: string
+    colorPrenda: string
+    modelo: string
+    color: string
+    logos: string
+    subirLogo: string
+    sinLogos: string
+    texto: string
+    anadirTexto: string
+    anadirOtroTexto: string
+    editarTexto: string
+    escribeAqui: string
+    saltoDeLinea: string
+    tipografia: string
+    colocarEn: string
+    giraParaVer: string
+    colorTexto: string
+    tamano: string
+    rotacion: string
+    horizontal: string
+    vertical: string
+    eliminarTexto: string
+    ajusteFino: string
+    opacidad: string
+    quitarLogo: string
+    cargandoModelo: string
+    cargandoVisor: string
+    notaColor: string
+    sinAlmacenamiento: string
+    imagenTemporal: string
+    errorImagen: string
+    abreEl3D: string
+    /** Los dos lados de la prenda. */
+    vistas: { frontal: string; trasera: string }
+    /** Los sitios habituales donde va un logo, por su id de preajuste. */
+    posiciones: Record<string, string>
+  }
 }
 
 const ES: Textos = {
+  estudio: {
+    antetitulo: 'Estudio de diseño',
+    titulo: 'Diseña tu prenda',
+    intro:
+      'Elige el color de la prenda, coloca tu logo y añade texto. Gírala en 3D para verla antes de pedirla.',
+    deshacer: 'Deshacer',
+    rehacer: 'Rehacer',
+    exportar: 'Exportar 4 vistas',
+    guardando: 'Guardando…',
+    guardar: 'Guardar',
+    cotizar: 'Solicitar cotización',
+    paso1: 'Elige el color de la prenda',
+    paso2: 'Sube un logo o añade texto',
+    paso3: 'Colócalo con los controles y gira la prenda',
+    lado: 'Lado',
+    colorPrenda: 'Color de la prenda',
+    modelo: 'Modelo',
+    color: 'Color',
+    logos: 'Logos',
+    subirLogo: 'Subir un logo',
+    sinLogos:
+      'Todavía ninguno. Un PNG con fondo transparente o un SVG dan el mejor resultado.',
+    texto: 'Texto',
+    anadirTexto: 'Añadir texto',
+    anadirOtroTexto: 'Añadir otro texto',
+    editarTexto: 'Editar el texto',
+    escribeAqui: 'Escribe aquí',
+    saltoDeLinea: 'Salta de línea para poner más de uno.',
+    tipografia: 'Tipografía',
+    colocarEn: 'Colocar en',
+    giraParaVer: 'Gira la prenda para ver cómo queda por cada lado.',
+    colorTexto: 'Color del texto',
+    tamano: 'Tamaño',
+    rotacion: 'Rotación',
+    horizontal: 'Horizontal',
+    vertical: 'Vertical',
+    eliminarTexto: 'Eliminar el texto',
+    ajusteFino: 'O ajústalo al milímetro aquí abajo.',
+    opacidad: 'Opacidad',
+    quitarLogo: 'Quitar el logo',
+    cargandoModelo: 'Cargando el modelo…',
+    cargandoVisor: 'Cargando el visor 3D…',
+    notaColor:
+      'El color es el mismo por delante y por detrás: la prenda se compra hecha y se imprime encima.',
+    sinAlmacenamiento:
+      'No hay conexión con el almacén de imágenes. Puedes diseñar y exportar la imagen, pero los logos que subas no se guardan y se pierden al recargar.',
+    imagenTemporal:
+      'No hay conexión con el almacén de imágenes: el logo se ve, pero solo vive en esta pestaña y no se puede guardar.',
+    errorImagen: 'No pudimos procesar la imagen.',
+    abreEl3D: 'Abre la vista 3D antes de exportar: las cuatro vistas salen de ahí.',
+    vistas: { frontal: 'Frontal', trasera: 'Trasera' },
+    posiciones: {
+      'pecho-izq': 'Pecho izquierdo',
+      'pecho-der': 'Pecho derecho',
+      'pecho-centro': 'Centro del pecho',
+      'frontal-grande': 'Frontal grande',
+      nuca: 'Nuca',
+      espalda: 'Espalda completa',
+      'manga-izq': 'Manga izquierda',
+      'manga-der': 'Manga derecha',
+    },
+  },
   nav: {
     inicio: 'Inicio',
     catalogo: 'Catálogo',
-    estudio: 'Design Studio',
+    // En el menú sí se traduce: la página se titula «Estudio de diseño», y
+    // tener el menú en inglés y el título en español dentro de la misma web
+    // en español es justo lo que NYX vino a decir que no quería.
+    estudio: 'Estudio de diseño',
     rincon3d: 'My 3D Corner',
     servicios: 'Servicios',
     nosotros: 'Nosotros',
@@ -488,6 +612,67 @@ ${enlace}`,
 }
 
 const EN: Textos = {
+  estudio: {
+    antetitulo: 'Design Studio',
+    titulo: 'Design your garment',
+    intro:
+      'Pick the garment color, place your logo and add text. Spin it in 3D to see it before you order.',
+    deshacer: 'Undo',
+    rehacer: 'Redo',
+    exportar: 'Export 4 views',
+    guardando: 'Saving…',
+    guardar: 'Save',
+    cotizar: 'Request a quote',
+    paso1: 'Pick the garment color',
+    paso2: 'Upload a logo or add text',
+    paso3: 'Place it with the controls and spin the garment',
+    lado: 'Side',
+    colorPrenda: 'Garment color',
+    modelo: 'Model',
+    color: 'Color',
+    logos: 'Logos',
+    subirLogo: 'Upload a logo',
+    sinLogos: 'None yet. PNG with a transparent background or SVG give the best result.',
+    texto: 'Text',
+    anadirTexto: 'Add text',
+    anadirOtroTexto: 'Add another text',
+    editarTexto: 'Edit text',
+    escribeAqui: 'Type here',
+    saltoDeLinea: 'Break the line to add more than one.',
+    tipografia: 'Typeface',
+    colocarEn: 'Place on',
+    giraParaVer: 'Spin the garment to check how it looks on each side.',
+    colorTexto: 'Text color',
+    tamano: 'Size',
+    rotacion: 'Rotation',
+    horizontal: 'Horizontal',
+    vertical: 'Vertical',
+    eliminarTexto: 'Remove the text',
+    ajusteFino: 'Or fine-tune it below.',
+    opacidad: 'Opacity',
+    quitarLogo: 'Remove the logo',
+    cargandoModelo: 'Loading the model…',
+    cargandoVisor: 'Loading the 3D viewer…',
+    notaColor:
+      'The color is the same front and back: the garment is bought ready-made and printed on top.',
+    sinAlmacenamiento:
+      'There is no connection to the image store. You can design and export the image, but the logos you upload are not saved and are lost on reload.',
+    imagenTemporal:
+      'There is no connection to the image store: the logo shows, but it only lives in this tab and cannot be saved.',
+    errorImagen: 'We could not process the image.',
+    abreEl3D: 'Open the 3D view before exporting: all four views come from it.',
+    vistas: { frontal: 'Front', trasera: 'Back' },
+    posiciones: {
+      'pecho-izq': 'Left chest',
+      'pecho-der': 'Right chest',
+      'pecho-centro': 'Center chest',
+      'frontal-grande': 'Large front',
+      nuca: 'Back of the neck',
+      espalda: 'Full back',
+      'manga-izq': 'Left sleeve',
+      'manga-der': 'Right sleeve',
+    },
+  },
   nav: {
     inicio: 'Home',
     catalogo: 'Catalog',
