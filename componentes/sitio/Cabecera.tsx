@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
@@ -246,39 +246,35 @@ export default function Cabecera({
         <span />
       </button>
 
+      {/* EL MENÚ DEL TELÉFONO.
+       *
+       * LAS TÉCNICAS VAN AL FINAL, y en el escritorio detrás del catálogo. Es
+       * la única diferencia de orden entre los dos, y es a propósito.
+       *
+       * Estaban intercaladas donde el escritorio las pone, justo tras
+       * «Catálogo», para que las dos pantallas se leyeran igual. Pero en el
+       * escritorio son un desplegable que se abre aparte, y en el teléfono son
+       * diecisiete líneas seguidas dentro de la lista: empujaban «My 3D
+       * Corner», «Design Studio», «Nosotros», «Preguntas», «Contacto» y el
+       * botón de cotizar por debajo del borde de la pantalla. Se reportó que
+       * «Design Studio» no aparecía en el celular, y no aparecía ninguna de
+       * las seis.
+       *
+       * Así, las siete secciones y el botón de cotizar caben sin desplazar
+       * nada, y las técnicas quedan debajo para quien las busque. Lo que se
+       * usa a diario primero; la lista larga, después.
+       */}
       {abierto && (
         <div className={estilos.desplegable}>
           {ENLACES.map((e) => (
-            <Fragment key={e.href}>
-              <Link
-                href={ruta(e.href, idioma)}
-                className={estilos.enlaceMovil}
-                onClick={() => setAbierto(false)}
-              >
-                {e.texto}
-              </Link>
-
-              {/* En el móvil no hay desplegable: las técnicas van en la misma
-                  lista, sangradas bajo su rótulo y en el mismo sitio que en el
-                  escritorio, detrás del catálogo. Un menú dentro de otro menú,
-                  en una pantalla de teléfono, son dos pulsaciones para llegar
-                  a algo que cabía entero. */}
-              {e.href === '/catalogo' && servicios.length > 0 && (
-                <>
-                  <span className={estilos.rotuloMovil}>{t.nav.servicios}</span>
-                  {servicios.map((nombre) => (
-                    <Link
-                      key={nombre}
-                      href={ruta(`/catalogo?tecnica=${encodeURIComponent(nombre)}`, idioma)}
-                      className={estilos.servicioMovil}
-                      onClick={() => setAbierto(false)}
-                    >
-                      {nombre}
-                    </Link>
-                  ))}
-                </>
-              )}
-            </Fragment>
+            <Link
+              key={e.href}
+              href={ruta(e.href, idioma)}
+              className={estilos.enlaceMovil}
+              onClick={() => setAbierto(false)}
+            >
+              {e.texto}
+            </Link>
           ))}
 
           <Link
@@ -289,6 +285,21 @@ export default function Cabecera({
             {t.nav.cotizar}
           </Link>
 
+          {servicios.length > 0 && (
+            <>
+              <span className={estilos.rotuloMovil}>{t.nav.servicios}</span>
+              {servicios.map((nombre) => (
+                <Link
+                  key={nombre}
+                  href={ruta(`/catalogo?tecnica=${encodeURIComponent(nombre)}`, idioma)}
+                  className={estilos.servicioMovil}
+                  onClick={() => setAbierto(false)}
+                >
+                  {nombre}
+                </Link>
+              ))}
+            </>
+          )}
         </div>
       )}
     </header>

@@ -2,6 +2,10 @@
   position: sticky;
   top: 0;
   z-index: 99;
+  /* Lo que mide la cabecera: 16 de relleno + 48 del logo + 16 + 1 del borde.
+     El menú del teléfono lo resta de la pantalla para saber cuánto puede
+     medir él, porque cuelga justo de aquí abajo. */
+  --alto-cabecera: 81px;
   display: flex;
   align-items: center;
   gap: 20px;
@@ -33,6 +37,11 @@
 @media (min-width: 900px) {
   .logo img {
     height: 60px;
+  }
+
+  /* El logo crece, y con él la cabecera. */
+  .cabecera {
+    --alto-cabecera: 93px;
   }
 }
 
@@ -144,6 +153,20 @@
   width: 13px;
 }
 
+/* EL MENÚ DEL TELÉFONO TIENE QUE PODER DESPLAZARSE.
+ *
+ * Sin estas tres líneas medía 1057 px dentro de una pantalla de 844, y las
+ * siete últimas opciones —entre ellas «Design Studio», «Contacto» y el botón
+ * de pedir cotización— no había forma de alcanzarlas: la cabecera va pegada
+ * arriba (sticky) y el menú cuelga de ella, así que bajar la página mueve las
+ * dos cosas a la vez y lo que sobresale nunca entra. Estaba medido: con la
+ * página bajada 2000 px, el botón de cotizar seguía fuera.
+ *
+ * `100dvh` y no `100vh` porque en el móvil la barra del navegador aparece y
+ * desaparece, y `vh` cuenta la pantalla sin ella: con `vh` el final del menú
+ * se queda otra vez debajo de la barra. La línea de `vh` va primero, de
+ * respaldo para los navegadores que no entienden `dvh`.
+ */
 .desplegable {
   position: absolute;
   top: 100%;
@@ -157,6 +180,11 @@
   background: var(--negro-3);
   border-bottom: 1px solid rgba(201, 154, 46, 0.3);
   animation: nyxRise 0.35s var(--curva) both;
+  max-height: calc(100vh - var(--alto-cabecera));
+  max-height: calc(100dvh - var(--alto-cabecera));
+  overflow-y: auto;
+  /* Al llegar al final del menú, que no siga desplazándose la página detrás. */
+  overscroll-behavior: contain;
 }
 
 .enlaceMovil {
