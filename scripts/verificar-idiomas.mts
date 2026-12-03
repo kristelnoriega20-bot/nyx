@@ -28,6 +28,7 @@ import {
   TECNICAS_AL_INGLES,
   TECNICAS_RENOMBRADAS,
   PRODUCTOS,
+  RENOMBRADOS,
   mismaTecnica,
   variantesDeTecnica,
 } from '../lib/traduccion-inicial.ts'
@@ -43,9 +44,15 @@ function comprobar(descripcion: string, condicion: boolean, detalle = ''): void 
   }
 }
 
-/** Lo que la web enseñaría con ese texto guardado. */
-const enIngles = (guardado: string) => AL_INGLES[guardado] ?? guardado
-const enEspanol = (guardado: string) => AL_ESPANOL[guardado] ?? guardado
+/** Lo que la web enseñaría con ese texto guardado. El mismo orden que lee. */
+const enIngles = (guardado: string) => {
+  const corregido = RENOMBRADOS[guardado] ?? guardado
+  return AL_INGLES[corregido] ?? corregido
+}
+const enEspanol = (guardado: string) => {
+  const corregido = RENOMBRADOS[guardado] ?? guardado
+  return AL_ESPANOL[corregido] ?? corregido
+}
 
 // ---------------------------------------------------------------------------
 console.log('\nLo que NYX vio mal en la web inglesa')
@@ -179,6 +186,46 @@ console.log('\nQue las dos tablas no se peleen')
     'cada técnica renombrada trae sus dos nombres',
     Object.values(TECNICAS_RENOMBRADAS).every((p) => p.en.length > 0 && p.es.length > 0)
   )
+}
+
+// ---------------------------------------------------------------------------
+console.log('\nEl nombre del negocio')
+// ---------------------------------------------------------------------------
+
+/*
+ * NYX ya no es solo sublimación, y el rótulo de la portada decía «NYX
+ * sublimation». Se corrigió desde el panel, que entonces escribía solo en la
+ * columna del español; la inglesa se quedó con el nombre viejo y volvió a
+ * salir a la portada en cuanto la web empezó a leer esa columna.
+ *
+ * Esto no es una traducción: el nombre se escribe igual en los dos idiomas,
+ * así que la corrección tiene que valer para los dos.
+ */
+{
+  comprobar('«NYX sublimation» se enseña como «NYX Creations» en inglés',
+    enIngles('NYX sublimation') === 'NYX Creations', enIngles('NYX sublimation'))
+  comprobar('y también en español',
+    enEspanol('NYX sublimation') === 'NYX Creations', enEspanol('NYX sublimation'))
+
+  for (const viejo of Object.keys(RENOMBRADOS)) {
+    comprobar(`«${viejo}» no sobrevive en ninguno de los dos idiomas`,
+      enIngles(viejo) === 'NYX Creations' && enEspanol(viejo) === 'NYX Creations')
+  }
+
+  comprobar('el nombre bueno se queda como está',
+    enIngles('NYX Creations') === 'NYX Creations' &&
+      enEspanol('NYX Creations') === 'NYX Creations')
+
+  // Y no se toca lo que solo se PARECE: «Sublimation» a secas es una técnica
+  // de verdad y tiene que seguir siéndolo.
+  comprobar('«Sublimation» sigue siendo la técnica',
+    enEspanol('Sublimation') === 'Sublimación', enEspanol('Sublimation'))
+  comprobar('y no se confunde con el nombre viejo',
+    enIngles('Sublimation') === 'Sublimation', enIngles('Sublimation'))
+
+  // Corregir dos veces da lo mismo que corregir una.
+  comprobar('corregir dos veces da lo mismo',
+    enIngles(enIngles('NYX sublimation')) === 'NYX Creations')
 }
 
 // ---------------------------------------------------------------------------

@@ -86,6 +86,33 @@ export const TECNICAS_AL_INGLES: Record<string, string> = {
  * paso ya se dio en otro momento: entonces «Nails» sería lo que hay en las dos
  * columnas y no habría quien lo pillara.
  */
+/**
+ * TEXTOS VIEJOS QUE YA NO SON EL NOMBRE DE NADA, EN CUALQUIER IDIOMA.
+ *
+ * No es una traducción, y por eso no vive en las dos tablas de abajo: es la
+ * MISMA corrección en inglés y en español. El nombre del negocio se escribe
+ * igual en los dos.
+ *
+ * EL CASO QUE HAY. El rótulo pequeño de la portada decía «NYX sublimation»,
+ * de cuando el negocio era solo sublimación. Se corrigió desde el panel, que
+ * entonces escribía únicamente en la columna del español; la del inglés se
+ * quedó con el nombre viejo, dormida y sin que nadie la leyera. En cuanto la
+ * web volvió a leer esa columna, el nombre viejo salió a la portada inglesa.
+ *
+ * Es exactamente lo que pasó con «Nails», y seguirá apareciendo mientras
+ * queden columnas inglesas sin tocar desde antes. Hay un
+ * supabase/nyx-creations.sql que lo arregla en la base; lleva semanas sin
+ * ejecutarse, así que esto lo arregla al leer y no hace falta ejecutar nada.
+ *
+ * SI ALGUIEN LO REESCRIBE DESDE EL PANEL, GANA LO SUYO: su texto no está en
+ * esta lista, no se encuentra, y se enseña tal cual.
+ */
+export const RENOMBRADOS: Record<string, string> = {
+  'NYX sublimation': 'NYX Creations',
+  'NYX Sublimation': 'NYX Creations',
+  'NYX SUBLIMATION': 'NYX Creations',
+}
+
 export const TECNICAS_RENOMBRADAS: Record<string, { en: string; es: string }> = {
   Nails: { en: '3D Nail Display Holder', es: 'Soporte exhibidor de uñas 3D' },
 }

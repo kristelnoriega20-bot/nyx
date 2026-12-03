@@ -5,6 +5,7 @@ import { patronesIlike, seParecen } from '@/lib/busqueda'
 import {
   AL_ESPANOL,
   AL_INGLES,
+  RENOMBRADOS,
   mismaTecnica,
   variantesDeTecnica,
 } from '@/lib/traduccion-inicial'
@@ -105,8 +106,14 @@ function enIdioma(es: string | null, en: string | null, idioma: Idioma): string 
 function arreglarIdioma(texto: string, idioma: Idioma): string {
   if (!texto) return texto
 
+  // PRIMERO LOS NOMBRES VIEJOS, que no son cuestión de idioma: «NYX
+  // sublimation» está mal en inglés y en español igual, porque el negocio ya
+  // no se llama así. Va antes porque el nombre corregido es el que luego hay
+  // que buscar en la tabla del idioma, si es que está.
+  const corregido = RENOMBRADOS[texto] ?? texto
+
   const tabla = idioma === 'es' ? AL_ESPANOL : AL_INGLES
-  return tabla[texto] ?? texto
+  return tabla[corregido] ?? corregido
 }
 
 /**
