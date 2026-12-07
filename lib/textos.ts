@@ -364,8 +364,6 @@ const ES: Textos = {
       'frontal-grande': 'Frontal grande',
       nuca: 'Nuca',
       espalda: 'Espalda completa',
-      'manga-izq': 'Manga izquierda',
-      'manga-der': 'Manga derecha',
     },
   },
   nav: {
@@ -669,8 +667,6 @@ const EN: Textos = {
       'frontal-grande': 'Large front',
       nuca: 'Back of the neck',
       espalda: 'Full back',
-      'manga-izq': 'Left sleeve',
-      'manga-der': 'Right sleeve',
     },
   },
   nav: {

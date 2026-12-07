@@ -46,13 +46,16 @@ function comprobar(descripcion: string, condicion: boolean, detalle = ''): void 
 
 /** Lo que la web enseñaría con ese texto guardado. El mismo orden que lee. */
 const enIngles = (guardado: string) => {
-  const corregido = RENOMBRADOS[guardado] ?? guardado
+  const corregido = RENOMBRADOS[guardado]?.en ?? guardado
   return AL_INGLES[corregido] ?? corregido
 }
 const enEspanol = (guardado: string) => {
-  const corregido = RENOMBRADOS[guardado] ?? guardado
+  const corregido = RENOMBRADOS[guardado]?.es ?? guardado
   return AL_ESPANOL[corregido] ?? corregido
 }
+
+/** Lo renombrado se comprueba aparte: ya no se espera su traducción vieja. */
+const renombrado = (texto: string) => RENOMBRADOS[texto] !== undefined
 
 // ---------------------------------------------------------------------------
 console.log('\nLo que NYX vio mal en la web inglesa')
@@ -125,8 +128,12 @@ comprobar('«Mugs» → «Tazas»', enEspanol('Mugs') === 'Tazas')
 comprobar('«Caps» → «Gorras»', enEspanol('Caps') === 'Gorras')
 comprobar('«Embroidered cap» → «Gorra bordada»',
   enEspanol('Embroidered cap') === 'Gorra bordada')
-comprobar('«Pixel bottle 500 ml» → «Botella Pixel 500 ml»',
-  enEspanol('Pixel bottle 500 ml') === 'Botella Pixel 500 ml')
+// El producto se renombró a «Tumblers», así que su traducción vieja ya no
+// es lo que se espera ver.
+comprobar('«Pixel bottle 500 ml» se enseña como «Tumblers»',
+  enEspanol('Pixel bottle 500 ml') === 'Tumblers' &&
+    enIngles('Pixel bottle 500 ml') === 'Tumblers',
+  enEspanol('Pixel bottle 500 ml'))
 
 comprobar('hay una categoría por cada slug publicado', Object.keys(CATEGORIAS).length === 13,
   String(Object.keys(CATEGORIAS).length))
@@ -147,7 +154,7 @@ console.log('\nLo que NO tiene que tocar')
 
   // Una traducción que ya está en español no se vuelve a traducir.
   for (const [ingles, español] of Object.entries(TECNICAS)) {
-    if (español === ingles) continue
+    if (español === ingles || renombrado(español)) continue
     comprobar(`«${español}» ya está en español y se queda`, enEspanol(español) === español,
       enEspanol(español))
   }
@@ -207,9 +214,12 @@ console.log('\nEl nombre del negocio')
   comprobar('y también en español',
     enEspanol('NYX sublimation') === 'NYX Creations', enEspanol('NYX sublimation'))
 
-  for (const viejo of Object.keys(RENOMBRADOS)) {
-    comprobar(`«${viejo}» no sobrevive en ninguno de los dos idiomas`,
-      enIngles(viejo) === 'NYX Creations' && enEspanol(viejo) === 'NYX Creations')
+  // Ningún nombre viejo sobrevive: cada uno se enseña con el suyo nuevo, y
+  // cada idioma con el que le toca.
+  for (const [viejo, nuevo] of Object.entries(RENOMBRADOS)) {
+    comprobar(`«${viejo}» no sobrevive: sale «${nuevo.en}» / «${nuevo.es}»`,
+      enIngles(viejo) === nuevo.en && enEspanol(viejo) === nuevo.es,
+      `${enIngles(viejo)} / ${enEspanol(viejo)}`)
   }
 
   comprobar('el nombre bueno se queda como está',
@@ -229,6 +239,54 @@ console.log('\nEl nombre del negocio')
 }
 
 // ---------------------------------------------------------------------------
+console.log('\nLo que NYX pidió renombrar')
+// ---------------------------------------------------------------------------
+
+/*
+ * Dos nombres que NYX pidió cambiar y que viven en la base, no en el código:
+ *
+ *   · La categoría «QR keychains» pasa a ser solo «Keychains» / «Llaveros».
+ *     Ya no es la de los códigos QR: también hay llaveros 3D, de redes y
+ *     empresariales, y el «QR» decía que se hace una de las cuatro cosas.
+ *   · El producto «Pixel bottle 500 ml» pasa a llamarse «Tumblers».
+ *
+ * EL PELIGRO DE RENOMBRAR UNA TÉCNICA AL LEER. «QR keychains» es además una
+ * técnica. Si solo se cambiara el nombre que se enseña, el menú pediría
+ * «?tecnica=Keychains» mientras la base sigue diciendo «QR keychains»: el
+ * filtro no encontraría nada y la página saldría vacía, que es justo el fallo
+ * que NYX reportó. Por eso el nombre nuevo tiene que reconocerse como la misma
+ * técnica que el viejo, y eso es lo que comprueban las últimas líneas.
+ */
+{
+  comprobar('«QR keychains» se enseña «Keychains» en inglés',
+    enIngles('QR keychains') === 'Keychains', enIngles('QR keychains'))
+  comprobar('y «Llaveros» en español',
+    enEspanol('QR keychains') === 'Llaveros', enEspanol('QR keychains'))
+  comprobar('«Llaveros QR» también, en los dos',
+    enIngles('Llaveros QR') === 'Keychains' && enEspanol('Llaveros QR') === 'Llaveros')
+
+  comprobar('«Pixel bottle 500 ml» se enseña «Tumblers» en inglés',
+    enIngles('Pixel bottle 500 ml') === 'Tumblers', enIngles('Pixel bottle 500 ml'))
+  comprobar('y «Tumblers» también en español',
+    enEspanol('Pixel bottle 500 ml') === 'Tumblers', enEspanol('Pixel bottle 500 ml'))
+  comprobar('y su nombre español viejo igual',
+    enEspanol('Botella Pixel 500 ml') === 'Tumblers', enEspanol('Botella Pixel 500 ml'))
+
+  // Lo que NO se puede llevar por delante.
+  comprobar('«3D keychains» sigue siendo lo que era',
+    enIngles('3D keychains') === '3D keychains' && enEspanol('3D keychains') === 'Llaveros 3D')
+  comprobar('y no se confunde con los llaveros a secas',
+    !mismaTecnica('3D keychains', 'QR keychains'))
+
+  // EL FILTRO. El nombre nuevo tiene que encontrar lo guardado con el viejo.
+  comprobar('«Keychains» reconoce «QR keychains»', mismaTecnica('Keychains', 'QR keychains'))
+  comprobar('«Llaveros» reconoce «Llaveros QR»', mismaTecnica('Llaveros', 'Llaveros QR'))
+  comprobar('y «Keychains» reconoce «Llaveros QR»', mismaTecnica('Keychains', 'Llaveros QR'))
+  comprobar('los dos nombres nuevos son la misma técnica',
+    mismaTecnica('Keychains', 'Llaveros'))
+}
+
+// ---------------------------------------------------------------------------
 console.log('\nNada en español se queda en la web inglesa')
 // ---------------------------------------------------------------------------
 
@@ -244,11 +302,13 @@ console.log('\nNada en español se queda en la web inglesa')
 
   // Toda traducción española tiene que saber volver al inglés.
   for (const [ingles, español] of Object.entries(TECNICAS)) {
+    if (renombrado(español)) continue
     comprobar(`«${español}» vuelve a «${ingles}»`, enIngles(español) === ingles, enIngles(español))
   }
 
   // Y sin romper lo de antes: lo inglés sigue tal cual en la web inglesa.
   for (const ingles of Object.keys(TECNICAS)) {
+    if (renombrado(ingles)) continue
     comprobar(`«${ingles}» no se toca en la web inglesa`, enIngles(ingles) === ingles,
       enIngles(ingles))
   }

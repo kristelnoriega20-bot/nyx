@@ -472,6 +472,18 @@
   border-top: 1px solid var(--linea-tenue);
 }
 
+/* ES LO ÚNICO QUE HAY, NO LO QUE VIENE DESPUÉS.
+
+   Entrando al catálogo sin pedir nada ya no salen productos encima, así que
+   la raya de arriba se juntaba con la del buscador y entre las dos quedaban
+   ciento cincuenta píxeles de negro: se lee como que la página se cortó. La
+   raya del buscador ya separa, y esta sobra. */
+.explorar[data-solo='true'] {
+  margin-top: clamp(26px, 4vw, 40px);
+  padding-top: 0;
+  border-top: 0;
+}
+
 .tituloExplorar {
   margin: 12px 0 clamp(26px, 4vw, 40px);
   font: 400 clamp(24px, 3.2vw, 36px) / 1.1 var(--fuente-serif), Georgia, serif;

@@ -80,8 +80,15 @@ export const POSICIONES: PosicionLogo[] = [
   { id: 'frontal-grande', nombre: 'Frontal grande', x: 50, y: 50, ancho: 52, vista: 'frontal' },
   { id: 'nuca', nombre: 'Nuca', x: 50, y: 22, ancho: 16, vista: 'trasera' },
   { id: 'espalda', nombre: 'Espalda completa', x: 50, y: 46, ancho: 58, vista: 'trasera' },
-  { id: 'manga-izq', nombre: 'Manga izquierda', x: 11, y: 36, ancho: 11 },
-  { id: 'manga-der', nombre: 'Manga derecha', x: 89, y: 36, ancho: 11 },
+  // LAS MANGAS SE QUITARON, a petición de NYX.
+  //
+  // Eran «Manga izquierda» y «Manga derecha», en x=11 y x=89. Esos dos puntos
+  // caen en el borde de la silueta, donde la textura se proyecta de canto: el
+  // logo salía estirado y partido, y no se parecía a lo que se iba a imprimir.
+  // Un sitio que promete una cosa y enseña otra es peor que no ofrecerlo.
+  //
+  // No afecta a los diseños ya guardados: lo que se guarda es la posición en
+  // la que quedó el logo, no el botón con el que se puso.
 ]
 
 export interface FuentePredefinida {

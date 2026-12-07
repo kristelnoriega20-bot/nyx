@@ -107,10 +107,24 @@ export const TECNICAS_AL_INGLES: Record<string, string> = {
  * SI ALGUIEN LO REESCRIBE DESDE EL PANEL, GANA LO SUYO: su texto no está en
  * esta lista, no se encuentra, y se enseña tal cual.
  */
-export const RENOMBRADOS: Record<string, string> = {
-  'NYX sublimation': 'NYX Creations',
-  'NYX Sublimation': 'NYX Creations',
-  'NYX SUBLIMATION': 'NYX Creations',
+export const RENOMBRADOS: Record<string, { en: string; es: string }> = {
+  // El nombre del negocio, que se escribe igual en los dos idiomas.
+  'NYX sublimation': { en: 'NYX Creations', es: 'NYX Creations' },
+  'NYX Sublimation': { en: 'NYX Creations', es: 'NYX Creations' },
+  'NYX SUBLIMATION': { en: 'NYX Creations', es: 'NYX Creations' },
+
+  // La categoría de llaveros dejó de ser solo la de los códigos QR: también
+  // hay llaveros 3D, de redes sociales y empresariales. El «QR» del nombre
+  // decía que solo se hace una de las cuatro cosas.
+  'QR keychains': { en: 'Keychains', es: 'Llaveros' },
+  'Llaveros QR': { en: 'Keychains', es: 'Llaveros' },
+
+  // El producto se llamaba por el modelo de una botella concreta; se llama
+  // por lo que es. «Tumblers» se usa igual en español, como la categoría.
+  'Pixel bottle 500 ml': { en: 'Tumblers', es: 'Tumblers' },
+  'Pixel bottle 500ml': { en: 'Tumblers', es: 'Tumblers' },
+  'Botella Pixel 500 ml': { en: 'Tumblers', es: 'Tumblers' },
+  'Botella pixel 500 ml': { en: 'Tumblers', es: 'Tumblers' },
 }
 
 export const TECNICAS_RENOMBRADAS: Record<string, { en: string; es: string }> = {
@@ -145,6 +159,12 @@ const FORMAS_DE_TECNICA: Map<string, Set<string>> = (() => {
     // El nombre viejo arrastra los dos nuevos: puede seguir guardado en la
     // base aunque ya no se vea en ninguna pantalla.
     ...Object.entries(TECNICAS_RENOMBRADAS).map(([viejo, par]) => [viejo, par.en, par.es]),
+
+    // Y lo mismo con lo renombrado a secas. Sin esta línea, renombrar una
+    // técnica la rompe en silencio: el menú enseña «Keychains» y pide
+    // «?tecnica=Keychains», mientras la base sigue diciendo «QR keychains»,
+    // así que el filtro no encuentra nada y la página sale vacía.
+    ...Object.entries(RENOMBRADOS).map(([viejo, par]) => [viejo, par.en, par.es]),
   ]
 
   for (const grupo of grupos) {

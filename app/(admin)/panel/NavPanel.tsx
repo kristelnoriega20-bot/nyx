@@ -58,8 +58,11 @@ const SECCIONES = [
   // Al final y separado: es técnico y no forma parte del recorrido de la web.
   {
     href: '/panel/modelos',
-    etiqueta: '3D models',
-    detalle: 'The pieces offered in the Design Studio',
+    // Se llamaba «3D models». Decía de qué está hecho por dentro —archivos
+    // 3D— en vez de para qué sirve, y no había forma de relacionarlo con el
+    // «Design Studio» que se ve en la web, que es lo que esta pantalla llena.
+    etiqueta: 'Design Studio',
+    detalle: 'The garments offered in the Design Studio',
   },
 ]
 export default function NavPanel({ pedidosNuevos }: { pedidosNuevos: number }) {

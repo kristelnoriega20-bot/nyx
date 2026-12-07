@@ -12,6 +12,7 @@ import FotosTecnica from '@/componentes/sitio/FotosTecnica'
 import { ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import { mejorCoincidencia } from '@/lib/busqueda'
 import { mismaTecnica } from '@/lib/traduccion-inicial'
+import { aServicios } from '@/lib/servicios'
 import { textos } from '@/lib/textos'
 import { urlCompleta } from '@/lib/sitio'
 import Icono from '@/componentes/sitio/Icono'
@@ -189,6 +190,30 @@ export default async function Catalogo({
   /** La técnica que se ha pedido, esté o no dada de alta en la categoría. */
   const tecnicaPedida = parametros.tecnica ?? tecnicaBuscada?.nombre
 
+  // ---------------------------------------------------------------------
+  // UNA TÉCNICA PEDIDA DESDE EL MENÚ, SIN CATEGORÍA
+  //
+  // Pulsar «Services → Vinyl» abre /catalogo?tecnica=Vinyl: una técnica sin
+  // categoría. Y como las técnicas colgaban de `categoriaActiva`, aquí no
+  // había ninguna que enseñar, así que la página contestaba «We found nothing
+  // with those filters» y nada más. De los diecisiete servicios del menú,
+  // CATORCE acababan en esa pantalla, porque hoy solo tres tienen productos
+  // subidos.
+  //
+  // Es la peor pantalla posible para ese clic: el cliente acaba de pulsar
+  // «vinilo» para ver vinilo, y lo que lee es que no hay nada.
+  //
+  // `aServicios` junta la misma técnica escrita en varias categorías y trae lo
+  // que NYX ya tiene escrito de ella —su texto y sus fotos de trabajos—, que
+  // es justo lo que esa pantalla tenía que estar enseñando. Es lo mismo que
+  // sale en «Our services» de la portada, así que no hay nada nuevo que
+  // mantener.
+  // ---------------------------------------------------------------------
+  const servicioPedido =
+    tecnicaPedida && !categoriaActiva
+      ? aServicios(categorias).find((s) => igual(s.nombre, tecnicaPedida))
+      : undefined
+
   const secciones = (
     subcategoriaActiva
       ? [subcategoriaActiva]
@@ -252,6 +277,25 @@ export default async function Catalogo({
 
   const desde = resultado.total === 0 ? 0 : (resultado.pagina - 1) * porPagina + 1
   const hasta = Math.min(resultado.total, resultado.pagina * porPagina)
+
+  // ---------------------------------------------------------------------
+  // EL CATÁLOGO SIN NADA PEDIDO NO ENSEÑA PRODUCTOS SUELTOS
+  //
+  // Entrando en «Catalog» salía, debajo del título, una rejilla con los cinco
+  // productos que hay subidos: una sudadera, una botella, una taza, una gorra
+  // y unos clickers. Cinco fotos sin orden ni relación entre ellas, que no
+  // dicen lo que NYX hace sino lo que lleva subido hasta hoy. Y justo debajo,
+  // «Everything we make» con las trece categorías y su foto, que sí lo dice.
+  //
+  // NYX pidió quitar las cinco y dejar esa. Aquí se quita solo cuando no se
+  // ha pedido NADA: sin categoría, sin técnica y sin búsqueda.
+  //
+  // NO SE QUITA LA REJILLA, SE QUITA DE LA PORTADA. Quitarla del todo dejaría
+  // la búsqueda sin sitio donde enseñar lo que encuentra, y buscar es lo que
+  // más se arregló en esta web. Buscar «gorra», abrir una categoría o pulsar
+  // una técnica siguen enseñando sus productos como siempre.
+  // ---------------------------------------------------------------------
+  const catalogoDesnudo = !categoriaActiva && !tecnicaPedida && !consulta
 
   /** La sección de una técnica: texto, productos, fotos y cotizar. */
   function bloqueTecnica(
@@ -510,7 +554,9 @@ export default async function Catalogo({
 
           {/* La cuenta, solo si no hay portada: dentro de una categoría ya está
               escrita ahí arriba, y dos veces en la misma pantalla sobra. */}
-          {resultado.total > 0 && !categoriaActiva && (
+          {/* Y tampoco la cuenta: «Showing 1–5 of 5 products» sin ningún
+              producto debajo se lee como que la página se quedó a medias. */}
+          {resultado.total > 0 && !categoriaActiva && !catalogoDesnudo && (
             <p className={e.resumen}>
               {txt.catalogo.mostrando(desde, hasta, resultado.total)}
             </p>
@@ -538,9 +584,18 @@ export default async function Catalogo({
             Ahora están al final de la página, con la foto de cada una: es el
             sitio donde se mira «¿y qué más hacéis?», que es la pregunta que
             esa lista contestaba. */}
+        {/* Entero y no vacío por dentro: dejando el contenedor puesto sin
+            nada dentro quedaba un palmo de negro con una raya debajo del
+            buscador, que se lee como que la página no terminó de cargar. */}
+        {!catalogoDesnudo && (
         <div className={e.cuerpo}>
           <div>
-            {resultado.productos.length === 0 && !porTecnicas ? (
+            {servicioPedido ? (
+              // La técnica pedida desde el menú, con lo que NYX tenga escrito
+              // de ella: su texto, sus productos si los hay, sus fotos de
+              // trabajos y el botón de cotizarla. Nunca una pantalla vacía.
+              bloqueTecnica(servicioPedido, resultado.productos)
+            ) : resultado.productos.length === 0 && !porTecnicas ? (
               <Estado titulo={txt.catalogo.vacioTitulo} texto={txt.catalogo.vacioTexto}>
                 {consulta && (
                   <Link
@@ -613,6 +668,7 @@ export default async function Catalogo({
             )}
           </div>
         </div>
+        )}
 
         {/* ----------------------------------------------- Lo demás que hay
 
@@ -620,7 +676,11 @@ export default async function Catalogo({
             quita la que se está mirando: enseñar «Hooded sweatshirts» como
             sugerencia a quien ya está en Hooded sweatshirts es ruido. */}
         {otrasCategorias.length > 0 && (
-          <section className={e.explorar}>
+          // `data-solo`: entrando al catálogo sin pedir nada, esta sección ya
+          // no va detrás de los productos — es LO ÚNICO que hay. Con la
+          // separación de «sección que viene después» quedaba un palmo de
+          // negro entre dos rayas, debajo del buscador.
+          <section className={e.explorar} data-solo={catalogoDesnudo}>
             <span className="antetitulo">{txt.catalogo.categorias}</span>
             <h2 className={e.tituloExplorar}>
               {categoriaActiva ? txt.catalogo.explorarMas : txt.catalogo.explorarTodo}

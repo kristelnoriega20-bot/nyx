@@ -110,7 +110,8 @@ function arreglarIdioma(texto: string, idioma: Idioma): string {
   // sublimation» está mal en inglés y en español igual, porque el negocio ya
   // no se llama así. Va antes porque el nombre corregido es el que luego hay
   // que buscar en la tabla del idioma, si es que está.
-  const corregido = RENOMBRADOS[texto] ?? texto
+  const renombrado = RENOMBRADOS[texto]
+  const corregido = renombrado ? renombrado[idioma] : texto
 
   const tabla = idioma === 'es' ? AL_ESPANOL : AL_INGLES
   return tabla[corregido] ?? corregido
