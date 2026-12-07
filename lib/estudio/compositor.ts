@@ -16,6 +16,7 @@ import {
   type Vista,
 } from './tipos'
 import { buscarFuente } from './preajustes'
+import type { CapaAgarrable } from './arrastre'
 
 /** Potencia de dos: es lo que espera WebGL para poder generar mipmaps. */
 export const LADO_TEXTURA = 1024
@@ -313,4 +314,104 @@ export function componerAtlas(
     componerCara(temporal, diseno, vista, lado)
     ctx.drawImage(temporal, i * lado, 0)
   })
+}
+
+// ---------------------------------------------------------------------------
+// Cuánto ocupa cada capa
+//
+// Hace falta para poder agarrarla con el dedo: el visor necesita saber si el
+// punto que se ha tocado cae encima de un logo. Y se mide aquí, junto al
+// dibujo, porque el tamaño real de una capa sale de las mismas dos cosas que
+// la pintan: la proporción de la imagen y las métricas de la fuente. Medirlo
+// en otro sitio sería tenerlo que mantener a la par de pintarlo.
+// ---------------------------------------------------------------------------
+
+/**
+ * Lo que ocupa un logo, en % de la cara.
+ *
+ * El alto sale de la proporción real de la imagen, igual que al pintarlo. Si la
+ * imagen aún no ha cargado se supone cuadrada: la zona sensible queda un poco
+ * mal un instante, nunca a cambio de un fallo.
+ */
+export function medidaDeLogo(logo: CapaLogo): { ancho: number; alto: number } {
+  const img = resueltas.get(logo.url)
+  const proporcion = img && img.naturalWidth ? img.naturalHeight / img.naturalWidth : 1
+
+  return { ancho: logo.ancho, alto: logo.ancho * proporcion }
+}
+
+/**
+ * Un contexto 2D suelto, solo para medir texto.
+ *
+ * `undefined` es «todavía no se ha intentado» y `null` «no se pudo»: así no se
+ * crea un canvas por cada medición ni se reintenta en bucle en un entorno sin
+ * canvas, como el renderizado en el servidor.
+ */
+let contextoMedidor: CanvasRenderingContext2D | null | undefined
+
+function medidor(): CanvasRenderingContext2D | null {
+  if (contextoMedidor === undefined) {
+    contextoMedidor =
+      typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d')
+  }
+
+  return contextoMedidor
+}
+
+/**
+ * Lo que ocupa un texto, en % de la cara.
+ *
+ * Se mide con la misma descripción de fuente con la que se pinta. Si la familia
+ * no ha cargado aún, el navegador mide con la de reserva y el resultado es
+ * aproximado; para decidir si el dedo ha tocado el texto, sobra.
+ */
+export function medidaDeTexto(capa: CapaTexto): { ancho: number; alto: number } {
+  const lineas = capa.texto.split(/\r?\n/)
+
+  // Mismo 1.15 que pintarTexto, y el alto de la última línea entero.
+  const alto = capa.tamano * (1 + (lineas.length - 1) * 1.15)
+
+  const ctx = medidor()
+  if (!ctx) {
+    // Sin canvas no hay métricas: se estima por el número de letras. Es tosco,
+    // pero solo se usa donde no hay navegador y ahí nadie arrastra nada.
+    const letras = Math.max(...lineas.map((l) => l.length), 1)
+    return { ancho: capa.tamano * 0.6 * letras, alto }
+  }
+
+  const px = (capa.tamano / 100) * LADO_TEXTURA
+  ctx.font = descripcionFuente(capa.fuente, px)
+
+  const anchoPx = Math.max(...lineas.map((l) => ctx.measureText(l).width), 0)
+
+  return { ancho: (anchoPx / LADO_TEXTURA) * 100, alto }
+}
+
+/**
+ * Todas las capas del diseño medidas, listas para la búsqueda del visor.
+ *
+ * Logos y textos salen en la misma lista y con la misma escala de z, igual que
+ * al pintar: lo que está encima es lo que se agarra.
+ */
+export function capasAgarrables(diseno: DisenoEstudio): CapaAgarrable[] {
+  return [
+    ...diseno.logos.map((l) => ({
+      id: l.id,
+      vista: l.vista,
+      x: l.x,
+      y: l.y,
+      rotacion: l.rotacion,
+      z: l.z,
+      ...medidaDeLogo(l),
+    })),
+    ...(diseno.textos ?? []).map((c) => ({
+      id: c.id,
+      vista: c.vista,
+      x: c.x,
+      y: c.y,
+      rotacion: c.rotacion,
+      z: c.z,
+      ...medidaDeTexto(c),
+    })),
+  ]
 }

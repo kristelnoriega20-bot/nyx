@@ -112,6 +112,17 @@ export async function middleware(peticion: NextRequest) {
 export const config = {
   matcher: [
     // Todo menos estaticos de Next, imagenes y las maquetas de public/.
-    '/((?!_next/static|_next/image|favicon.ico|assets|support.js|maquetas|.*\.(?:html|png|jpg|jpeg|webp|avif|svg|mp4|ico)$).*)',
+    //
+    // LOS .glb ESTABAN FUERA DE LA LISTA y eso dejaba el estudio sin prenda.
+    // El modelo de respaldo vive en public/modelos/camisa-demo.glb, y pedirlo
+    // sin prefijo de idioma hacia que esta reescritura lo mandara a
+    // /en/modelos/camisa-demo.glb, que no existe: 404, y el visor enseñaba
+    // "el modelo no se pudo cargar" en cuanto no hubiera ningun .glb subido al
+    // panel. En local no se veia porque ahi los archivos de public/ se sirven
+    // antes de llegar aqui.
+    //
+    // La regla de fondo es la que ya seguia la lista: una peticion con
+    // extension de archivo nunca es una pagina del sitio y no lleva idioma.
+    '/((?!_next/static|_next/image|favicon.ico|assets|support.js|maquetas|.*\.(?:html|png|jpg|jpeg|webp|avif|svg|mp4|ico|glb|gltf)$).*)',
   ],
 }

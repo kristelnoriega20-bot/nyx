@@ -278,8 +278,12 @@ interface Textos {
     anadirOtroTexto: string
     editarTexto: string
     escribeAqui: string
+    /** Lo que dice un texto recien anadido, antes de escribir nada. */
+    textoPorDefecto: string
     saltoDeLinea: string
     tipografia: string
+    /** Como se coloca una capa: arrastrandola sobre la prenda. */
+    arrastrarCapa: string
     colocarEn: string
     giraParaVer: string
     colorTexto: string
@@ -291,6 +295,30 @@ interface Textos {
     ajusteFino: string
     opacidad: string
     quitarLogo: string
+    /** Titulo del bloque de ajustes de una capa: «Ajustar «mi-logo.png»». */
+    ajustar: string
+    /** Mientras sube una imagen, y el rotulo para subir la segunda. */
+    subiendoImagen: string
+    anadirOtroLogo: string
+    /** Las dos mitades del aviso de guardado, con la hora en medio. */
+    guardadoA: string
+    guardadoNota: string
+    errorGuardar: string
+    errorGuardarCotizar: string
+    /** Cuando el panel todavia no ha subido ningun .glb. */
+    sinModelo: string
+    /**
+     * La tira de diagnostico del visor.
+     *
+     * Esta en pantalla a proposito —«no se ve nada en el 3D» tiene cuatro
+     * causas y cada una se arregla en otro sitio—, asi que tambien la lee un
+     * cliente: estaba mitad en espanol y mitad en ingles.
+     */
+    diagNoCarga: string
+    diagMallas: string
+    diagPintadas: string
+    diagMapeo: string
+    diagMapeoMal: string
     cargandoModelo: string
     cargandoVisor: string
     notaColor: string
@@ -300,6 +328,10 @@ interface Textos {
     abreEl3D: string
     /** Los dos lados de la prenda. */
     vistas: { frontal: string; trasera: string }
+    /** Los colores de prenda, por su hex. Se ensenan al pasar por encima. */
+    colores: Record<string, string>
+    /** Las tipografias del estudio, por su id de preajuste. */
+    fuentes: Record<string, string>
     /** Los sitios habituales donde va un logo, por su id de preajuste. */
     posiciones: Record<string, string>
   }
@@ -319,7 +351,7 @@ const ES: Textos = {
     cotizar: 'Solicitar cotización',
     paso1: 'Elige el color de la prenda',
     paso2: 'Sube un logo o añade texto',
-    paso3: 'Colócalo con los controles y gira la prenda',
+    paso3: 'Arrástralo sobre la prenda y gírala para verlo',
     lado: 'Lado',
     colorPrenda: 'Color de la prenda',
     modelo: 'Modelo',
@@ -333,9 +365,12 @@ const ES: Textos = {
     anadirOtroTexto: 'Añadir otro texto',
     editarTexto: 'Editar el texto',
     escribeAqui: 'Escribe aquí',
+    textoPorDefecto: 'TU TEXTO',
     saltoDeLinea: 'Salta de línea para poner más de uno.',
     tipografia: 'Tipografía',
-    colocarEn: 'Colocar en',
+    arrastrarCapa:
+      'Arrástralo sobre la prenda para colocarlo: con el ratón en el ordenador, con el dedo en el móvil.',
+    colocarEn: 'O colócalo de un toque en',
     giraParaVer: 'Gira la prenda para ver cómo queda por cada lado.',
     colorTexto: 'Color del texto',
     tamano: 'Tamaño',
@@ -346,6 +381,22 @@ const ES: Textos = {
     ajusteFino: 'O ajústalo al milímetro aquí abajo.',
     opacidad: 'Opacidad',
     quitarLogo: 'Quitar el logo',
+    ajustar: 'Ajustar',
+    subiendoImagen: 'Subiendo…',
+    anadirOtroLogo: 'Añadir otro logo',
+    guardadoA: 'Diseño guardado a las',
+    guardadoNota:
+      'Este enlace lo devuelve tal como está, y tu navegador lo recordará la próxima vez.',
+    errorGuardar: 'No pudimos guardar el diseño.',
+    errorGuardarCotizar:
+      'No pudimos guardar el diseño, así que la cotización no lo incluiría. Vuelve a intentarlo.',
+    sinModelo:
+      'Todavía no hay ningún modelo 3D cargado. Sube un archivo .glb desde el panel de administración para ver la prenda.',
+    diagNoCarga: 'El modelo no se pudo cargar:',
+    diagMallas: 'malla(s)',
+    diagPintadas: 'con el diseño aplicado',
+    diagMapeo: 'mapeo',
+    diagMapeoMal: '(suele dar problemas)',
     cargandoModelo: 'Cargando el modelo…',
     cargandoVisor: 'Cargando el visor 3D…',
     notaColor:
@@ -357,6 +408,39 @@ const ES: Textos = {
     errorImagen: 'No pudimos procesar la imagen.',
     abreEl3D: 'Abre la vista 3D antes de exportar: las cuatro vistas salen de ahí.',
     vistas: { frontal: 'Frontal', trasera: 'Trasera' },
+    colores: {
+      '#FFFFFF': 'Blanco',
+      '#F3EFE7': 'Hueso',
+      '#D9D4CC': 'Arena',
+      '#C9C9C9': 'Gris claro',
+      '#8A8A8A': 'Gris',
+      '#4A4A4A': 'Gris oscuro',
+      '#3A3733': 'Grafito',
+      '#0B0B0B': 'Negro',
+      '#F2C9D4': 'Rosa',
+      '#E8927C': 'Coral',
+      '#C2452D': 'Rojo',
+      '#8C2F2F': 'Vino',
+      '#E9C877': 'Mostaza',
+      '#C99A2E': 'Oro NYX',
+      '#A8622A': 'Terracota',
+      '#6B4A2F': 'Chocolate',
+      '#CFE1F2': 'Celeste',
+      '#5B8FC7': 'Azul claro',
+      '#3A5A8C': 'Azul',
+      '#1E2A4A': 'Azul marino',
+      '#2438C9': 'Azul eléctrico',
+      '#7FB89A': 'Menta',
+      '#2F7A57': 'Verde',
+      '#1F3D2E': 'Verde bosque',
+    },
+    fuentes: {
+      sans: 'Moderna',
+      serif: 'Elegante',
+      condensada: 'Condensada',
+      manuscrita: 'Manuscrita',
+      impacto: 'Impacto',
+    },
     posiciones: {
       'pecho-izq': 'Pecho izquierdo',
       'pecho-der': 'Pecho derecho',
@@ -623,7 +707,7 @@ const EN: Textos = {
     cotizar: 'Request a quote',
     paso1: 'Pick the garment color',
     paso2: 'Upload a logo or add text',
-    paso3: 'Place it with the controls and spin the garment',
+    paso3: 'Drag it on the garment and spin it to see',
     lado: 'Side',
     colorPrenda: 'Garment color',
     modelo: 'Model',
@@ -636,9 +720,12 @@ const EN: Textos = {
     anadirOtroTexto: 'Add another text',
     editarTexto: 'Edit text',
     escribeAqui: 'Type here',
+    textoPorDefecto: 'YOUR TEXT',
     saltoDeLinea: 'Break the line to add more than one.',
     tipografia: 'Typeface',
-    colocarEn: 'Place on',
+    arrastrarCapa:
+      'Drag it on the garment to place it: with the mouse on a computer, with your finger on a phone.',
+    colocarEn: 'Or drop it in one tap on',
     giraParaVer: 'Spin the garment to check how it looks on each side.',
     colorTexto: 'Text color',
     tamano: 'Size',
@@ -649,6 +736,22 @@ const EN: Textos = {
     ajusteFino: 'Or fine-tune it below.',
     opacidad: 'Opacity',
     quitarLogo: 'Remove the logo',
+    ajustar: 'Adjust',
+    subiendoImagen: 'Uploading…',
+    anadirOtroLogo: 'Add another logo',
+    guardadoA: 'Design saved at',
+    guardadoNota:
+      'This link brings it back exactly as it is, and your browser will remember it next time.',
+    errorGuardar: 'We could not save the design.',
+    errorGuardarCotizar:
+      'We could not save the design, so the quote would not include it. Please try again.',
+    sinModelo:
+      'No 3D model has been loaded yet. Upload a .glb file from the admin panel to see the garment.',
+    diagNoCarga: 'The model could not be loaded:',
+    diagMallas: 'mesh(es)',
+    diagPintadas: 'with the design applied',
+    diagMapeo: 'mapping',
+    diagMapeoMal: '(usually gives trouble)',
     cargandoModelo: 'Loading the model…',
     cargandoVisor: 'Loading the 3D viewer…',
     notaColor:
@@ -660,6 +763,39 @@ const EN: Textos = {
     errorImagen: 'We could not process the image.',
     abreEl3D: 'Open the 3D view before exporting: all four views come from it.',
     vistas: { frontal: 'Front', trasera: 'Back' },
+    colores: {
+      '#FFFFFF': 'White',
+      '#F3EFE7': 'Bone',
+      '#D9D4CC': 'Sand',
+      '#C9C9C9': 'Light gray',
+      '#8A8A8A': 'Gray',
+      '#4A4A4A': 'Dark gray',
+      '#3A3733': 'Graphite',
+      '#0B0B0B': 'Black',
+      '#F2C9D4': 'Pink',
+      '#E8927C': 'Coral',
+      '#C2452D': 'Red',
+      '#8C2F2F': 'Wine',
+      '#E9C877': 'Mustard',
+      '#C99A2E': 'NYX gold',
+      '#A8622A': 'Terracotta',
+      '#6B4A2F': 'Chocolate',
+      '#CFE1F2': 'Sky blue',
+      '#5B8FC7': 'Light blue',
+      '#3A5A8C': 'Blue',
+      '#1E2A4A': 'Navy',
+      '#2438C9': 'Electric blue',
+      '#7FB89A': 'Mint',
+      '#2F7A57': 'Green',
+      '#1F3D2E': 'Forest green',
+    },
+    fuentes: {
+      sans: 'Modern',
+      serif: 'Elegant',
+      condensada: 'Condensed',
+      manuscrita: 'Handwritten',
+      impacto: 'Impact',
+    },
     posiciones: {
       'pecho-izq': 'Left chest',
       'pecho-der': 'Right chest',

@@ -177,7 +177,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
   const anadirTexto = () => {
     const nuevo: CapaTexto = {
       id: crypto.randomUUID(),
-      texto: 'YOUR TEXT',
+      texto: t.estudio.textoPorDefecto,
       fuente: 'sans',
       vista,
       x: 50,
@@ -198,6 +198,58 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
     editar({ ...diseno, textos: (diseno.textos ?? []).filter((x) => x.id !== id) })
     setSeleccionado(null)
   }
+
+  // --- Arrastrar una capa sobre la prenda -----------------------------------
+  //
+  // Lo pidió NYX: colocar el logo moviéndolo con el ratón o con el dedo en vez
+  // de tocar los botones de posición. El visor sabe dónde se ha tocado la
+  // prenda; el diseño y su historial viven aquí, así que la edición es cosa de
+  // estas tres funciones.
+
+  /** ¿El próximo movimiento abre un paso nuevo en el historial? */
+  const primerMovimiento = useRef(true)
+
+  const agarrarCapa = useCallback(
+    (id: string) => {
+      primerMovimiento.current = true
+      setSeleccionado(id)
+
+      // La pestaña de cara salta a la de la capa agarrada: quien mueve algo de
+      // la espalda espera encontrar a la derecha los ajustes de la espalda.
+      const capa =
+        diseno.logos.find((l) => l.id === id) ??
+        (diseno.textos ?? []).find((x) => x.id === id)
+      if (capa) setVista(capa.vista)
+    },
+    [diseno]
+  )
+
+  const moverCapa = useCallback((id: string, x: number, y: number) => {
+    // El primer movimiento apila un paso y los siguientes lo sustituyen: así
+    // deshacer devuelve la capa de un golpe a donde estaba antes del arrastre,
+    // en vez de recorrerlo al revés treinta veces.
+    const fusionar = !primerMovimiento.current
+    primerMovimiento.current = false
+
+    // Se parte del presente del historial y no de `diseno`, que es el de este
+    // renderizado: durante un arrastre llegan varios movimientos entre dos
+    // renderizados y el segundo escribiría sobre una copia ya vieja.
+    setHistorial((h) =>
+      aplicar(
+        h,
+        {
+          ...h.presente,
+          logos: h.presente.logos.map((l) => (l.id === id ? { ...l, x, y } : l)),
+          textos: (h.presente.textos ?? []).map((c) => (c.id === id ? { ...c, x, y } : c)),
+        },
+        fusionar
+      )
+    )
+  }, [])
+
+  const soltarCapa = useCallback(() => {
+    primerMovimiento.current = true
+  }, [])
 
   // --- Subida de imágenes ---------------------------------------------------
 
@@ -282,7 +334,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
       })
 
       if (!resultado.ok || !resultado.token) {
-        setAviso(resultado.mensaje ?? 'We could not save the design.')
+        setAviso(resultado.mensaje ?? t.estudio.errorGuardar)
         return null
       }
 
@@ -303,16 +355,14 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
     } finally {
       setGuardando(false)
     }
-  }, [diseno, token])
+  }, [diseno, token, t])
 
   /** Guarda antes de ir al formulario: sin token, el pedido llegaría sin diseño. */
   const pedirCotizacion = async () => {
     const guardado = await guardar()
 
     if (!guardado) {
-      setAviso(
-        'We could not save the design, so the quote would not include it. Please try again.'
-      )
+      setAviso(t.estudio.errorGuardarCotizar)
       return
     }
 
@@ -399,10 +449,14 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
             color: 'var(--gris-suave)',
           }}
         >
-          Design saved at{' '}
-          {guardadoEn.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}.
-          This link brings it back exactly as it is, and your browser will remember it next
-          time.
+          {t.estudio.guardadoA}{' '}
+          {/* La hora, en el reloj del idioma que se está leyendo: en español
+              iba en formato inglés, con el AM/PM pegado y el «at» delante. */}
+          {guardadoEn.toLocaleTimeString(idioma === 'es' ? 'es-US' : 'en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+          })}
+          . {t.estudio.guardadoNota}
         </p>
       )}
 
@@ -471,6 +525,9 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
                     capturarRef.current = f
                   }}
                   alDiagnosticar={alDiagnosticar}
+                  alAgarrarCapa={agarrarCapa}
+                  alMoverCapa={moverCapa}
+                  alSoltarCapa={soltarCapa}
                 />
               ) : (
                 <div
@@ -485,8 +542,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
                     color: 'var(--gris-suave)',
                   }}
                 >
-                  No 3D model has been loaded yet. Upload a .glb file from the admin panel
-                  to see the garment.
+                  {t.estudio.sinModelo}
                 </div>
               )}
           </div>
@@ -539,8 +595,8 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
                   style={{ background: c.hex }}
                   data-activa={diseno.color.toUpperCase() === c.hex}
                   onClick={() => cambiarColor(c.hex)}
-                  title={c.nombre}
-                  aria-label={`Color ${c.nombre}`}
+                  title={t.estudio.colores[c.hex] ?? c.nombre}
+                  aria-label={`${t.estudio.color} ${t.estudio.colores[c.hex] ?? c.nombre}`}
                 />
               ))}
             </div>
@@ -565,10 +621,10 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
               style={{ marginBottom: 14 }}
             >
               {subiendo
-                ? 'Uploading…'
+                ? t.estudio.subiendoImagen
                 : diseno.logos.length === 0
                   ? t.estudio.subirLogo
-                  : 'Add another logo'}
+                  : t.estudio.anadirOtroLogo}
             </button>
 
             {diseno.logos.length === 0 ? (
@@ -662,7 +718,11 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
               </p>
 
               {/* Cada botón se muestra con SU tipografía: es la única forma de
-                  elegir una sin tener que probarlas todas. */}
+                  elegir una sin tener que probarlas todas.
+
+                  Y el nombre sale del diccionario, como los sitios de
+                  colocación: vive en lib/estudio en español, así que la web
+                  inglesa ofrecía «Manuscrita», «Condensada» e «Impacto». */}
               <span className={e.etiqueta}>{t.estudio.tipografia}</span>
               <div className={e.fuentes}>
                 {FUENTES.map((f) => (
@@ -672,7 +732,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
                     className={e.fuente}
                     data-activa={textoActivo.fuente === f.id}
                     onClick={() => cambiarTexto(textoActivo.id, { fuente: f.id })}
-                    title={f.nombre}
+                    title={t.estudio.fuentes[f.id] ?? f.nombre}
                   >
                     <span
                       className={e.fuenteMuestra}
@@ -680,10 +740,19 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
                     >
                       {f.muestra}
                     </span>
-                    <span className={e.fuenteNombre}>{f.nombre}</span>
+                    <span className={e.fuenteNombre}>
+                      {t.estudio.fuentes[f.id] ?? f.nombre}
+                    </span>
                   </button>
                 ))}
               </div>
+
+              {/* El arrastre va primero porque es la forma principal de
+                  colocar desde que NYX lo pidió; los preajustes quedan como
+                  atajo. Decirlo aquí y no solo en la guía de arriba es lo que
+                  hace que se descubra: esta es la pantalla que se mira cuando
+                  uno ya tiene el texto delante y quiere moverlo. */}
+              <p className={e.notaArrastre}>{t.estudio.arrastrarCapa}</p>
 
               {/* Los mismos sitios que para los logos. Faltaban aquí, así que
                   colocar un texto en el pecho izquierdo obligaba a afinarlo a
@@ -739,7 +808,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
                     style={{ background: c }}
                     data-activa={textoActivo.color.toUpperCase() === c}
                     onClick={() => cambiarTexto(textoActivo.id, { color: c })}
-                    aria-label={`Color de texto ${c}`}
+                    aria-label={`${t.estudio.colorTexto} ${c}`}
                   />
                 ))}
               </div>
@@ -838,11 +907,17 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
 
           {logoActivo && (
             <div className={e.bloque}>
-              <div className={e.tituloBloque}>Ajustar «{logoActivo.nombre}»</div>
+              <div className={e.tituloBloque}>
+                {t.estudio.ajustar} «{logoActivo.nombre}»
+              </div>
+
+              <p className={e.notaArrastre}>{t.estudio.arrastrarCapa}</p>
 
               {/* Colocación rápida: casi todo el mundo quiere el logo en uno de
                   estos sitios, y llevarlo a ojo hasta el pecho izquierdo cuesta
-                  más que pulsar un botón. Después se sigue pudiendo arrastrar. */}
+                  más que pulsar un botón. Se mantienen junto al arrastre, no en
+                  su lugar: un botón repite la misma colocación en diez prendas
+                  y la mano no. */}
               <span className={e.etiqueta}>{t.estudio.colocarEn}</span>
               <div className={e.posiciones}>
                 {POSICIONES.filter((p) => !p.vista || p.vista === logoActivo.vista).map((p) => (
@@ -999,14 +1074,14 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
           <div className={e.diagnostico}>
               {diagnostico.error ? (
                 <span className={e.diagnosticoMal}>
-                  El modelo no se pudo cargar: {diagnostico.error}
+                  {t.estudio.diagNoCarga} {diagnostico.error}
                 </span>
               ) : diagnostico.mallas === undefined ? (
                 <span>{t.estudio.cargandoModelo}</span>
               ) : (
                 <>
                   <span className={diagnostico.mallas > 0 ? e.diagnosticoBien : e.diagnosticoMal}>
-                    {diagnostico.mallas} malla(s)
+                    {diagnostico.mallas} {t.estudio.diagMallas}
                   </span>
                   <span
                     className={
@@ -1015,7 +1090,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
                         : e.diagnosticoMal
                     }
                   >
-                    {diagnostico.pintadas ?? 0} with the design applied
+                    {diagnostico.pintadas ?? 0} {t.estudio.diagPintadas}
                   </span>
                   {diagnostico.rangoUV && (
                     <span
@@ -1031,8 +1106,8 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
                   )}
                   {diagnostico.mapeo && (
                     <span className={diagnostico.mapeo === 'original' ? e.diagnosticoMal : undefined}>
-                      mapping {diagnostico.mapeo}
-                      {diagnostico.mapeo === 'original' && ' (usually gives trouble)'}
+                      {t.estudio.diagMapeo} {diagnostico.mapeo}
+                      {diagnostico.mapeo === 'original' && ` ${t.estudio.diagMapeoMal}`}
                     </span>
                   )}
                   {diagnostico.atlas && <span>{diagnostico.atlas}</span>}

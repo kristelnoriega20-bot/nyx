@@ -18,6 +18,13 @@ import {
   rehacer,
   MAXIMO_PASOS,
 } from '../lib/estudio/historial.ts'
+import {
+  AGARRE_MINIMO,
+  capaBajoElPunto,
+  centroAlArrastrar,
+  uvAPuntoDeDiseno,
+  type CapaAgarrable,
+} from '../lib/estudio/arrastre.ts'
 
 let fallos = 0
 
@@ -165,6 +172,154 @@ comprobar(
 comprobar(
   'se descartan los mas antiguos, no los recientes',
   largo.pasado[largo.pasado.length - 1].modeloId === String(MAXIMO_PASOS + 28)
+)
+
+// ---------------------------------------------------------------------------
+// Arrastrar una capa sobre la prenda
+//
+// Es la parte del estudio que mas se puede comprobar aqui y menos a ojo: si la
+// cuenta de UV a porcentaje esta mal, el logo sigue el dedo pero desplazado o
+// en la cara contraria, y descubrirlo en pantalla cuesta una tarde.
+// ---------------------------------------------------------------------------
+
+console.log('\nDel dedo al diseno')
+
+const cerca = (a: number, b: number) => Math.abs(a - b) < 0.001
+
+// El atlas es frente|espalda: la U de [0, 0.5) cae en el frente.
+const centroFrente = uvAPuntoDeDiseno(0.25, 0.5, 'proyeccion')
+comprobar('media cara izquierda es el frente', centroFrente.vista === 'frontal')
+comprobar(
+  'y su centro es el centro de la cara',
+  cerca(centroFrente.x, 50) && cerca(centroFrente.y, 50),
+  `${centroFrente.x}, ${centroFrente.y}`
+)
+
+const centroEspalda = uvAPuntoDeDiseno(0.75, 0.5, 'proyeccion')
+comprobar('media cara derecha es la espalda', centroEspalda.vista === 'trasera')
+comprobar(
+  'y tambien se mide sobre su propia cara',
+  cerca(centroEspalda.x, 50) && cerca(centroEspalda.y, 50),
+  `${centroEspalda.x}, ${centroEspalda.y}`
+)
+
+// La V se invierte porque la textura va con flipY = true. Si esto se rompe, el
+// logo sube cuando el dedo baja, que es el fallo mas desconcertante de todos.
+const arriba = uvAPuntoDeDiseno(0.25, 1, 'proyeccion')
+const abajo = uvAPuntoDeDiseno(0.25, 0, 'proyeccion')
+comprobar('la V alta es la parte de arriba de la prenda', cerca(arriba.y, 0), `${arriba.y}`)
+comprobar('y la V baja es el bajo', cerca(abajo.y, 100), `${abajo.y}`)
+
+// La vuelta exacta de lo que hace aplicarMapeo(): dado un punto de la silueta
+// —su U planar de 0 a 1— esto tiene que devolver el mismo sitio del diseno en
+// el que lo pintaria el compositor. La espalda sale reflejada, porque se mira
+// desde el otro lado.
+// El 1 se queda fuera a proposito: ahi las dos caras comparten la U = 0.5 —es
+// la costura, el borde derecho de la silueta— y no hay forma de saber de que
+// lado del paño es. Da igual: es el canto de la prenda, no el pecho.
+let ida = true
+for (const u of [0, 0.2, 0.5, 0.8]) {
+  const frente = uvAPuntoDeDiseno(u * 0.5, 0.5, 'proyeccion')
+  const espalda = uvAPuntoDeDiseno(1 - u * 0.5, 0.5, 'proyeccion')
+
+  if (frente.vista !== 'frontal' || !cerca(frente.x, u * 100)) ida = false
+  if (espalda.vista !== 'trasera' || !cerca(espalda.x, (1 - u) * 100)) ida = false
+}
+comprobar('deshace la proyeccion de aplicarMapeo en las dos caras', ida)
+
+const costura = uvAPuntoDeDiseno(0.5, 0.5, 'proyeccion')
+comprobar(
+  'la costura cae en el borde de una cara, no en medio de ninguna',
+  cerca(costura.x, 0) || cerca(costura.x, 100),
+  `${costura.vista} ${costura.x}`
+)
+
+// Con las UVs del archivo no hay atlas: componerCara pinta el frente en todo
+// el mapa y la textura va sin voltear.
+const original = uvAPuntoDeDiseno(0.75, 0.25, 'original')
+comprobar(
+  'con mapeo original no hay espalda y la V no se invierte',
+  original.vista === 'frontal' && cerca(original.x, 75) && cerca(original.y, 25),
+  `${original.vista} ${original.x}, ${original.y}`
+)
+
+console.log('\nQue capa agarra el dedo')
+
+const capa = (parcial: Partial<CapaAgarrable>): CapaAgarrable => ({
+  id: 'a',
+  vista: 'frontal',
+  x: 50,
+  y: 50,
+  ancho: 20,
+  alto: 10,
+  rotacion: 0,
+  z: 0,
+  ...parcial,
+})
+
+const unLogo = [capa({})]
+
+comprobar(
+  'el centro del logo lo agarra',
+  capaBajoElPunto(unLogo, { vista: 'frontal', x: 50, y: 50 })?.id === 'a'
+)
+comprobar(
+  'un punto dentro de la caja tambien',
+  capaBajoElPunto(unLogo, { vista: 'frontal', x: 58, y: 53 })?.id === 'a'
+)
+comprobar(
+  'fuera de la caja no agarra nada',
+  capaBajoElPunto(unLogo, { vista: 'frontal', x: 50, y: 70 }) === null
+)
+comprobar(
+  'y la tela de la otra cara tampoco',
+  capaBajoElPunto(unLogo, { vista: 'trasera', x: 50, y: 50 }) === null
+)
+
+// Lo que hace que esto se pueda usar con el dedo: un logo de pecho mide 14% y
+// uno pequeno menos. Sin zona minima, en un movil no se le acierta.
+const diminuto = [capa({ ancho: 3, alto: 3 })]
+comprobar(
+  `un logo de 3% responde en ${AGARRE_MINIMO}%`,
+  capaBajoElPunto(diminuto, { vista: 'frontal', x: 54, y: 54 })?.id === 'a'
+)
+comprobar(
+  'pero no en toda la prenda',
+  capaBajoElPunto(diminuto, { vista: 'frontal', x: 70, y: 50 }) === null
+)
+
+// Dos capas solapadas: se agarra la de arriba, igual que al pintar.
+const apiladas = [capa({ id: 'abajo', z: 0 }), capa({ id: 'arriba', z: 3 })]
+comprobar(
+  'con dos solapadas se agarra la de encima',
+  capaBajoElPunto(apiladas, { vista: 'frontal', x: 50, y: 50 })?.id === 'arriba'
+)
+
+// Un texto girado responde donde se ve, no donde estaria sin girar.
+const girada = [capa({ rotacion: 90, ancho: 40, alto: 10 })]
+comprobar(
+  'girada 90 grados, el lado largo pasa a ser el vertical',
+  capaBajoElPunto(girada, { vista: 'frontal', x: 50, y: 65 })?.id === 'a'
+)
+comprobar(
+  'y el que era largo deja de responder',
+  capaBajoElPunto(girada, { vista: 'frontal', x: 65, y: 50 }) === null
+)
+
+// El agarre guarda la diferencia con el centro para que la capa no salte al
+// tocarla: es la diferencia entre mover un logo y verlo brincar.
+const sinSalto = centroAlArrastrar({ vista: 'frontal', x: 60, y: 40 }, { dx: -10, dy: 10 })
+comprobar(
+  'arrastrar mantiene el punto por el que se agarro',
+  cerca(sinSalto.x, 50) && cerca(sinSalto.y, 50),
+  `${sinSalto.x}, ${sinSalto.y}`
+)
+
+const fuera = centroAlArrastrar({ vista: 'frontal', x: 98, y: 3 }, { dx: 20, dy: -20 })
+comprobar(
+  'y no deja la capa fuera de la cara',
+  cerca(fuera.x, 100) && cerca(fuera.y, 0),
+  `${fuera.x}, ${fuera.y}`
 )
 
 console.log('')

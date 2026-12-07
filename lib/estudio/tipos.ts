@@ -241,6 +241,23 @@ export interface PropsVisor {
   alPoderCapturar?: (capturar: () => string | null) => void
   /** Se llama cuando el visor sabe en que estado esta. */
   alDiagnosticar?: (d: DiagnosticoVisor) => void
+
+  // --- Arrastrar las capas sobre la prenda ---------------------------------
+  //
+  // El visor sabe DONDE se ha tocado la prenda, pero no puede editar el
+  // diseno: el documento y su historial de deshacer viven en el estudio. Asi
+  // que avisa, y el estudio decide.
+
+  /**
+   * Se ha agarrado una capa. El estudio la selecciona, para que los controles
+   * de la derecha pasen a ser los de esa capa sin tener que buscarla en la
+   * lista.
+   */
+  alAgarrarCapa?: (id: string) => void
+  /** Centro nuevo de la capa mientras se arrastra, en % de la cara. */
+  alMoverCapa?: (id: string, x: number, y: number) => void
+  /** Se ha soltado. Cierra el paso del historial: un arrastre, un deshacer. */
+  alSoltarCapa?: () => void
 }
 
 /**
