@@ -429,7 +429,12 @@ export default async function Catalogo({
       {parametros.tecnica && (
         <span className={e.tituloTecnica}>
           {' '}
-          · {subcategoriaActiva?.nombre ?? parametros.tecnica}
+          {/* EL NOMBRE GUARDADO, NO EL DE LA DIRECCIÓN. La técnica viaja en la
+              dirección y puede llegar escrita en el otro idioma —compartir el
+              enlace inglés, o cambiar a español estando dentro de una—, y
+              entonces la web española titulaba «Catálogo · Embroidery».
+              `servicioPedido` trae el nombre ya traducido. */}
+          · {servicioPedido?.nombre ?? subcategoriaActiva?.nombre ?? parametros.tecnica}
         </span>
       )}
     </>
