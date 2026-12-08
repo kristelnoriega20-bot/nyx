@@ -41,6 +41,7 @@ const TIPOS = ['image/png', 'image/jpeg', 'image/webp', 'image/avif']
 export default function EditorMockup({ mockup }: { mockup: MockupPanel }) {
   const [nombre, setNombre] = useState(mockup.nombre)
   const [cara, setCara] = useState<Cara>('frontal')
+  const [frontalUrl, setFrontalUrl] = useState(mockup.imagenUrl)
   const [traseraUrl, setTraseraUrl] = useState(mockup.imagenTraseraUrl)
   const [subiendo, setSubiendo] = useState(false)
   const [error, setError] = useState('')
@@ -66,6 +67,7 @@ export default function EditorMockup({ mockup }: { mockup: MockupPanel }) {
   const cajaRef = useRef<HTMLDivElement>(null)
   const gestoRef = useRef<Gesto | null>(null)
   const entradaRef = useRef<HTMLInputElement>(null)
+  const entradaFrontal = useRef<HTMLInputElement>(null)
 
   /**
    * La proporción de la foto, para dar forma a la caja.
@@ -75,7 +77,7 @@ export default function EditorMockup({ mockup }: { mockup: MockupPanel }) {
    */
   const [proporcion, setProporcion] = useState(1)
 
-  const urlActual = cara === 'frontal' ? mockup.imagenUrl : traseraUrl
+  const urlActual = cara === 'frontal' ? frontalUrl : traseraUrl
   const zona = cara === 'frontal' ? frontal : trasera
   const ponerZona = cara === 'frontal' ? setFrontal : setTrasera
 
@@ -149,7 +151,7 @@ export default function EditorMockup({ mockup }: { mockup: MockupPanel }) {
 
   // --- La foto del reverso --------------------------------------------------
 
-  async function subirTrasera(archivo: File | undefined) {
+  async function subirFoto(archivo: File | undefined, destino: Cara) {
     if (!archivo) return
 
     setError('')
@@ -176,10 +178,16 @@ export default function EditorMockup({ mockup }: { mockup: MockupPanel }) {
       if (fallo) throw fallo
 
       const { data } = supabase.storage.from('productos').getPublicUrl(ruta)
-      setTraseraUrl(data.publicUrl)
-      setCara('trasera')
+
+      if (destino === 'frontal') {
+        setFrontalUrl(data.publicUrl)
+        setCara('frontal')
+      } else {
+        setTraseraUrl(data.publicUrl)
+        setCara('trasera')
+      }
     } catch (fallo) {
-      console.error('[nyx] no se pudo subir la foto del reverso', fallo)
+      console.error('[nyx] no se pudo subir la foto del mockup', fallo)
       setError('The photo could not be uploaded. Check that you are signed in as staff.')
     } finally {
       setSubiendo(false)
@@ -192,6 +200,13 @@ export default function EditorMockup({ mockup }: { mockup: MockupPanel }) {
     <form ref={formRef} action={guardarMockup}>
       <input type="hidden" name="id" value={mockup.id} />
       <input type="hidden" name="nombre" value={nombre} />
+      {/* Solo se manda si ha cambiado. Vacio quiere decir «dejala como
+          esta», y asi guardar el recuadro no arrastra la foto. */}
+      <input
+        type="hidden"
+        name="imagen_url"
+        value={frontalUrl === mockup.imagenUrl ? '' : frontalUrl}
+      />
       <input type="hidden" name="imagen_trasera_url" value={traseraUrl ?? ''} />
       <input type="hidden" name="zona_x" value={frontal.x} />
       <input type="hidden" name="zona_y" value={frontal.y} />
@@ -261,6 +276,12 @@ export default function EditorMockup({ mockup }: { mockup: MockupPanel }) {
         </p>
       )}
 
+      {frontalUrl !== mockup.imagenUrl && (
+        <p className={s.medidas} style={{ color: 'var(--oro-oscuro)' }}>
+          New photo chosen. Check the frame and press Save.
+        </p>
+      )}
+
       <p className={s.medidas}>
         {cara === 'frontal' ? 'Front' : 'Back'} · x {redondo(zona.x)}% · y {redondo(zona.y)}% ·{' '}
         {redondo(zona.ancho)} × {redondo(zona.alto)}% (min {ZONA_MINIMA}%)
@@ -278,11 +299,27 @@ export default function EditorMockup({ mockup }: { mockup: MockupPanel }) {
         </button>
 
         <input
+          ref={entradaFrontal}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(ev) => void subirFoto(ev.target.files?.[0], 'frontal')}
+        />
+        <button
+          type="button"
+          className={e.botonTenue}
+          onClick={() => entradaFrontal.current?.click()}
+          disabled={subiendo}
+        >
+          {subiendo ? 'Uploading…' : 'Replace photo'}
+        </button>
+
+        <input
           ref={entradaRef}
           type="file"
           accept="image/*"
           hidden
-          onChange={(ev) => void subirTrasera(ev.target.files?.[0])}
+          onChange={(ev) => void subirFoto(ev.target.files?.[0], 'trasera')}
         />
         <button
           type="button"

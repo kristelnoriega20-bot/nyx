@@ -92,6 +92,20 @@ function Pista({ detalle }: { detalle: string | null }) {
     )
   }
 
+  // Los mockups son lo ultimo que se anadio y lo mas probable que falte. Se
+  // mira ANTES que lo generico para poder nombrar el archivo corto, de
+  // ochenta lineas, en vez del completo, de dos mil: quien abre esta pantalla
+  // viene a subir una foto, no a reinstalar el esquema.
+  if (/mockups/i.test(detalle)) {
+    return (
+      <>
+        La tabla de los mockups todavia no existe. Pega{' '}
+        <code>supabase/mockups.sql</code> en el editor SQL de Supabase y dale a RUN: solo
+        anade una tabla, se puede repetir y no borra nada. Despues recarga esta pagina.
+      </>
+    )
+  }
+
   // La API de Supabase no lee el esquema de la base en cada consulta: trabaja
   // con una copia en memoria. Una tabla recién creada todavía no está en esa
   // copia, y el mensaje habla de "relationship" y "schema cache" como si

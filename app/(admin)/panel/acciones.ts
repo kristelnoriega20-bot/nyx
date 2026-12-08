@@ -1389,7 +1389,26 @@ export async function crearMockup(datos: FormData): Promise<void> {
   let destino: string
   try {
     const supabase = await crearClienteServidor()
-    const { error } = await supabase.from('mockups').insert({ nombre, imagen_url: imagenUrl })
+
+    // EL SITIO EN LA LISTA SE CALCULA, no se deja en 0.
+    //
+    // Con todos a 0 el orden lo decidia Postgres, que no promete ninguno:
+    // la lista del panel podia salir distinta cada vez y, peor, el estudio
+    // abre con el PRIMERO, asi que a cada cliente le tocaba un producto al
+    // azar. Asi cada uno entra detras del ultimo y el orden es el de
+    // creacion, que al menos es el que NYX recuerda.
+    const { data: ultimo } = await supabase
+      .from('mockups')
+      .select('orden')
+      .order('orden', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+
+    const orden = (Number(ultimo?.orden) || 0) + 1
+
+    const { error } = await supabase
+      .from('mockups')
+      .insert({ nombre, imagen_url: imagenUrl, orden })
     if (error) throw error
 
     revalidatePath(soloRuta(BASE_MOCKUPS))
@@ -1415,6 +1434,11 @@ export async function guardarMockup(datos: FormData): Promise<void> {
   // este campo es null, y una cadena vacia pasaria por una foto.
   const traseraUrl = texto(datos, 'imagen_trasera_url') || null
 
+  // La foto de delante solo se toca si viene una nueva. Un campo vacio es
+  // «no la cambies», nunca «borrala»: un mockup sin foto de frente no se
+  // puede ensenar, y dejarlo asi lo sacaria del estudio sin avisar.
+  const frontalUrl = texto(datos, 'imagen_url')
+
   let destino: string
   try {
     const supabase = await crearClienteServidor()
@@ -1422,6 +1446,7 @@ export async function guardarMockup(datos: FormData): Promise<void> {
       .from('mockups')
       .update({
         ...(nombre ? { nombre } : {}),
+        ...(frontalUrl ? { imagen_url: frontalUrl } : {}),
         zona_x: frontal.x,
         zona_y: frontal.y,
         zona_ancho: frontal.ancho,
@@ -1441,6 +1466,53 @@ export async function guardarMockup(datos: FormData): Promise<void> {
     destino = conAviso(BASE_MOCKUPS, 'Mockup saved')
   } catch (error) {
     destino = conError(BASE_MOCKUPS, error, 'no se pudo guardar el mockup')
+  }
+
+  redirect(destino)
+}
+
+/**
+ * Intercambia el sitio de dos mockups en la lista.
+ *
+ * Se INTERCAMBIAN los dos valores en vez de renumerar la lista entera: son dos
+ * escrituras en vez de todas, y si la pantalla llevaba un rato abierta y la
+ * lista cambio por detras, lo peor que pasa es que se muevan dos filas que no
+ * eran. Renumerar desde una lista vieja las barajaria todas.
+ *
+ * El vecino lo manda la pagina, que es quien conoce el orden que se esta
+ * viendo. Calcularlo aqui obligaria a leer la lista otra vez para acabar
+ * sabiendo lo mismo.
+ */
+export async function moverMockup(datos: FormData): Promise<void> {
+  const id = texto(datos, 'id')
+  const otroId = texto(datos, 'otro_id')
+  const orden = entero(datos, 'orden')
+  const otroOrden = entero(datos, 'otro_orden')
+
+  if (!id || !otroId || orden === null || otroOrden === null) {
+    redirect(
+      conError(BASE_MOCKUPS, new Error('Nothing to swap with.'), 'mover mockup sin vecino')
+    )
+  }
+
+  let destino: string
+  try {
+    const supabase = await crearClienteServidor()
+
+    // Si los dos tuvieran el mismo numero, el orden entre ellos quedaria sin
+    // definir, que es justo lo que se esta arreglando. Por eso se escriben los
+    // dos valores cruzados aunque coincidan.
+    const primero = await supabase.from('mockups').update({ orden: otroOrden }).eq('id', id)
+    if (primero.error) throw primero.error
+
+    const segundo = await supabase.from('mockups').update({ orden }).eq('id', otroId)
+    if (segundo.error) throw segundo.error
+
+    revalidatePath(soloRuta(BASE_MOCKUPS))
+    revalidatePath('/[idioma]/estudio', 'page')
+    destino = conAviso(BASE_MOCKUPS, 'Order changed')
+  } catch (error) {
+    destino = conError(BASE_MOCKUPS, error, 'no se pudo cambiar el orden')
   }
 
   redirect(destino)
