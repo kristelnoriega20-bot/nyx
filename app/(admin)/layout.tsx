@@ -11,7 +11,7 @@ import '@/app/globals.css'
  * Fuera de los buscadores, que es lo que corresponde a una zona privada.
  */
 export const metadata: Metadata = {
-  title: { default: 'NYX', template: '%s · NYX' },
+  title: { default: 'NYX Creations', template: '%s · NYX Creations' },
   robots: { index: false, follow: false },
 }
 

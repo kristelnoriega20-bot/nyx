@@ -2,14 +2,17 @@
   position: sticky;
   top: 0;
   z-index: 99;
-  /* Lo que mide la cabecera: 16 de relleno + 48 del logo + 16 + 1 del borde.
-     El menú del teléfono lo resta de la pantalla para saber cuánto puede
-     medir él, porque cuelga justo de aquí abajo. */
-  --alto-cabecera: 81px;
+  /* Lo que mide la cabecera: 12 de relleno + 48 del logo + 2 de aire + 7 de
+     «Creations» + 12 + 1 del borde. Medido en el navegador: 82. El menú del teléfono lo resta de la
+     pantalla para saber cuánto puede medir él, porque cuelga justo de aquí
+     abajo, así que esta cuenta TIENE QUE CUADRAR con lo que se ve.
+     El relleno baja de 16 a 12 para que la palabra de debajo del logo no
+     empuje la cabecera: en el teléfono cada píxel de alto cuenta. */
+  --alto-cabecera: 82px;
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 16px clamp(18px, 4vw, 40px);
+  padding: 12px clamp(18px, 4vw, 40px);
   background: rgba(8, 8, 8, 0.9);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--linea-tenue);
@@ -18,6 +21,9 @@
 .logo {
   display: block;
   flex: none;
+  /* Pequeña a propósito: en la cabecera «Creations» es el apellido del logo,
+     no un segundo rótulo. Si crece, se come el alto de la barra. */
+  --tamano-creations: 7px;
 }
 
 /* La altura la manda esta hoja y no un style en la etiqueta: un estilo en
@@ -39,9 +45,14 @@
     height: 60px;
   }
 
-  /* El logo crece, y con él la cabecera. */
+  .logo {
+    --tamano-creations: 9px;
+  }
+
+  /* El logo crece, y con él la cabecera:
+     12 + 60 + 3 + 9 + 12 + 1. */
   .cabecera {
-    --alto-cabecera: 93px;
+    --alto-cabecera: 97px;
   }
 }
 

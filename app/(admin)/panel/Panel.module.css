@@ -136,6 +136,18 @@
   align-items: center;
   gap: 10px;
   padding: 0 8px;
+  --tamano-creations: 6px;
+}
+
+/* El logo es apaisado —1,5 de ancho por 1 de alto— y venía con las medidas
+   del archivo puestas a mano, 110 por 34, así que salía aplastado. Fijando
+   solo el alto, el ancho lo saca de la imagen.
+
+   40 y no 34: a 34 el logo mide 51 de ancho y «Creations» 56, de modo que la
+   palabra sobresalía por los dos lados. A 40 el logo mide 60 y la cobija. */
+.marca img {
+  height: 40px;
+  width: auto;
 }
 
 .marcaTexto {

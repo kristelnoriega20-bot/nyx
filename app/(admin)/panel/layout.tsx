@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import Image from 'next/image'
+import Logotipo from '@/componentes/Logotipo'
 import { contarPorEstado, obtenerPerfil } from '@/lib/panel'
 import { cerrarSesion } from '@/app/(admin)/login/acciones'
 import MenuLateral from './MenuLateral'
@@ -36,7 +36,7 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
     <div className={e.shell}>
       <MenuLateral>
         <div className={e.marca}>
-          <Image src="/assets/nyx-logo-dark.png" alt="NYX" width={110} height={34} />
+          <Logotipo ancho={110} alto={34} />
           <div>
             <div className={e.marcaTexto}>Panel</div>
             <div className={e.marcaSub}>Admin</div>

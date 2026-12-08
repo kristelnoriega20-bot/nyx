@@ -1,0 +1,54 @@
+/* El logotipo con «Creations» debajo.
+   Ver Logotipo.tsx para por qué la palabra va en texto y no en la imagen. */
+
+.logotipo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  /* Justo lo que ocupa el logo, para que al ponerlo en una fila no se lleve
+     espacio de nadie. */
+  width: fit-content;
+  /* Mata el hueco que deja debajo de una imagen en línea. */
+  line-height: 0;
+}
+
+/* La palabra se centra bajo NYX y comparte su anchura.
+   El espaciado entre letras es lo que la hace parecer parte del logotipo en
+   vez de una palabra suelta puesta debajo: sin él se lee como un pie de foto.
+
+   EL TAMAÑO LO PONE QUIEN LO USA, con --tamano-creations. El logo sale a cinco
+   tamaños distintos —la cabecera, el pie, el panel, el acceso y la sección de
+   nosotros— y una medida fija quedaría enorme en uno y perdida en otro. Va por
+   variable y no por una clase propia porque la clase de este archivo y la de
+   quien lo usa tienen el mismo peso, y entonces quién gana depende del orden
+   en que el empaquetador junte las hojas: hoy una, mañana la otra. */
+.creations {
+  margin-top: 0.28em;
+  font: 400 var(--tamano-creations, 8px) / 1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.34em;
+  /* El espaciado se reparte a los dos lados de cada letra, incluida la
+     última, y eso deja la palabra descentrada a la izquierda. Se compensa
+     devolviendo ese hueco. */
+  text-indent: 0.34em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Sobre fondo oscuro, la palabra NYX es blanca: «Creations» va en el oro de
+   la marca, que la deja clara como lo que es —el apellido— sin competir. */
+.logotipo[data-fondo='oscuro'] .creations {
+  color: var(--oro-claro);
+}
+
+/* Sobre blanco, NYX es negra y el oro claro no se leería. */
+.logotipo[data-fondo='claro'] .creations {
+  color: var(--oro-oscuro);
+}
+
+/* El archivo de fondo claro es un JPEG, así que trae su propio blanco pegado:
+   sobre cualquier fondo que no sea blanco puro se ve el recuadro. Multiplicar
+   lo hace desaparecer —el blanco deja pasar el fondo y el resto se queda
+   igual— sin tener que recortar la imagen. */
+.logotipo[data-fondo='claro'] img {
+  mix-blend-mode: multiply;
+}

@@ -1,8 +1,8 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { obtenerCategorias, obtenerContacto, enlaceWhatsapp } from '@/lib/consultas'
 import { ruta, type Idioma } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
+import Logotipo from '@/componentes/Logotipo'
 import estilos from './Pie.module.css'
 
 export default async function Pie({ idioma }: { idioma: Idioma }) {
@@ -24,7 +24,7 @@ export default async function Pie({ idioma }: { idioma: Idioma }) {
     <footer className={estilos.pie} id="contacto">
       <div className={`contenedor ${estilos.rejilla} al-entrar`}>
         <div className={estilos.marca}>
-          <Image src="/assets/nyx-logo-dark.png" alt="NYX" width={200} height={64} />
+          <Logotipo ancho={200} alto={64} className={estilos.marcaLogo} />
           <p className={estilos.lema}>{t.pie.lema}</p>
           <div className={estilos.redes}>
             <a
@@ -78,7 +78,7 @@ export default async function Pie({ idioma }: { idioma: Idioma }) {
 
       <div className={estilos.barra}>
         <span className={estilos.legal}>
-          © {new Date().getFullYear()} NYX. {t.pie.derechos}
+          © {new Date().getFullYear()} NYX Creations. {t.pie.derechos}
         </span>
         <span className={estilos.legal}>{contacto.horario}</span>
         {/* El panel no es bilingüe todavía, así que este enlace no lleva

@@ -25,6 +25,12 @@
 .marca img {
   height: 64px;
   width: auto;
+}
+
+/* El margen va en el logotipo entero y no en la imagen: puesto en la imagen,
+   separaba el logo de su propia palabra. */
+.marcaLogo {
+  --tamano-creations: 10px;
   margin-bottom: 18px;
 }
 

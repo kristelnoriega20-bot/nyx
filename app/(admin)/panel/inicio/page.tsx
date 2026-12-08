@@ -125,10 +125,10 @@ const SECCIONES: Seccion[] = [
     tipo: 'bloque',
     clave: 'nosotros',
     nombre: 'About us',
-    imagenes: [
-      { clave: 'nosotros-logo', etiqueta: 'Logo above the text' },
-      { clave: 'nosotros-foto', etiqueta: 'Vertical photo' },
-    ],
+    // SIN IMAGENES A PROPOSITO. Esta seccion ahora ensena el logo de NYX, que
+    // no se cambia desde aqui. Tenia dos huecos -el logo pequeno de arriba y
+    // la foto vertical-, y dejarlos seria ofrecer subir algo que no se ve en
+    // ningun sitio.
   },
   {
     tipo: 'enlace',

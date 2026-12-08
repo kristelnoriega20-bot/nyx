@@ -21,6 +21,7 @@ import PortadaRotativa, { type Diapositiva } from '@/componentes/sitio/PortadaRo
 import FondoConZoom from '@/componentes/sitio/FondoConZoom'
 import Faq from '@/componentes/sitio/Faq'
 import Icono from '@/componentes/sitio/Icono'
+import Logotipo from '@/componentes/Logotipo'
 import s from '@/componentes/sitio/Secciones.module.css'
 
 // El contenido puede cambiar desde el panel: se revalida cada 5 minutos en
@@ -629,12 +630,9 @@ export default async function Portada({
       <section className={`${s.seccionBlanca} seccion`} id="nosotros">
         <div className={`contenedor ${s.dosColumnas} al-entrar`}>
           <div>
-            <Image
-              {...media(imagenes, 'nosotros', 'nosotros-logo', '/assets/nyx-logo.jpeg', 'NYX')}
-              width={190}
-              height={90}
-              style={{ margin: '0 0 26px', mixBlendMode: 'multiply', height: 'auto' }}
-            />
+            {/* AQUÍ HABÍA UN LOGO PEQUEÑO, y ahora el logo es la columna de la
+                derecha: tenerlo dos veces en la misma sección no decía nada la
+                segunda vez. */}
             <span className="antetitulo">{t.portada.nosotrosAntetitulo}</span>
             <h2 className="titulo-seccion">
               {nosotros.titular ?? 'Detail, craft and rebirth'}
@@ -657,18 +655,14 @@ export default async function Portada({
             </div>
           </div>
 
-          <div className={s.retrato}>
-            <Image
-              {...media(
-                imagenes,
-                'nosotros',
-                'nosotros-foto',
-                '/assets/key-studio.jpeg',
-                'Llaveros personalizados NYX'
-              )}
-              width={600}
-              height={750}
-            />
+          {/* EL LOGO, DONDE ANTES IBA LA FOTO. Lo pidió NYX: la sección que
+              cuenta quiénes son enseñaba unos llaveros colgando de una bolsa,
+              que es producto y no marca. El logo ya no se puede cambiar desde
+              el panel —tampoco tendría sentido que se pudiera— y por eso el
+              bloque «About us» de Panel → Inicio ya no ofrece subir imágenes:
+              una casilla que no cambia nada es peor que no tenerla. */}
+          <div className={s.marcaNosotros}>
+            <Logotipo ancho={760} alto={507} fondo="claro" />
           </div>
         </div>
       </section>

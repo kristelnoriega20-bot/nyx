@@ -3,7 +3,7 @@
 import { useActionState } from 'react'
 import { useFormStatus } from 'react-dom'
 import Link from 'next/link'
-import Image from 'next/image'
+import Logotipo from '@/componentes/Logotipo'
 import { iniciarSesion, type EstadoAcceso } from './acciones'
 import e from './Login.module.css'
 
@@ -22,14 +22,7 @@ export default function Acceso({ volver }: { volver: string }) {
   return (
     <div className={e.pantalla}>
       <form className={e.caja} action={accion}>
-        <Image
-          src="/assets/nyx-logo-dark.png"
-          alt="NYX"
-          width={160}
-          height={44}
-          className={e.marca}
-          priority
-        />
+        <Logotipo ancho={160} alto={44} className={e.marca} prioritario />
 
         <div className={e.antetituloAcceso}>Private access</div>
         <h1 className={e.titulo}>Admin panel</h1>

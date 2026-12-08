@@ -18,9 +18,17 @@
   padding: 36px 32px;
 }
 
-.marca {
-  display: block;
+/* El alto iba aquí cuando esto era la imagen; ahora envuelve al logotipo
+   entero —el logo y «Creations»— y la altura es la de la imagen de dentro.
+   Dos clases para que gane a la del logotipo sin depender de en qué orden se
+   junten las hojas: una sola clase empataría. */
+.caja .marca {
+  display: flex;
   margin: 0 auto 26px;
+  --tamano-creations: 9px;
+}
+
+.marca img {
   height: 44px;
   width: auto;
 }

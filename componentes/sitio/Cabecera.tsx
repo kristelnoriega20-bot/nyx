@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import {
   IDIOMAS,
@@ -13,6 +12,7 @@ import {
   type Idioma,
 } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
+import Logotipo from '@/componentes/Logotipo'
 import Icono from './Icono'
 import estilos from './Cabecera.module.css'
 
@@ -95,13 +95,7 @@ export default function Cabecera({
             Antes venía un style={{ height: 'auto' }} aquí mismo, y un estilo en
             línea gana a cualquier clase: la altura del CSS no se aplicaba nunca
             y el logo salía igual de grande en el teléfono. */}
-        <Image
-          src="/assets/nyx-logo-dark.png"
-          alt="NYX"
-          width={140}
-          height={36}
-          priority
-        />
+        <Logotipo ancho={140} alto={36} prioritario />
       </Link>
 
       <nav className={estilos.navegacion}>
