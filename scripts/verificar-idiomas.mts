@@ -27,11 +27,13 @@ import {
   TECNICAS,
   TECNICAS_AL_INGLES,
   TECNICAS_RENOMBRADAS,
+  PREGUNTAS,
   PRODUCTOS,
   RENOMBRADOS,
   mismaTecnica,
   variantesDeTecnica,
 } from '../lib/traduccion-inicial.ts'
+import { FAQ_DEMO } from '../lib/demo.ts'
 
 let fallos = 0
 
@@ -365,6 +367,57 @@ console.log('\nLa técnica, reconocida en los dos idiomas')
   comprobar('una técnica desconocida devuelve solo ella misma',
     variantesDeTecnica('Algo que nadie ha escrito').length === 1)
   comprobar('y una vacía, ninguna', variantesDeTecnica('   ').length === 0)
+}
+
+// ---------------------------------------------------------------------------
+// Las preguntas frecuentes
+//
+// La web española enseñaba las siete preguntas en español y SEIS de las siete
+// respuestas en inglés. No era que faltara traducir: las respuestas estaban
+// reescritas desde el panel y ya no coincidían con las de la lista, que
+// compara el texto exacto. La pregunta sí coincidía, así que se traducía ella
+// sola y la respuesta se quedaba debajo en el otro idioma.
+//
+// Lo que se vigila aquí es que cada pregunta de la lista lleve su respuesta.
+// Una pregunta traducida con la respuesta sin traducir es el caso que hay que
+// impedir, porque es el que no se nota: la página parece española.
+// ---------------------------------------------------------------------------
+
+console.log('\nLas preguntas frecuentes')
+
+{
+  let completas = true
+  for (const p of PREGUNTAS) {
+    if (enEspanol(p.en) !== p.es) completas = false
+    if (enEspanol(p.respuestaEn) !== p.respuestaEs) completas = false
+  }
+  comprobar('cada pregunta conocida se lee en español con su respuesta', completas)
+
+  // Las de relleno son las que se enseñan sin base de datos, y están escritas
+  // en inglés. Antes se devolvían tal cual, así que la web española sin base
+  // enseñaba la lista entera en inglés.
+  for (const f of FAQ_DEMO) {
+    comprobar(
+      `la de relleno «${f.pregunta}» tiene español`,
+      enEspanol(f.pregunta) !== f.pregunta
+    )
+    comprobar(
+      '  y su respuesta también',
+      enEspanol(f.respuesta) !== f.respuesta,
+      f.respuesta.slice(0, 60)
+    )
+  }
+
+  // Y el otro lado del remiendo: traducir no puede pisar lo que ya está bien.
+  // Una respuesta española que apareciera como clave se reescribiría sola.
+  const seMuerdeLaCola = PREGUNTAS.filter(
+    (p) => AL_ESPANOL[p.respuestaEs] !== undefined || AL_ESPANOL[p.es] !== undefined
+  )
+  comprobar(
+    'ninguna respuesta española vuelve a traducirse',
+    seMuerdeLaCola.length === 0,
+    seMuerdeLaCola.map((p) => p.es).join(', ')
+  )
 }
 
 console.log(fallos === 0 ? '\nTodo correcto.\n' : `\n${fallos} comprobacion(es) fallan.\n`)

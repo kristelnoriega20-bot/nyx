@@ -765,8 +765,22 @@ export async function obtenerTecnicasConProductos(): Promise<Set<string> | null>
 // Preguntas frecuentes
 // ---------------------------------------------------------------------------
 
+/**
+ * Las de relleno, traducidas al leerlas.
+ *
+ * Están escritas en inglés, así que devolverlas tal cual dejaba la web
+ * española con la lista entera en inglés cuando no hay base de datos. Es el
+ * mismo caso que los productos de relleno, y la misma solución.
+ */
+function faqDemo(idioma: Idioma): FaqVista[] {
+  return FAQ_DEMO.map((f) => ({
+    pregunta: arreglarIdioma(f.pregunta, idioma),
+    respuesta: arreglarIdioma(f.respuesta, idioma),
+  }))
+}
+
 export async function obtenerFaq(idioma: Idioma = IDIOMA_POR_DEFECTO): Promise<FaqVista[]> {
-  if (!hayBaseDeDatos()) return FAQ_DEMO
+  if (!hayBaseDeDatos()) return faqDemo(idioma)
 
   try {
     const supabase = await crearClienteServidor()
@@ -786,7 +800,7 @@ export async function obtenerFaq(idioma: Idioma = IDIOMA_POR_DEFECTO): Promise<F
     }))
   } catch (error) {
     avisar('Error al leer las preguntas frecuentes', error)
-    return FAQ_DEMO
+    return faqDemo(idioma)
   }
 }
 

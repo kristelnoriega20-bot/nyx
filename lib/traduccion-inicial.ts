@@ -294,6 +294,134 @@ export const PREGUNTAS: {
     respuestaEs:
       'Transferencia bancaria y efectivo al retirar. Por ahora no procesamos pagos en línea.',
   },
+
+  // --- LAS RESPUESTAS QUE NYX REESCRIBIÓ ------------------------------------
+  //
+  // De aquí venía que la web española enseñara las preguntas en español y seis
+  // de las siete respuestas en inglés.
+  //
+  // El botón de poner la base en orden traduce una respuesta SOLO si sigue
+  // siendo una de las conocidas; si NYX la reescribió, publicar la traducción
+  // de la versión vieja diría en español algo que ya no es verdad. Esa regla
+  // es correcta y se queda. Lo que pasó es que NYX reescribió las respuestas
+  // desde el panel —los pagos ya no son transferencia y efectivo, son Zelle y
+  // PayPal— y esta lista se quedó con las de antes: la pregunta sí coincidía y
+  // se tradujo, la respuesta no y se quedó en inglés.
+  //
+  // Y al guardar una pregunta con la casilla española vacía, el panel copia
+  // ahí el inglés, así que la columna del español contenía texto inglés: no
+  // era un hueco que se notara desde el panel.
+  //
+  // Están copiadas al carácter de lo que hay guardado hoy —el doble espacio de
+  // «PDF,  or SVG» incluido—, porque la comparación es exacta.
+  {
+    en: 'What is the minimum quantity?',
+    respuestaEn:
+      'No minimum for individual products. For corporate orders with exclusive artwork the reference minimum is 10 units.',
+    es: '¿Cuál es la cantidad mínima?',
+    respuestaEs:
+      'No hay mínimo para productos individuales. En los pedidos de empresa con diseño exclusivo, el mínimo de referencia es de 10 unidades.',
+  },
+  {
+    en: 'Can I send my own design?',
+    respuestaEn:
+      'Yes. You can upload your logo as PNG, JPG, PDF,  or SVG. We recommend high resolution or vectors for the best result.',
+    es: '¿Puedo enviar mi propio diseño?',
+    respuestaEs:
+      'Sí. Puedes subir tu logo en PNG, JPG, PDF o SVG. Recomendamos alta resolución o vectores para el mejor resultado.',
+  },
+  {
+    en: 'Do you handle corporate orders?',
+    respuestaEn:
+      'Yes, we work on corporate kits, uniforms, awards and event items with a dedicated quote.',
+    es: '¿Hacen pedidos para empresas?',
+    respuestaEs:
+      'Sí, trabajamos kits corporativos, uniformes, reconocimientos y artículos para eventos, con una cotización dedicada.',
+  },
+  {
+    en: 'Do you deliver or ship?',
+    respuestaEn: 'Nationwide courier shipping. The cost is confirmed in the quote.',
+    es: '¿Hacen entregas o envíos?',
+    respuestaEs:
+      'Envíos por mensajería a todo el país. El costo se confirma en la cotización.',
+  },
+  {
+    en: 'How is the price confirmed?',
+    respuestaEn:
+      'The price shown is for reference. NYX reviews your request and confirms the final amount by quantity, material and finish.',
+    es: '¿Cómo se confirma el precio?',
+    respuestaEs:
+      'El precio que se muestra es de referencia. NYX revisa tu solicitud y confirma el valor final según cantidad, material y acabado.',
+  },
+  {
+    en: 'Which payment methods do you accept?',
+    respuestaEn: 'Zelle and PayPal',
+    es: '¿Qué métodos de pago aceptan?',
+    respuestaEs: 'Zelle y PayPal',
+  },
+
+  // --- Las de relleno, que son otras palabras todavía -----------------------
+  //
+  // Son las de lib/demo.ts, las que se enseñan cuando no hay base de datos. No
+  // coincidían con ninguna de las de arriba, así que la web española sin base
+  // enseñaba la lista entera en inglés. Es el mismo fallo que tuvieron los
+  // productos de relleno y se arregla igual: estando en la lista.
+  {
+    en: 'How long does an order take?',
+    respuestaEn:
+      'Personalized orders are delivered in 3 to 7 business days, depending on quantity and complexity.',
+    es: '¿Cuánto tarda un pedido?',
+    respuestaEs:
+      'Los pedidos personalizados se entregan entre 3 y 7 días hábiles, según la cantidad y la complejidad.',
+  },
+  {
+    en: 'What is the minimum quantity?',
+    respuestaEn:
+      'There is no minimum for individual items. For corporate orders with an exclusive design, the usual minimum is 10 units.',
+    es: '¿Cuál es la cantidad mínima?',
+    respuestaEs:
+      'No hay mínimo para artículos individuales. En los pedidos de empresa con diseño exclusivo, el mínimo habitual es de 10 unidades.',
+  },
+  {
+    en: 'Can I send my own design?',
+    respuestaEn:
+      'Yes. You can upload your logo as PNG, JPG, PDF, AI or SVG. High resolution or vectors give the best result.',
+    es: '¿Puedo enviar mi propio diseño?',
+    respuestaEs:
+      'Sí. Puedes subir tu logo en PNG, JPG, PDF, AI o SVG. La alta resolución o los vectores dan el mejor resultado.',
+  },
+  {
+    en: 'Do you take corporate orders?',
+    respuestaEn:
+      'Yes. We do corporate kits, uniforms, awards and event items, each with its own quote.',
+    es: '¿Hacen pedidos para empresas?',
+    respuestaEs:
+      'Sí. Hacemos kits corporativos, uniformes, reconocimientos y artículos para eventos, cada uno con su propia cotización.',
+  },
+  {
+    en: 'Do you deliver or ship?',
+    respuestaEn:
+      'We arrange local delivery and ship nationwide by courier. The cost is confirmed in the quote.',
+    es: '¿Hacen entregas o envíos?',
+    respuestaEs:
+      'Coordinamos entregas locales y enviamos a todo el país por mensajería. El costo se confirma en la cotización.',
+  },
+  {
+    en: 'How is the price confirmed?',
+    respuestaEn:
+      'Every order is quoted. NYX reviews your request and confirms the final amount by quantity, material and finish.',
+    es: '¿Cómo se confirma el precio?',
+    respuestaEs:
+      'Cada pedido se cotiza. NYX revisa tu solicitud y confirma el valor final según cantidad, material y acabado.',
+  },
+  {
+    en: 'What payment methods do you accept?',
+    respuestaEn:
+      'Bank transfer and cash on pickup. We do not process online payments at this stage.',
+    es: '¿Qué métodos de pago aceptan?',
+    respuestaEs:
+      'Transferencia bancaria y efectivo al retirar. Por ahora no procesamos pagos en línea.',
+  },
 ]
 
 /**
@@ -425,29 +553,18 @@ export const AL_ESPANOL: Record<string, string> = {
   'design review': 'revisión de diseño',
 
   // --- Las preguntas frecuentes ------------------------------------------
-  'How long does an order take?': '¿Cuánto tarda un pedido?',
-  'Personalized orders are delivered in 3 to 7 business days depending on quantity and complexity.':
-    'Los pedidos personalizados se entregan entre 3 y 7 días hábiles según la cantidad y la complejidad.',
-  '3 to 7 business days depending on quantity and complexity. Ready-to-ship items can be picked up the same day.':
-    'Entre 3 y 7 días hábiles según la cantidad y la complejidad. Los productos de entrega inmediata se retiran el mismo día.',
-  'What is the minimum quantity?': '¿Cuál es la cantidad mínima?',
-  'No minimum for individual products. Corporate orders with exclusive artwork start at 10 units.':
-    'No hay mínimo para productos individuales. Los pedidos de empresa con diseño exclusivo empiezan en 10 unidades.',
-  'Can I send my own design?': '¿Puedo enviar mi propio diseño?',
-  'Yes. PNG, JPG, PDF, AI or SVG. High resolution or vectors recommended.':
-    'Sí. PNG, JPG, PDF, AI o SVG. Recomendamos alta resolución o vectores.',
-  'Do you handle corporate orders?': '¿Hacen pedidos para empresas?',
-  'Yes — corporate kits, uniforms, awards and event items with a dedicated quote.':
-    'Sí: kits corporativos, uniformes, reconocimientos y artículos para eventos, con cotización dedicada.',
-  'Do you deliver or ship?': '¿Hacen entregas o envíos?',
-  'Scheduled local delivery and nationwide courier shipping. The cost is confirmed in the quote.':
-    'Entregas locales coordinadas y envíos a todo el país por mensajería. El costo se confirma en la cotización.',
-  'How is the price confirmed?': '¿Cómo se confirma el precio?',
-  'Website prices are for reference; NYX confirms the final amount by quantity, material and finish.':
-    'Los precios de la web son de referencia; NYX confirma el valor final según cantidad, material y acabado.',
-  'Which payment methods do you accept?': '¿Qué métodos de pago aceptan?',
-  'Bank transfer and cash on pickup. We do not process online payments at this stage.':
-    'Transferencia bancaria y efectivo al retirar. Por ahora no procesamos pagos en línea.',
+  //
+  // Salen de PREGUNTAS y no escritas otra vez aquí. Estaban copiadas a mano, y
+  // las dos listas se separaron: PREGUNTAS creció y esta se quedó con las
+  // respuestas viejas. Siendo la misma lista, lo que se añada allí queda
+  // cubierto en los dos sitios —el botón del panel y la lectura de la web— sin
+  // tener que acordarse de nada.
+  ...Object.fromEntries(
+    PREGUNTAS.flatMap((p) => [
+      [p.en, p.es],
+      [p.respuestaEn, p.respuestaEs],
+    ])
+  ),
 }
 
 /** Textos de la portada, por «bloque/clave», que no cambian nunca. */
