@@ -18,6 +18,8 @@ import {
   rehacer,
   MAXIMO_PASOS,
 } from '../lib/estudio/historial.ts'
+import { POSICIONES } from '../lib/estudio/preajustes.ts'
+import { textos } from '../lib/textos.ts'
 import {
   AGARRE_MINIMO,
   capaBajoElPunto,
@@ -173,6 +175,64 @@ comprobar(
   'se descartan los mas antiguos, no los recientes',
   largo.pasado[largo.pasado.length - 1].modeloId === String(MAXIMO_PASOS + 28)
 )
+
+// ---------------------------------------------------------------------------
+// Donde se puede colocar una capa
+//
+// LAS MANGAS NO PUEDEN VOLVER. NYX las pidio quitar y las pidio quitar dos
+// veces, asi que esto deja de depender de que alguien se acuerde. Caian en el
+// borde de la silueta, donde la textura se proyecta de canto: el logo salia
+// estirado y partido, y no se parecia a lo que se iba a imprimir.
+//
+// Se vigila por tres sitios -el id, el nombre y los rotulos de los dos
+// idiomas- porque volver a añadirlas por cualquiera de ellos las pondria otra
+// vez delante del cliente.
+// ---------------------------------------------------------------------------
+
+console.log('\nSitios donde colocar una capa')
+
+{
+  const DE_MANGA = /manga|sleeve/i
+
+  const porId = POSICIONES.filter((p) => DE_MANGA.test(p.id))
+  comprobar('ningun sitio es de manga, por su id', porId.length === 0, porId.map((p) => p.id).join(', '))
+
+  const porNombre = POSICIONES.filter((p) => DE_MANGA.test(p.nombre))
+  comprobar(
+    'ni por su nombre',
+    porNombre.length === 0,
+    porNombre.map((p) => p.nombre).join(', ')
+  )
+
+  for (const idioma of ['es', 'en'] as const) {
+    const rotulos = textos(idioma).estudio.posiciones
+    const deManga = Object.entries(rotulos).filter(([, r]) => DE_MANGA.test(r))
+    comprobar(
+      `ni en los rotulos del ${idioma === 'es' ? 'espanol' : 'ingles'}`,
+      deManga.length === 0,
+      deManga.map(([, r]) => r).join(', ')
+    )
+
+    // Y lo otro que se cuela sin avisar: un sitio nuevo sin rotulo en un
+    // idioma sale escrito en el otro, que es lo que NYX lleva semanas
+    // persiguiendo por toda la web.
+    const sinRotulo = POSICIONES.filter((p) => !rotulos[p.id])
+    comprobar(
+      `cada sitio tiene rotulo en ${idioma === 'es' ? 'espanol' : 'ingles'}`,
+      sinRotulo.length === 0,
+      sinRotulo.map((p) => p.id).join(', ')
+    )
+  }
+
+  // Un sitio pegado al borde es justo lo que hacia inservibles las mangas: la
+  // proyeccion llega ahi de canto. Nada deberia acercarse tanto.
+  const alBorde = POSICIONES.filter((p) => p.x < 20 || p.x > 80)
+  comprobar(
+    'ninguno cae en el canto de la silueta',
+    alBorde.length === 0,
+    alBorde.map((p) => `${p.id} en x=${p.x}`).join(', ')
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Arrastrar una capa sobre la prenda
