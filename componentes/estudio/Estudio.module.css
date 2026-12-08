@@ -123,6 +123,20 @@
   touch-action: none !important;
 }
 
+/* El lienzo del mockup. Lo de arriba —posicion, tamano y touch-action— ya se
+   lo da «.lienzo canvas», que vale para los dos: el canvas del 3D lo monta
+   react-three-fiber y este lo monta React, pero dentro del mismo hueco.
+
+   La mano abierta no es adorno: una foto de producto no dice que se pueda
+   tocar. Al agarrar se cierra, y eso confirma que el logo quedo cogido. */
+.lienzoMockup {
+  cursor: grab;
+}
+
+.lienzoMockup:active {
+  cursor: grabbing;
+}
+
 .pestanas {
   display: flex;
   gap: 2px;
@@ -667,4 +681,12 @@
   .panel::-webkit-scrollbar-thumb:hover {
     background: rgba(201, 154, 46, 0.6);
   }
+}
+
+/* El mismo aviso, pero colgando del lienzo del mockup.
+
+   Necesita aire arriba: sin el margen quedaba pegado al borde inferior
+   del recuadro, leyendose como parte de la foto. */
+.notaLienzo {
+  margin-top: 12px;
 }

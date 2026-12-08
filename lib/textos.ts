@@ -269,6 +269,14 @@ interface Textos {
     lado: string
     colorPrenda: string
     modelo: string
+    producto: string
+    notaProducto: string
+    elegirProducto: string
+    notaMockup: string
+    introMockup: string
+    paso1Mockup: string
+    paso3Mockup: string
+    exportarMockup: string
     color: string
     logos: string
     subirLogo: string
@@ -355,6 +363,19 @@ const ES: Textos = {
     lado: 'Lado',
     colorPrenda: 'Color de la prenda',
     modelo: 'Modelo',
+    producto: 'Producto',
+    notaProducto:
+      'Elige sobre qué quieres ver tu diseño. Las prendas en 3D se giran; las fotos enseñan el producto tal cual sale.',
+    elegirProducto: 'Personalizar',
+    notaMockup:
+      'Arrastra tu logo dentro del recuadro: es la zona que se imprime en este producto.',
+    // Los mismos tres pasos, sin hablar de color ni de girar: sobre una
+    // foto no hay ninguna de las dos cosas.
+    introMockup:
+      'Coloca tu logo sobre el producto y añade texto. Así es como se va a ver impreso.',
+    paso1Mockup: 'Elige el producto',
+    paso3Mockup: 'Arrástralo dentro del recuadro para colocarlo',
+    exportarMockup: 'Descargar imagen',
     color: 'Color',
     logos: 'Logos',
     subirLogo: 'Subir un logo',
@@ -711,6 +732,17 @@ const EN: Textos = {
     lado: 'Side',
     colorPrenda: 'Garment color',
     modelo: 'Model',
+    producto: 'Product',
+    notaProducto:
+      'Pick what you want to see your design on. 3D garments spin; photos show the product as it comes.',
+    elegirProducto: 'Personalize',
+    notaMockup:
+      'Drag your logo inside the frame: that is the area printed on this product.',
+    introMockup:
+      'Place your logo on the product and add text. This is how it will look printed.',
+    paso1Mockup: 'Pick the product',
+    paso3Mockup: 'Drag it inside the frame to place it',
+    exportarMockup: 'Download image',
     color: 'Color',
     logos: 'Logos',
     subirLogo: 'Upload a logo',

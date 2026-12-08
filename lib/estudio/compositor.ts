@@ -179,6 +179,70 @@ function acotar(valor: number, min: number, max: number): number {
 }
 
 /**
+ * El lienzo sobre el que se pinta una cara, y con que se miden las capas.
+ *
+ * Son cuatro numeros y no uno porque el estudio pinta en dos sitios de forma
+ * distinta:
+ *
+ *   - el modelo 3D pinta en un CUADRADO, porque asi es el atlas de textura;
+ *   - un mockup pinta dentro del rectangulo imprimible de la foto, que tiene
+ *     la forma que tenga: el frente de una taza es apaisado y la pechera de
+ *     una camiseta casi cuadrada.
+ *
+ * «ancho» y «alto» son el lienzo, y COLOCAN: una capa en x=50 cae a la mitad
+ * del ancho, mida lo que mida.
+ *
+ * «refAncho» y «refAlto» son con lo que se MIDEN las capas, y cada uno sale
+ * de lo que el documento dice que es cada cosa: el ancho de un logo es un
+ * ancho, y el tamano de un texto es una altura de letra. Medir los dos con el
+ * mismo numero -se probo- hace que en una zona apaisada la letra salga enorme
+ * y en una estrecha, ilegible.
+ *
+ * En el cuadrado los cuatro valen lo mismo, asi que el 3D pinta exactamente
+ * igual que antes de que esto existiera.
+ */
+export interface Medida {
+  ancho: number
+  alto: number
+  refAncho: number
+  refAlto: number
+}
+
+export function cuadrado(lado: number): Medida {
+  return { ancho: lado, alto: lado, refAncho: lado, refAlto: lado }
+}
+
+/**
+ * Apila logos y textos y los pinta en orden.
+ *
+ * Van en la MISMA escala de z y se ordenan juntos: si se pintaran por
+ * separado, un texto siempre quedaria por encima o por debajo de todos los
+ * logos, sin poder intercalarlos.
+ */
+function pintarCapas(
+  ctx: CanvasRenderingContext2D,
+  diseno: DisenoEstudio,
+  vista: Vista,
+  medida: Medida
+): void {
+  const capas = [
+    ...diseno.logos.filter((l) => l.vista === vista).map((l) => ({ z: l.z, logo: l })),
+    ...(diseno.textos ?? [])
+      .filter((x) => x.vista === vista)
+      .map((x) => ({ z: x.z, texto: x })),
+  ].sort((a, b) => a.z - b.z)
+
+  for (const capa of capas) {
+    if ('logo' in capa) {
+      const img = imagenLista(capa.logo.url)
+      if (img) pintarLogo(ctx, img, capa.logo, medida)
+    } else {
+      pintarTexto(ctx, capa.texto, medida)
+    }
+  }
+}
+
+/**
  * Logo.
  *
  * El alto sale de la proporción real de la imagen. Escalar los dos ejes por
@@ -188,14 +252,14 @@ function pintarLogo(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
   logo: CapaLogo,
-  lado: number
+  medida: Medida
 ): void {
-  const ancho = (logo.ancho / 100) * lado
+  const ancho = (logo.ancho / 100) * medida.refAncho
   const alto = ancho * (img.naturalHeight / (img.naturalWidth || 1))
 
   ctx.save()
   ctx.globalAlpha = acotar(logo.opacidad, 0, 1)
-  ctx.translate((logo.x / 100) * lado, (logo.y / 100) * lado)
+  ctx.translate((logo.x / 100) * medida.ancho, (logo.y / 100) * medida.alto)
   if (logo.rotacion) ctx.rotate((logo.rotacion * Math.PI) / 180)
   ctx.drawImage(img, -ancho / 2, -alto / 2, ancho, alto)
   ctx.restore()
@@ -211,8 +275,12 @@ function pintarLogo(
  * Se admiten varias lineas separando con saltos: escribir dos palabras una
  * debajo de otra es de lo primero que pide cualquiera.
  */
-function pintarTexto(ctx: CanvasRenderingContext2D, capa: CapaTexto, lado: number): void {
-  const px = (capa.tamano / 100) * lado
+function pintarTexto(
+  ctx: CanvasRenderingContext2D,
+  capa: CapaTexto,
+  medida: Medida
+): void {
+  const px = (capa.tamano / 100) * medida.refAlto
   if (px <= 0) return
 
   ctx.save()
@@ -222,7 +290,7 @@ function pintarTexto(ctx: CanvasRenderingContext2D, capa: CapaTexto, lado: numbe
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
 
-  ctx.translate((capa.x / 100) * lado, (capa.y / 100) * lado)
+  ctx.translate((capa.x / 100) * medida.ancho, (capa.y / 100) * medida.alto)
   if (capa.rotacion) ctx.rotate((capa.rotacion * Math.PI) / 180)
 
   const lineas = capa.texto.split(/\r?\n/)
@@ -264,24 +332,39 @@ export function componerCara(
   ctx.fillStyle = diseno.color || '#FFFFFF'
   ctx.fillRect(0, 0, lado, lado)
 
-  // Logos y textos se apilan en la MISMA escala de z y se ordenan juntos: si
-  // se pintaran por separado, un texto siempre quedaria por encima o por
-  // debajo de todos los logos, sin poder intercalarlos.
-  const capas = [
-    ...diseno.logos.filter((l) => l.vista === vista).map((l) => ({ z: l.z, logo: l })),
-    ...(diseno.textos ?? [])
-      .filter((x) => x.vista === vista)
-      .map((x) => ({ z: x.z, texto: x })),
-  ].sort((a, b) => a.z - b.z)
+  pintarCapas(ctx, diseno, vista, cuadrado(lado))
+}
 
-  for (const capa of capas) {
-    if ('logo' in capa) {
-      const img = imagenLista(capa.logo.url)
-      if (img) pintarLogo(ctx, img, capa.logo, lado)
-    } else {
-      pintarTexto(ctx, capa.texto, lado)
-    }
-  }
+/**
+ * Pinta una cara SIN fondo, dentro de un rectangulo de la forma que sea.
+ *
+ * Es lo que usa el mockup: ahi el producto es la foto, de modo que pintar un
+ * color debajo del diseno taparia justo lo que el cliente quiere ver. El
+ * lienzo queda transparente y se dibuja encima de la foto.
+ *
+ * El tamano del lienzo se da en pixeles y no en proporcion para que el
+ * resultado se pueda dibujar sobre la foto SIN reescalarlo: componer en
+ * cuadrado y estirarlo despues hasta el rectangulo es exactamente lo que
+ * deforma un logo, que es lo primero que nota un cliente.
+ */
+export function componerEnZona(
+  canvas: HTMLCanvasElement,
+  diseno: DisenoEstudio,
+  vista: Vista,
+  anchoPx: number,
+  altoPx: number
+): void {
+  const ancho = Math.max(1, Math.round(anchoPx))
+  const alto = Math.max(1, Math.round(altoPx))
+
+  canvas.width = ancho
+  canvas.height = alto
+
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+
+  ctx.clearRect(0, 0, ancho, alto)
+  pintarCapas(ctx, diseno, vista, { ancho, alto, refAncho: ancho, refAlto: alto })
 }
 
 /**
@@ -413,5 +496,61 @@ export function capasAgarrables(diseno: DisenoEstudio): CapaAgarrable[] {
       z: c.z,
       ...medidaDeTexto(c),
     })),
+  ]
+}
+
+/**
+ * Lo mismo, pero medido contra un rectangulo que no es cuadrado.
+ *
+ * Hace falta para arrastrar sobre un mockup. «capasAgarrables» devuelve cada
+ * capa en las unidades en las que el documento la describe -el logo se mide
+ * por el ancho, el texto por el alto-, y en un cuadrado eso da igual porque
+ * ancho y alto son el mismo numero. En el frente apaisado de una taza no:
+ * ahi un logo que ocupa el 40% del ancho puede ocupar el 90% del alto, y si
+ * no se convierte, la zona por la que responde al dedo queda aplastada y el
+ * cliente agarra el aire justo encima de su logo.
+ *
+ * Las dos conversiones son la misma regla de tres en sentidos contrarios:
+ * del logo se convierte el ALTO, que venia en unidades de ancho; del texto
+ * se convierte el ANCHO, que venia en unidades de alto.
+ */
+export function capasAgarrablesEnZona(
+  diseno: DisenoEstudio,
+  anchoPx: number,
+  altoPx: number
+): CapaAgarrable[] {
+  // Un rectangulo sin area no puede existir, pero si llegara, dividir por el
+  // daria Infinity y la busqueda del arrastre dejaria de encontrar nada.
+  if (anchoPx <= 0 || altoPx <= 0) return capasAgarrables(diseno)
+
+  const anchoAAlto = anchoPx / altoPx
+
+  return [
+    ...diseno.logos.map((l) => {
+      const m = medidaDeLogo(l)
+      return {
+        id: l.id,
+        vista: l.vista,
+        x: l.x,
+        y: l.y,
+        rotacion: l.rotacion,
+        z: l.z,
+        ancho: m.ancho,
+        alto: m.alto * anchoAAlto,
+      }
+    }),
+    ...(diseno.textos ?? []).map((c) => {
+      const m = medidaDeTexto(c)
+      return {
+        id: c.id,
+        vista: c.vista,
+        x: c.x,
+        y: c.y,
+        rotacion: c.rotacion,
+        z: c.z,
+        ancho: m.ancho / anchoAAlto,
+        alto: m.alto,
+      }
+    }),
   ]
 }

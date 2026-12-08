@@ -55,7 +55,14 @@ const SECCIONES = [
     etiqueta: 'Contact & footer',
     detalle: 'WhatsApp, email, hours and what the footer says',
   },
-  // Al final y separado: es técnico y no forma parte del recorrido de la web.
+  // Las dos del estudio van al final y juntas: no forman parte del recorrido
+  // de la web, y la primera es la que NYX va a usar de verdad.
+  {
+    href: '/panel/mockups',
+    etiqueta: 'Studio mockups',
+    detalle: 'Product photos customers can put their design on',
+  },
+  // Lo tecnico de verdad, al final del todo.
   {
     href: '/panel/modelos',
     // Se llamaba «3D models». Decía de qué está hecho por dentro —archivos

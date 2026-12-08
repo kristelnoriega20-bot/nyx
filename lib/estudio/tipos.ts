@@ -64,6 +64,16 @@ export interface DisenoEstudio {
   version: 1
   modeloId: string | null
   /**
+   * El mockup sobre el que se esta disenando, cuando es un mockup y no un
+   * modelo 3D.
+   *
+   * Conviven los dos campos en vez de uno solo con el tipo al lado porque
+   * los disenos ya guardados traen modeloId y nada mas: un campo unico
+   * obligaria a adivinar de que era cada diseno viejo. Manda este: si
+   * tiene valor, el estudio abre el mockup.
+   */
+  mockupId: string | null
+  /**
    * Color de la prenda entera, en hex.
    *
    * Uno solo, no uno por cara. NYX no confecciona: aplica el diseno sobre una
@@ -110,10 +120,14 @@ export interface Modelo3D {
 
 export const COLOR_POR_DEFECTO = '#FFFFFF'
 
-export function disenoVacio(modeloId: string | null = null): DisenoEstudio {
+export function disenoVacio(
+  modeloId: string | null = null,
+  mockupId: string | null = null
+): DisenoEstudio {
   return {
     version: 1,
     modeloId,
+    mockupId,
     color: COLOR_POR_DEFECTO,
     logos: [],
     textos: [],
@@ -216,6 +230,7 @@ export function normalizarDiseno(crudo: unknown): DisenoEstudio {
   return {
     version: 1,
     modeloId: typeof d.modeloId === 'string' ? d.modeloId : null,
+    mockupId: typeof d.mockupId === 'string' ? d.mockupId : null,
     color,
     logos,
     textos,

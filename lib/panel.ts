@@ -551,6 +551,67 @@ export interface ModeloPanel {
   creadoEn: string
 }
 
+/**
+ * Un mockup tal como lo ve el panel: con los ocultos y con la fecha.
+ *
+ * Se deja plano -doce campos sueltos y no dos objetos anidados- porque el
+ * formulario del panel manda un FormData, que tambien es plano. Armar aqui
+ * la forma anidada para deshacerla al guardar no ganaba nada.
+ */
+export interface MockupPanel {
+  id: string
+  nombre: string
+  imagenUrl: string
+  zonaX: number
+  zonaY: number
+  zonaAncho: number
+  zonaAlto: number
+  imagenTraseraUrl: string | null
+  zonaTraseraX: number
+  zonaTraseraY: number
+  zonaTraseraAncho: number
+  zonaTraseraAlto: number
+  visible: boolean
+  orden: number
+  creadoEn: string
+}
+
+export async function obtenerMockupsPanel(): Promise<MockupPanel[]> {
+  comprobarConfiguracion()
+  const supabase = await crearClienteServidor()
+
+  const { data, error } = await supabase
+    .from('mockups')
+    .select(
+      `id, nombre, imagen_url, zona_x, zona_y, zona_ancho, zona_alto,
+       imagen_trasera_url, zona_trasera_x, zona_trasera_y,
+       zona_trasera_ancho, zona_trasera_alto, visible, orden, creado_en`
+    )
+    .order('orden')
+
+  if (error) throw new SinConexion(error)
+
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  return (data ?? []).map((m: any) => ({
+    id: m.id,
+    nombre: m.nombre,
+    imagenUrl: m.imagen_url,
+    zonaX: Number(m.zona_x),
+    zonaY: Number(m.zona_y),
+    zonaAncho: Number(m.zona_ancho),
+    zonaAlto: Number(m.zona_alto),
+    imagenTraseraUrl: m.imagen_trasera_url ?? null,
+    zonaTraseraX: Number(m.zona_trasera_x),
+    zonaTraseraY: Number(m.zona_trasera_y),
+    zonaTraseraAncho: Number(m.zona_trasera_ancho),
+    zonaTraseraAlto: Number(m.zona_trasera_alto),
+    visible: m.visible,
+    orden: m.orden,
+    creadoEn: m.creado_en,
+  }))
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+}
+
 export async function obtenerModelosPanel(): Promise<ModeloPanel[]> {
   comprobarConfiguracion()
   const supabase = await crearClienteServidor()

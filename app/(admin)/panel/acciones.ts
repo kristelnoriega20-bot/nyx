@@ -1331,6 +1331,165 @@ export async function guardarModelo3D(datos: FormData): Promise<void> {
   redirect(destino)
 }
 
+// ---------------------------------------------------------------------------
+// Mockups del estudio
+//
+// Un mockup es una foto de producto mas el recuadro donde se imprime. La foto
+// sube del navegador al bucket igual que las de catalogo; aqui solo llega su
+// URL y los cuatro numeros del recuadro.
+// ---------------------------------------------------------------------------
+
+const BASE_MOCKUPS = '/panel/mockups'
+
+/**
+ * El recuadro que viene del formulario, dejado dentro de la foto.
+ *
+ * Se repite la cuenta que ya hace normalizarZona en el cliente, y no por
+ * desconfianza del editor visual: un FormData se puede mandar a mano, y la
+ * tabla tiene un CHECK que rechazaria la fila con un error de Postgres en
+ * crudo. Vale mas acotar aqui y guardar algo sensato.
+ */
+function zonaDe(datos: FormData, prefijo: string) {
+  const leer = (campo: string, porDefecto: number) => {
+    const valor = numero(datos, prefijo + campo)
+    return valor === null ? porDefecto : valor
+  }
+
+  const acotar = (valor: number, min: number, max: number) =>
+    Math.min(max, Math.max(min, valor))
+
+  // Primero el tamano y luego la posicion, nunca al reves: acotando la
+  // posicion primero, un recuadro que empieza en 90 y mide 40 se quedaria en
+  // 90 y se saldria igual.
+  const ancho = acotar(leer('ancho', 40), 4, 100)
+  const alto = acotar(leer('alto', 40), 4, 100)
+
+  return {
+    ancho,
+    alto,
+    x: acotar(leer('x', 30), 0, 100 - ancho),
+    y: acotar(leer('y', 28), 0, 100 - alto),
+  }
+}
+
+export async function crearMockup(datos: FormData): Promise<void> {
+  const nombre = texto(datos, 'nombre')
+  const imagenUrl = texto(datos, 'imagen_url')
+
+  if (!nombre || !imagenUrl) {
+    redirect(
+      conError(
+        BASE_MOCKUPS,
+        new Error('A name and a photo are both needed.'),
+        'mockup sin nombre o sin foto'
+      )
+    )
+  }
+
+  let destino: string
+  try {
+    const supabase = await crearClienteServidor()
+    const { error } = await supabase.from('mockups').insert({ nombre, imagen_url: imagenUrl })
+    if (error) throw error
+
+    revalidatePath(soloRuta(BASE_MOCKUPS))
+    revalidatePath('/[idioma]/estudio', 'page')
+    destino = conAviso(BASE_MOCKUPS, 'Mockup added. Now mark where it prints.')
+  } catch (error) {
+    destino = conError(BASE_MOCKUPS, error, 'no se pudo crear el mockup')
+  }
+
+  redirect(destino)
+}
+
+export async function guardarMockup(datos: FormData): Promise<void> {
+  const id = texto(datos, 'id')
+  if (!id) redirect(conError(BASE_MOCKUPS, new Error('The mockup is missing.'), 'mockup sin id'))
+
+  const nombre = texto(datos, 'nombre')
+  const frontal = zonaDe(datos, 'zona_')
+  const trasera = zonaDe(datos, 'zona_trasera_')
+
+  // Vacio quiere decir «sin reverso», y hay que guardarlo como null y no como
+  // cadena vacia: el estudio decide si enseña las pestañas de cara mirando si
+  // este campo es null, y una cadena vacia pasaria por una foto.
+  const traseraUrl = texto(datos, 'imagen_trasera_url') || null
+
+  let destino: string
+  try {
+    const supabase = await crearClienteServidor()
+    const { error } = await supabase
+      .from('mockups')
+      .update({
+        ...(nombre ? { nombre } : {}),
+        zona_x: frontal.x,
+        zona_y: frontal.y,
+        zona_ancho: frontal.ancho,
+        zona_alto: frontal.alto,
+        imagen_trasera_url: traseraUrl,
+        zona_trasera_x: trasera.x,
+        zona_trasera_y: trasera.y,
+        zona_trasera_ancho: trasera.ancho,
+        zona_trasera_alto: trasera.alto,
+      })
+      .eq('id', id)
+
+    if (error) throw error
+
+    revalidatePath(soloRuta(BASE_MOCKUPS))
+    revalidatePath('/[idioma]/estudio', 'page')
+    destino = conAviso(BASE_MOCKUPS, 'Mockup saved')
+  } catch (error) {
+    destino = conError(BASE_MOCKUPS, error, 'no se pudo guardar el mockup')
+  }
+
+  redirect(destino)
+}
+
+export async function alternarVisibilidadMockup(datos: FormData): Promise<void> {
+  const id = texto(datos, 'id')
+  const visible = texto(datos, 'visible') === 'true'
+
+  let destino: string
+  try {
+    const supabase = await crearClienteServidor()
+    const { error } = await supabase.from('mockups').update({ visible }).eq('id', id)
+    if (error) throw error
+
+    revalidatePath(soloRuta(BASE_MOCKUPS))
+    revalidatePath('/[idioma]/estudio', 'page')
+    destino = conAviso(BASE_MOCKUPS, visible ? 'Mockup visible' : 'Mockup hidden')
+  } catch (error) {
+    destino = conError(BASE_MOCKUPS, error, 'no se pudo cambiar la visibilidad del mockup')
+  }
+
+  redirect(destino)
+}
+
+export async function eliminarMockup(datos: FormData): Promise<void> {
+  const id = texto(datos, 'id')
+  if (!id) redirect(conError(BASE_MOCKUPS, new Error('The mockup is missing.'), 'mockup sin id'))
+
+  let destino: string
+  try {
+    const supabase = await crearClienteServidor()
+
+    // La foto del bucket se queda, igual que con los .glb: un diseno ya
+    // guardado puede seguir apuntando a ella, y dejar huerfana una imagen
+    // cuesta menos que romper un pedido.
+    const { error } = await supabase.from('mockups').delete().eq('id', id)
+    if (error) throw error
+
+    revalidatePath(soloRuta(BASE_MOCKUPS))
+    revalidatePath('/[idioma]/estudio', 'page')
+    destino = conAviso(BASE_MOCKUPS, 'Mockup deleted')
+  } catch (error) {
+    destino = conError(BASE_MOCKUPS, error, 'no se pudo eliminar el mockup')
+  }
+
+  redirect(destino)
+}
+
 export async function alternarVisibilidadModelo(datos: FormData): Promise<void> {
   const base = '/panel/modelos'
   const id = texto(datos, 'id')

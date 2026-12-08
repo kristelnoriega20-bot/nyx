@@ -31,7 +31,10 @@ import {
 import { COLORES, FUENTES, POSICIONES } from '@/lib/estudio/preajustes'
 import { textos } from '@/lib/textos'
 import type { Idioma } from '@/lib/i18n'
+import type { Mockup } from '@/lib/estudio/mockups'
+import { tieneTrasera } from '@/lib/estudio/mockups'
 import Visor from './Visor'
+import LienzoMockup from './LienzoMockup'
 import e from './Estudio.module.css'
 
 /**
@@ -93,6 +96,15 @@ function FlechaDeshacer({ invertida = false }: { invertida?: boolean }) {
 
 interface Props {
   modelos: Modelo3D[]
+  /**
+   * Las fotos de producto sobre las que tambien se puede disenar.
+   *
+   * Lista aparte y no mezclada con los modelos porque son dos cosas
+   * distintas de verdad: una se gira y se le pone color, y la otra no. Se
+   * juntan solo para el desplegable, que es donde el cliente si las ve
+   * como lo mismo: «el producto que estoy personalizando».
+   */
+  mockups: Mockup[]
   disenoInicial?: DisenoEstudio
   /** Token del diseño que se está retomando, si venía en la URL. */
   tokenInicial?: string
@@ -108,10 +120,22 @@ interface Props {
   idioma: Idioma
 }
 
-export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }: Props) {
+export default function Estudio({
+  modelos,
+  mockups,
+  disenoInicial,
+  tokenInicial,
+  idioma,
+}: Props) {
   const t = textos(idioma)
   const [historial, setHistorial] = useState<Historial<DisenoEstudio>>(() =>
-    iniciar(disenoInicial ?? disenoVacio(modelos[0]?.id ?? null))
+    // ARRANCA EN EL PRIMER MOCKUP SI LO HAY, y no en la prenda 3D.
+    //
+    // Los modelos 3D son hoy una camisa de prueba; los mockups son fotos de
+    // productos que NYX vende de verdad. Abrir en la camisa de prueba
+    // teniendo fotos reales cargadas haria pensar que las fotos no estan.
+    // El 3D sigue a un clic, en el desplegable de producto.
+    iniciar(disenoInicial ?? disenoVacio(modelos[0]?.id ?? null, mockups[0]?.id ?? null))
   )
   const [vista, setVista] = useState<Vista>('frontal')
   const [seleccionado, setSeleccionado] = useState<string | null>(null)
@@ -142,10 +166,61 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
 
   const logoActivo = diseno.logos.find((l) => l.id === seleccionado) ?? null
 
+  /**
+   * El mockup manda sobre el modelo.
+   *
+   * Si el documento trae un mockupId que existe, se esta disenando sobre la
+   * foto y da igual lo que diga modeloId: se conserva para que volver al 3D
+   * devuelva la prenda que se estaba mirando antes, no la primera de la lista.
+   *
+   * Un mockupId que ya no existe -NYX borro esa foto del panel- cae a null y
+   * el estudio sigue en 3D, en vez de quedarse con un lienzo en blanco.
+   */
+  const mockup = useMemo(
+    () => (diseno.mockupId ? (mockups.find((m) => m.id === diseno.mockupId) ?? null) : null),
+    [mockups, diseno.mockupId]
+  )
+
   const modelo = useMemo(
     () => modelos.find((m) => m.id === diseno.modeloId) ?? modelos[0] ?? null,
     [modelos, diseno.modeloId]
   )
+
+  /**
+   * Todo lo que se puede personalizar, en una sola lista.
+   *
+   * La clave lleva delante de que tipo es porque un modelo y un mockup pueden
+   * tener el mismo id -son tablas distintas- y el desplegable devuelve texto:
+   * sin el prefijo habria que buscar en las dos listas y confiar en que no
+   * coincidan.
+   */
+  const opciones = useMemo(
+    () => [
+      ...mockups.map((m) => ({ clave: 'mockup:' + m.id, nombre: m.nombre })),
+      ...modelos.map((m) => ({ clave: 'modelo:' + m.id, nombre: m.nombre })),
+    ],
+    [mockups, modelos]
+  )
+
+  const claveActual = mockup ? 'mockup:' + mockup.id : modelo ? 'modelo:' + modelo.id : ''
+
+  const elegirProducto = (clave: string) => {
+    const [tipo, id] = [clave.slice(0, clave.indexOf(':')), clave.slice(clave.indexOf(':') + 1)]
+
+    if (tipo === 'mockup') {
+      const elegido = mockups.find((m) => m.id === id)
+      // Al pasar a una foto sin reverso, la cara vuelve al frente: si no, el
+      // cliente se queda mirando un lienzo en el que su logo no esta.
+      if (elegido && !tieneTrasera(elegido)) setVista('frontal')
+      editar({ ...diseno, mockupId: id })
+      return
+    }
+
+    editar({ ...diseno, modeloId: id, mockupId: null })
+  }
+
+  /** Las pestanas de cara solo sirven si hay dos caras que mirar. */
+  const hayDosCaras = !mockup || tieneTrasera(mockup)
 
   // --- Operaciones sobre el diseño -----------------------------------------
 
@@ -380,7 +455,9 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
     }
     const enlace = document.createElement('a')
     enlace.href = png
-    enlace.download = 'nyx-diseno-4-vistas.png'
+    // Un mockup no exporta cuatro vistas sino el producto tal cual, asi
+    // que llamarlo «4-vistas» mentiria sobre lo que hay dentro.
+    enlace.download = mockup ? 'nyx-mockup.png' : 'nyx-diseno-4-vistas.png'
     enlace.click()
   }
 
@@ -394,7 +471,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
             {t.estudio.antetitulo}
           </span>
           <h1 className={e.titulo}>{t.estudio.titulo}</h1>
-          <p className={e.pista}>{t.estudio.intro}</p>
+          <p className={e.pista}>{mockup ? t.estudio.introMockup : t.estudio.intro}</p>
         </div>
 
         <div className={e.barra}>
@@ -419,7 +496,7 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
             <FlechaDeshacer invertida />
           </button>
           <button type="button" className={e.botonTenue} onClick={exportar}>
-            {t.estudio.exportar}
+            {mockup ? t.estudio.exportarMockup : t.estudio.exportar}
           </button>
           <button
             type="button"
@@ -468,13 +545,15 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
           que es cuando hace falta verla. */}
       <div className={e.guia}>
         <span className={e.guiaPaso}>
-          <span className={e.guiaNumero}>1</span> {t.estudio.paso1}
+          <span className={e.guiaNumero}>1</span>{' '}
+          {mockup ? t.estudio.paso1Mockup : t.estudio.paso1}
         </span>
         <span className={e.guiaPaso}>
           <span className={e.guiaNumero}>2</span> {t.estudio.paso2}
         </span>
         <span className={e.guiaPaso}>
-          <span className={e.guiaNumero}>3</span> {t.estudio.paso3}
+          <span className={e.guiaNumero}>3</span>{' '}
+          {mockup ? t.estudio.paso3Mockup : t.estudio.paso3}
         </span>
       </div>
 
@@ -492,32 +571,55 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
 
             {/* Se rotulan porque sin la palabra "cara" estos dos botones se
                 confunden con elegir un color por delante y otro por detras.
-                Lo que cambian es el lado sobre el que se colocan los logos. */}
-            <span
-              style={{
-                font: '400 11px/1 var(--fuente-sans), sans-serif',
-                color: 'var(--gris-suave)',
-                marginRight: 2,
-              }}
-            >
-              {t.estudio.lado}
-            </span>
+                Lo que cambian es el lado sobre el que se colocan los logos.
 
-            {VISTAS.map((v) => (
-              <button
-                key={v}
-                type="button"
-                className={e.pestana}
-                data-activa={vista === v}
-                onClick={() => setVista(v)}
-              >
-                {t.estudio.vistas[v]}
-              </button>
-            ))}
+                Y desaparecen sobre una foto sin reverso: una taza no tiene
+                espalda, y una pestana que lleva a un lienzo donde no se
+                puede poner nada se lee como que el estudio esta roto. */}
+            {hayDosCaras && (
+              <>
+                <span
+                  style={{
+                    font: '400 11px/1 var(--fuente-sans), sans-serif',
+                    color: 'var(--gris-suave)',
+                    marginRight: 2,
+                  }}
+                >
+                  {t.estudio.lado}
+                </span>
+
+                {VISTAS.map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    className={e.pestana}
+                    data-activa={vista === v}
+                    onClick={() => setVista(v)}
+                  >
+                    {t.estudio.vistas[v]}
+                  </button>
+                ))}
+              </>
+            )}
           </div>
 
           <div className={`${e.lienzo} ${e.lienzoCompacto}`}>
-              {modelo ? (
+              {/* Sobre una foto no hay nada que girar ni que iluminar, asi
+                  que tampoco hace falta cargar three: el mockup se pinta en
+                  un canvas normal y el megabyte del visor 3D no entra. */}
+              {mockup ? (
+                <LienzoMockup
+                  mockup={mockup}
+                  diseno={diseno}
+                  vista={vista}
+                  alPoderCapturar={(f) => {
+                    capturarRef.current = f
+                  }}
+                  alAgarrarCapa={agarrarCapa}
+                  alMoverCapa={moverCapa}
+                  alSoltarCapa={soltarCapa}
+                />
+              ) : modelo ? (
                 <Visor
                   modelo={modelo}
                   diseno={diseno}
@@ -547,60 +649,85 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
               )}
           </div>
 
+          {/* Debajo del lienzo y no dentro: dentro le quitaria altura a lo
+              unico que conviene tener siempre delante en el movil. */}
+          {mockup && (
+            <p className={`${e.notaArrastre} ${e.notaLienzo}`}>{t.estudio.notaMockup}</p>
+          )}
+
         </div>
 
         <div className={e.panel}>
           {aviso && <div className={e.aviso}>{aviso}</div>}
 
-          {/* ---------------------------------------------------- Prenda */}
-          <div className={e.bloque}>
-            <div className={e.tituloBloque}>{t.estudio.colorPrenda}</div>
-            <p className={e.notaBloque}>{t.estudio.notaColor}</p>
+          {/* -------------------------------------------------- Producto */}
+          {/* EL SELECTOR SALE AQUI ARRIBA Y YA NO DENTRO DEL COLOR.
 
-            {modelos.length > 1 && (
+              Estaba metido en el bloque "Color de la prenda" y solo aparecia
+              si habia mas de un modelo 3D, de modo que con una camiseta y
+              cuatro fotos de producto seguia sin salir y no habia manera de
+              llegar a las fotos. Ahora cuenta las dos listas juntas, que es
+              como lo ve el cliente: cosas que puede personalizar. */}
+          {opciones.length > 1 && (
+            <div className={e.bloque}>
+              <div className={e.tituloBloque}>{t.estudio.producto}</div>
+              <p className={e.notaBloque}>{t.estudio.notaProducto}</p>
+
               <div className={e.fila}>
-                <span className={e.etiqueta}>{t.estudio.modelo}</span>
+                <span className={e.etiqueta}>{t.estudio.elegirProducto}</span>
                 <select
                   className={e.campoTexto}
-                  value={diseno.modeloId ?? ''}
-                  onChange={(ev) => editar({ ...diseno, modeloId: ev.target.value })}
+                  value={claveActual}
+                  onChange={(ev) => elegirProducto(ev.target.value)}
                 >
-                  {modelos.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.nombre}
+                  {opciones.map((o) => (
+                    <option key={o.clave} value={o.clave}>
+                      {o.nombre}
                     </option>
                   ))}
                 </select>
               </div>
-            )}
-
-            <div className={e.fila}>
-              <span className={e.etiqueta}>{t.estudio.color}</span>
-              <input
-                className={e.color}
-                type="color"
-                value={diseno.color}
-                onChange={(ev) => cambiarColor(ev.target.value)}
-                aria-label={t.estudio.colorPrenda}
-              />
-              <span className={e.valor}>{diseno.color}</span>
             </div>
+          )}
 
-            <div className={e.paleta}>
-              {COLORES.map((c) => (
-                <button
-                  key={c.hex}
-                  type="button"
-                  className={e.muestra}
-                  style={{ background: c.hex }}
-                  data-activa={diseno.color.toUpperCase() === c.hex}
-                  onClick={() => cambiarColor(c.hex)}
-                  title={t.estudio.colores[c.hex] ?? c.nombre}
-                  aria-label={`${t.estudio.color} ${t.estudio.colores[c.hex] ?? c.nombre}`}
+          {/* ---------------------------------------------------- Prenda */}
+          {/* El color solo existe en el 3D. Sobre una foto, el producto ES la
+              foto: el color se pintaria DEBAJO del diseno y encima de nada,
+              asi que no cambiaria ni un pixel de lo que se ve. Un selector
+              que no hace nada es peor que no tenerlo. */}
+          {!mockup && (
+            <div className={e.bloque}>
+              <div className={e.tituloBloque}>{t.estudio.colorPrenda}</div>
+              <p className={e.notaBloque}>{t.estudio.notaColor}</p>
+
+              <div className={e.fila}>
+                <span className={e.etiqueta}>{t.estudio.color}</span>
+                <input
+                  className={e.color}
+                  type="color"
+                  value={diseno.color}
+                  onChange={(ev) => cambiarColor(ev.target.value)}
+                  aria-label={t.estudio.colorPrenda}
                 />
-              ))}
+                <span className={e.valor}>{diseno.color}</span>
+              </div>
+
+              <div className={e.paleta}>
+                {COLORES.map((c) => (
+                  <button
+                    key={c.hex}
+                    type="button"
+                    className={e.muestra}
+                    style={{ background: c.hex }}
+                    data-activa={diseno.color.toUpperCase() === c.hex}
+                    onClick={() => cambiarColor(c.hex)}
+                    title={t.estudio.colores[c.hex] ?? c.nombre}
+                    aria-label={`${t.estudio.color} ${t.estudio.colores[c.hex] ?? c.nombre}`}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* ------------------------------------------------------ Logos */}
           <div className={e.bloque}>
@@ -1070,8 +1197,14 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
               se reconozcan las mallas, que no se sustituyan los materiales o
               que las UVs se disparen — y cada causa se arregla en un sitio
               distinto. Pedirle a alguien que abra las herramientas de
-              desarrollo para averiguarlo no funciona. */}
-          <div className={e.diagnostico}>
+              desarrollo para averiguarlo no funciona.
+
+              Sobre un mockup no sale: habla de mallas, de UVs y de un
+              atlas que ahi no existen, y lo que enseñaria son los datos
+              del ultimo modelo 3D que se miro. Un diagnostico que no es
+              de lo que tienes delante desorienta mas que ayuda. */}
+          {!mockup && (
+            <div className={e.diagnostico}>
               {diagnostico.error ? (
                 <span className={e.diagnosticoMal}>
                   {t.estudio.diagNoCarga} {diagnostico.error}
@@ -1113,7 +1246,8 @@ export default function Estudio({ modelos, disenoInicial, tokenInicial, idioma }
                   {diagnostico.atlas && <span>{diagnostico.atlas}</span>}
                 </>
               )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
