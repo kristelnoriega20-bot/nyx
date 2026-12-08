@@ -15,6 +15,7 @@ import {
 import {
   disenoVacio,
   VISTAS,
+  type Alineacion,
   type CapaLogo,
   type CapaTexto,
   type DisenoEstudio,
@@ -29,13 +30,37 @@ import {
   subirVistaPrevia,
 } from '@/lib/estudio/subir'
 import { COLORES, FUENTES, POSICIONES } from '@/lib/estudio/preajustes'
+import {
+  areaDe,
+  buscarProductoCatalogo,
+  caraCatalogo,
+  CATALOGO,
+  miniaturaCatalogo,
+  mockupDeCatalogo,
+} from '@/lib/estudio/catalogo'
+import { tieneTrasera, type Mockup, type ZonaImpresion } from '@/lib/estudio/mockups'
 import { textos } from '@/lib/textos'
 import type { Idioma } from '@/lib/i18n'
-import type { Mockup } from '@/lib/estudio/mockups'
-import { tieneTrasera } from '@/lib/estudio/mockups'
 import Visor from './Visor'
-import LienzoMockup from './LienzoMockup'
+import LienzoProducto from './LienzoProducto'
+import Icono, { type NombreIcono } from './Iconos'
 import e from './Estudio.module.css'
+
+/**
+ * El estudio de diseño.
+ *
+ * Tres columnas, como cualquier editor: a la izquierda las herramientas, en
+ * medio el producto y a la derecha las propiedades de lo que esté
+ * seleccionado. Arriba, la galería de productos.
+ *
+ * LO QUE DECIDE SOBRE QUÉ SE ESTÁ DISEÑANDO
+ *
+ * El documento puede traer cuatro orígenes y mandan en este orden: la foto que
+ * ha subido el cliente, un producto del catálogo, una foto que ha subido NYX
+ * desde el panel, y por último un modelo 3D. Los cuatro —menos el 3D— llegan
+ * al lienzo convertidos en el mismo `Mockup`, así que aquí abajo no hay cuatro
+ * caminos sino dos: plano y 3D.
+ */
 
 /**
  * Colores de tinta habituales.
@@ -51,6 +76,18 @@ const TINTAS = [
 
 /** Donde el navegador recuerda el diseño entre visitas. */
 const CLAVE_TOKEN = 'nyx-diseno'
+
+/** Lo que tarda en guardarse solo tras el último cambio, en milisegundos. */
+const ESPERA_AUTOGUARDADO = 2500
+
+type Herramienta = 'producto' | 'logos' | 'texto' | 'capas'
+
+const HERRAMIENTAS: { id: Herramienta; icono: NombreIcono }[] = [
+  { id: 'producto', icono: 'producto' },
+  { id: 'logos', icono: 'logo' },
+  { id: 'texto', icono: 'texto' },
+  { id: 'capas', icono: 'capas' },
+]
 
 /**
  * ¿El color de la prenda es claro?
@@ -73,50 +110,22 @@ function esClaro(hex: string): boolean {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.55
 }
 
-/** Flechas curvas de deshacer y rehacer. */
-function FlechaDeshacer({ invertida = false }: { invertida?: boolean }) {
-  return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      style={invertida ? { transform: 'scaleX(-1)' } : undefined}
-    >
-      <path d="M3 8h10a6 6 0 0 1 0 12H8" />
-      <polyline points="7 4 3 8 7 12" />
-    </svg>
-  )
+/** ¿Es un color hex de seis cifras? Decide si el campo manual se aplica. */
+function hexValido(valor: string): boolean {
+  return /^#[0-9a-fA-F]{6}$/.test(valor)
+}
+
+function acotar(valor: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, valor))
 }
 
 interface Props {
   modelos: Modelo3D[]
-  /**
-   * Las fotos de producto sobre las que tambien se puede disenar.
-   *
-   * Lista aparte y no mezclada con los modelos porque son dos cosas
-   * distintas de verdad: una se gira y se le pone color, y la otra no. Se
-   * juntan solo para el desplegable, que es donde el cliente si las ve
-   * como lo mismo: «el producto que estoy personalizando».
-   */
+  /** Las fotos de producto que ha subido NYX desde el panel. */
   mockups: Mockup[]
   disenoInicial?: DisenoEstudio
   /** Token del diseño que se está retomando, si venía en la URL. */
   tokenInicial?: string
-  /**
-   * EL IDIOMA, QUE ANTES NO LLEGABA AQUÍ.
-   *
-   * Esta pantalla tenía sus cuarenta cadenas escritas a pelo y mezcladas: la
-   * web inglesa enseñaba «Deshacer», «Frontal» y «Escribe aquí», y la
-   * española enseñaba «Save», «Garment color» y «Loading the model…». Pasaba
-   * desapercibido porque es una pantalla que se usa con el ratón y sin leer
-   * mucho, hasta que se mira de cerca.
-   */
   idioma: Idioma
 }
 
@@ -128,33 +137,58 @@ export default function Estudio({
   idioma,
 }: Props) {
   const t = textos(idioma)
+
   const [historial, setHistorial] = useState<Historial<DisenoEstudio>>(() =>
-    // ARRANCA EN EL PRIMER MOCKUP SI LO HAY, y no en la prenda 3D.
-    //
-    // Los modelos 3D son hoy una camisa de prueba; los mockups son fotos de
-    // productos que NYX vende de verdad. Abrir en la camisa de prueba
-    // teniendo fotos reales cargadas haria pensar que las fotos no estan.
-    // El 3D sigue a un clic, en el desplegable de producto.
-    iniciar(disenoInicial ?? disenoVacio(modelos[0]?.id ?? null, mockups[0]?.id ?? null))
+    iniciar(
+      disenoInicial ??
+        // Se abre en el primer producto del catálogo. Antes abría en el
+        // modelo 3D, que es una camiseta de prueba, y daba la impresión de
+        // que el estudio solo sabía hacer camisetas.
+        disenoVacio({
+          catalogoId: CATALOGO[0].id,
+          color: CATALOGO[0].colorSugerido,
+          modeloId: modelos[0]?.id ?? null,
+        })
+    )
   )
+
   const [vista, setVista] = useState<Vista>('frontal')
   const [seleccionado, setSeleccionado] = useState<string | null>(null)
+  const [herramienta, setHerramienta] = useState<Herramienta>('producto')
+  const [panelAbierto, setPanelAbierto] = useState(false)
   const [aviso, setAviso] = useState('')
   const [subiendo, setSubiendo] = useState(false)
   const [token, setToken] = useState<string | null>(tokenInicial ?? null)
   const [guardando, setGuardando] = useState(false)
   const [guardadoEn, setGuardadoEn] = useState<Date | null>(tokenInicial ? new Date() : null)
   const [diagnostico, setDiagnostico] = useState<DiagnosticoVisor>({})
-
-  const alDiagnosticar = useCallback((d: DiagnosticoVisor) => {
-    setDiagnostico((previo) => ({ ...previo, ...d }))
-  }, [])
+  const [zoom, setZoom] = useState(1)
+  const [ajustandoArea, setAjustandoArea] = useState(false)
+  const [arrastrandoArchivo, setArrastrandoArchivo] = useState(false)
+  const [desborda, setDesborda] = useState(false)
 
   const router = useRouter()
   const capturarRef = useRef<(() => string | null) | null>(null)
   const entradaLogo = useRef<HTMLInputElement>(null)
+  const entradaMockup = useRef<HTMLInputElement>(null)
+  const escenarioRef = useRef<HTMLDivElement>(null)
 
   const diseno = historial.presente
+
+  /**
+   * El diseño de AHORA, para las devoluciones de llamada del lienzo.
+   *
+   * Durante un arrastre llegan varios avisos entre dos renderizados, y una
+   * función creada con `useCallback` ve el diseño del renderizado en el que
+   * nació. Para editar basta con partir del presente del historial; esto hace
+   * falta solo para LEER el tamaño de partida al empezar a escalar.
+   */
+  const disenoRef = useRef(diseno)
+  disenoRef.current = diseno
+
+  const alDiagnosticar = useCallback((d: DiagnosticoVisor) => {
+    setDiagnostico((previo) => ({ ...previo, ...d }))
+  }, [])
 
   /**
    * Único punto por el que pasa cualquier edición. Si alguna ruta escribiera el
@@ -164,19 +198,14 @@ export default function Estudio({
     setHistorial((h) => aplicar(h, siguiente, fusionar))
   }, [])
 
-  const logoActivo = diseno.logos.find((l) => l.id === seleccionado) ?? null
+  // --- Qué producto hay delante --------------------------------------------
 
-  /**
-   * El mockup manda sobre el modelo.
-   *
-   * Si el documento trae un mockupId que existe, se esta disenando sobre la
-   * foto y da igual lo que diga modeloId: se conserva para que volver al 3D
-   * devuelva la prenda que se estaba mirando antes, no la primera de la lista.
-   *
-   * Un mockupId que ya no existe -NYX borro esa foto del panel- cae a null y
-   * el estudio sigue en 3D, en vez de quedarse con un lienzo en blanco.
-   */
-  const mockup = useMemo(
+  const productoCat = useMemo(
+    () => buscarProductoCatalogo(diseno.catalogoId),
+    [diseno.catalogoId]
+  )
+
+  const mockupNyx = useMemo(
     () => (diseno.mockupId ? (mockups.find((m) => m.id === diseno.mockupId) ?? null) : null),
     [mockups, diseno.mockupId]
   )
@@ -187,44 +216,83 @@ export default function Estudio({
   )
 
   /**
-   * Todo lo que se puede personalizar, en una sola lista.
+   * El producto, ya convertido en algo que el lienzo sepa pintar.
    *
-   * La clave lleva delante de que tipo es porque un modelo y un mockup pueden
-   * tener el mismo id -son tablas distintas- y el desplegable devuelve texto:
-   * sin el prefijo habria que buscar en las dos listas y confiar en que no
-   * coincidan.
+   * Un `catalogoId` o un `mockupId` que ya no existen —NYX borró esa foto del
+   * panel, o se renombró un producto— caen a null y el estudio sigue hacia
+   * abajo en la lista en vez de quedarse con un lienzo en blanco.
    */
-  const opciones = useMemo(
-    () => [
-      ...mockups.map((m) => ({ clave: 'mockup:' + m.id, nombre: m.nombre })),
-      ...modelos.map((m) => ({ clave: 'modelo:' + m.id, nombre: m.nombre })),
-    ],
-    [mockups, modelos]
+  const mockup: Mockup | null = useMemo(() => {
+    if (diseno.propio) {
+      return {
+        id: 'propio',
+        nombre: diseno.propio.nombre,
+        frontal: { imagenUrl: diseno.propio.imagenUrl, zona: diseno.propio.zona },
+        trasera: null,
+      }
+    }
+    if (productoCat) return mockupDeCatalogo(productoCat, diseno.color, diseno.areaId)
+    return mockupNyx
+  }, [diseno.propio, diseno.color, diseno.areaId, productoCat, mockupNyx])
+
+  /** Las áreas de impresión de la cara que se está mirando. */
+  const areas = useMemo(
+    () => (productoCat ? caraCatalogo(productoCat, vista).areas : []),
+    [productoCat, vista]
   )
 
-  const claveActual = mockup ? 'mockup:' + mockup.id : modelo ? 'modelo:' + modelo.id : ''
+  const areaActual = useMemo(
+    () => (productoCat ? areaDe(caraCatalogo(productoCat, vista), diseno.areaId) : null),
+    [productoCat, vista, diseno.areaId]
+  )
 
-  const elegirProducto = (clave: string) => {
-    const [tipo, id] = [clave.slice(0, clave.indexOf(':')), clave.slice(clave.indexOf(':') + 1)]
+  /** Las pestañas de cara solo sirven si hay dos caras que mirar. */
+  const hayDosCaras = mockup ? tieneTrasera(mockup) : true
 
-    if (tipo === 'mockup') {
-      const elegido = mockups.find((m) => m.id === id)
-      // Al pasar a una foto sin reverso, la cara vuelve al frente: si no, el
-      // cliente se queda mirando un lienzo en el que su logo no esta.
-      if (elegido && !tieneTrasera(elegido)) setVista('frontal')
-      editar({ ...diseno, mockupId: id })
-      return
-    }
+  /** El color solo se puede cambiar donde pinta algo. */
+  const hayColor = Boolean((productoCat && productoCat.recolorable) || (!mockup && modelo))
 
-    editar({ ...diseno, modeloId: id, mockupId: null })
+  // Al cambiar a un producto sin reverso, la cara vuelve al frente: si no, el
+  // cliente se queda mirando un lienzo en el que su logo no está.
+  useEffect(() => {
+    if (!hayDosCaras && vista !== 'frontal') setVista('frontal')
+  }, [hayDosCaras, vista])
+
+  // --- Elegir producto ------------------------------------------------------
+
+  const elegirCatalogo = (id: string) => {
+    const p = buscarProductoCatalogo(id)
+    editar({
+      ...diseno,
+      catalogoId: id,
+      // El área vuelve a la principal del producto nuevo: la del anterior
+      // puede no existir aquí, y heredarla dejaría el logo en un sitio que
+      // el cliente no eligió.
+      areaId: null,
+      mockupId: null,
+      propio: null,
+      color: p && !p.recolorable ? p.colorSugerido : diseno.color,
+    })
   }
 
-  /** Las pestanas de cara solo sirven si hay dos caras que mirar. */
-  const hayDosCaras = !mockup || tieneTrasera(mockup)
+  const elegirMockupNyx = (id: string) =>
+    editar({ ...diseno, mockupId: id, catalogoId: null, areaId: null, propio: null })
+
+  const elegirModelo = (id: string) =>
+    editar({ ...diseno, modeloId: id, catalogoId: null, mockupId: null, areaId: null, propio: null })
+
+  const quitarPropio = () => {
+    setAjustandoArea(false)
+    editar({ ...diseno, propio: null, catalogoId: CATALOGO[0].id, areaId: null })
+  }
+
+  const cambiarArea = (zona: ZonaImpresion) => {
+    if (!diseno.propio) return
+    editar({ ...diseno, propio: { ...diseno.propio, zona } }, true)
+  }
 
   // --- Operaciones sobre el diseño -----------------------------------------
 
-  /** El color es de la prenda entera, no de una cara. */
   const cambiarColor = (color: string) => editar({ ...diseno, color })
 
   const cambiarLogo = (id: string, patch: Partial<CapaLogo>, fusionar = false) =>
@@ -232,13 +300,6 @@ export default function Estudio({
       { ...diseno, logos: diseno.logos.map((l) => (l.id === id ? { ...l, ...patch } : l)) },
       fusionar
     )
-
-  const borrarLogo = (id: string) => {
-    editar({ ...diseno, logos: diseno.logos.filter((l) => l.id !== id) })
-    setSeleccionado(null)
-  }
-
-  const textoActivo = (diseno.textos ?? []).find((x) => x.id === seleccionado) ?? null
 
   const cambiarTexto = (id: string, patch: Partial<CapaTexto>, fusionar = false) =>
     editar(
@@ -249,6 +310,58 @@ export default function Estudio({
       fusionar
     )
 
+  const logoActivo = diseno.logos.find((l) => l.id === seleccionado) ?? null
+  const textoActivo = (diseno.textos ?? []).find((x) => x.id === seleccionado) ?? null
+  const haySeleccion = Boolean(logoActivo || textoActivo)
+
+  /** El z más alto del diseño; lo nuevo se apila encima de todo. */
+  const zMaximo = () =>
+    Math.max(
+      0,
+      ...diseno.logos.map((l) => l.z),
+      ...(diseno.textos ?? []).map((x) => x.z)
+    )
+
+  /** Logos y textos en una sola lista, de arriba abajo, como se ven. */
+  const capas = useMemo(
+    () =>
+      [
+        ...diseno.logos.map((l) => ({
+          id: l.id,
+          z: l.z,
+          vista: l.vista,
+          nombre: l.nombre,
+          miniatura: l.url,
+        })),
+        ...(diseno.textos ?? []).map((x) => ({
+          id: x.id,
+          z: x.z,
+          vista: x.vista,
+          nombre: x.texto.split('\n')[0] || t.estudio.texto,
+          miniatura: null,
+        })),
+      ].sort((a, b) => b.z - a.z),
+    [diseno.logos, diseno.textos, t]
+  )
+
+  const anadirLogo = (url: string, nombre: string) => {
+    const nuevo: CapaLogo = {
+      id: crypto.randomUUID(),
+      url,
+      nombre,
+      vista,
+      x: 50,
+      y: 50,
+      ancho: 45,
+      rotacion: 0,
+      opacidad: 1,
+      z: zMaximo() + 1,
+    }
+    editar({ ...diseno, logos: [...diseno.logos, nuevo] })
+    setSeleccionado(nuevo.id)
+    setHerramienta('logos')
+  }
+
   const anadirTexto = () => {
     const nuevo: CapaTexto = {
       id: crypto.randomUUID(),
@@ -257,32 +370,110 @@ export default function Estudio({
       vista,
       x: 50,
       y: 55,
-      tamano: 8,
-      // Negro o blanco segun el fondo, para que se vea desde el primer momento
+      tamano: 14,
+      // Negro o blanco según el fondo, para que se vea desde el primer momento
       // en vez de aparecer invisible sobre una prenda del mismo color.
       color: esClaro(diseno.color) ? '#0B0B0B' : '#FFFFFF',
       rotacion: 0,
       opacidad: 1,
-      z: diseno.logos.length + (diseno.textos ?? []).length,
+      z: zMaximo() + 1,
+      alineacion: 'centro',
     }
     editar({ ...diseno, textos: [...(diseno.textos ?? []), nuevo] })
     setSeleccionado(nuevo.id)
+    setHerramienta('texto')
   }
 
-  const borrarTexto = (id: string) => {
-    editar({ ...diseno, textos: (diseno.textos ?? []).filter((x) => x.id !== id) })
-    setSeleccionado(null)
+  const borrarCapa = (id: string) => {
+    editar({
+      ...diseno,
+      logos: diseno.logos.filter((l) => l.id !== id),
+      textos: (diseno.textos ?? []).filter((x) => x.id !== id),
+    })
+    if (seleccionado === id) setSeleccionado(null)
   }
 
-  // --- Arrastrar una capa sobre la prenda -----------------------------------
-  //
-  // Lo pidió NYX: colocar el logo moviéndolo con el ratón o con el dedo en vez
-  // de tocar los botones de posición. El visor sabe dónde se ha tocado la
-  // prenda; el diseño y su historial viven aquí, así que la edición es cosa de
-  // estas tres funciones.
+  /**
+   * Duplica la capa y deja la copia un poco desplazada.
+   *
+   * Desplazada a propósito: una copia exactamente encima del original parece
+   * que no ha pasado nada, y el cliente pulsa el botón otra vez.
+   */
+  const duplicarCapa = (id: string) => {
+    const z = zMaximo() + 1
+    const logo = diseno.logos.find((l) => l.id === id)
+
+    if (logo) {
+      const copia: CapaLogo = {
+        ...logo,
+        id: crypto.randomUUID(),
+        x: acotar(logo.x + 5, 0, 100),
+        y: acotar(logo.y + 5, 0, 100),
+        z,
+      }
+      editar({ ...diseno, logos: [...diseno.logos, copia] })
+      setSeleccionado(copia.id)
+      return
+    }
+
+    const capaTexto = (diseno.textos ?? []).find((x) => x.id === id)
+    if (!capaTexto) return
+
+    const copia: CapaTexto = {
+      ...capaTexto,
+      id: crypto.randomUUID(),
+      x: acotar(capaTexto.x + 5, 0, 100),
+      y: acotar(capaTexto.y + 5, 0, 100),
+      z,
+    }
+    editar({ ...diseno, textos: [...(diseno.textos ?? []), copia] })
+    setSeleccionado(copia.id)
+  }
+
+  /**
+   * Sube o baja una capa en el apilado.
+   *
+   * Se INTERCAMBIAN los dos z, no se renumera la lista entera: dos escrituras
+   * en vez de todas, y si dos capas compartían z el intercambio las separa en
+   * vez de dejarlas pegadas para siempre.
+   */
+  const moverEnPila = (id: string, direccion: 1 | -1) => {
+    // `capas` va de arriba abajo, así que «subir» es ir hacia el índice menor.
+    const i = capas.findIndex((c) => c.id === id)
+    const j = i + (direccion === 1 ? -1 : 1)
+    if (i < 0 || j < 0 || j >= capas.length) return
+
+    const zA = capas[i].z
+    const zB = capas[j].z
+    const nuevoZ = (capaId: string, z: number) =>
+      capaId === capas[i].id ? zB : capaId === capas[j].id ? zA : z
+
+    editar({
+      ...diseno,
+      logos: diseno.logos.map((l) => ({ ...l, z: nuevoZ(l.id, l.z) })),
+      textos: (diseno.textos ?? []).map((x) => ({ ...x, z: nuevoZ(x.id, x.z) })),
+    })
+  }
+
+  const centrar = (eje: 'x' | 'y') => {
+    if (logoActivo) cambiarLogo(logoActivo.id, { [eje]: 50 })
+    else if (textoActivo) cambiarTexto(textoActivo.id, { [eje]: 50 })
+  }
+
+  const seleccionarCapa = (id: string) => {
+    setSeleccionado(id)
+    const capa =
+      diseno.logos.find((l) => l.id === id) ?? (diseno.textos ?? []).find((x) => x.id === id)
+    if (capa) setVista(capa.vista)
+  }
+
+  // --- Gestos sobre el lienzo ----------------------------------------------
 
   /** ¿El próximo movimiento abre un paso nuevo en el historial? */
   const primerMovimiento = useRef(true)
+
+  /** El tamaño que tenía la capa al empezar a escalarla. */
+  const baseEscala = useRef<{ id: string; ancho: number; tamano: number } | null>(null)
 
   const agarrarCapa = useCallback(
     (id: string) => {
@@ -299,31 +490,83 @@ export default function Estudio({
     [diseno]
   )
 
-  const moverCapa = useCallback((id: string, x: number, y: number) => {
-    // El primer movimiento apila un paso y los siguientes lo sustituyen: así
-    // deshacer devuelve la capa de un golpe a donde estaba antes del arrastre,
-    // en vez de recorrerlo al revés treinta veces.
-    const fusionar = !primerMovimiento.current
-    primerMovimiento.current = false
+  /**
+   * Aplica un cambio a la capa que se está arrastrando.
+   *
+   * El primer movimiento apila un paso y los siguientes lo sustituyen: así
+   * deshacer devuelve la capa de un golpe a donde estaba antes del arrastre,
+   * en vez de recorrerlo al revés treinta veces.
+   *
+   * Se parte del presente del historial y no de `diseno`, que es el de este
+   * renderizado: durante un arrastre llegan varios movimientos entre dos
+   * renderizados y el segundo escribiría sobre una copia ya vieja.
+   */
+  const editarArrastrando = useCallback(
+    (id: string, logo: Partial<CapaLogo>, texto: Partial<CapaTexto>) => {
+      const fusionar = !primerMovimiento.current
+      primerMovimiento.current = false
 
-    // Se parte del presente del historial y no de `diseno`, que es el de este
-    // renderizado: durante un arrastre llegan varios movimientos entre dos
-    // renderizados y el segundo escribiría sobre una copia ya vieja.
-    setHistorial((h) =>
-      aplicar(
-        h,
-        {
-          ...h.presente,
-          logos: h.presente.logos.map((l) => (l.id === id ? { ...l, x, y } : l)),
-          textos: (h.presente.textos ?? []).map((c) => (c.id === id ? { ...c, x, y } : c)),
-        },
-        fusionar
+      setHistorial((h) =>
+        aplicar(
+          h,
+          {
+            ...h.presente,
+            logos: h.presente.logos.map((l) => (l.id === id ? { ...l, ...logo } : l)),
+            textos: (h.presente.textos ?? []).map((c) =>
+              c.id === id ? { ...c, ...texto } : c
+            ),
+          },
+          fusionar
+        )
       )
-    )
-  }, [])
+    },
+    []
+  )
+
+  const moverCapa = useCallback(
+    (id: string, x: number, y: number) => editarArrastrando(id, { x, y }, { x, y }),
+    [editarArrastrando]
+  )
+
+  /**
+   * Escalar llega como un FACTOR respecto al tamaño que tenía al agarrar, no
+   * como un tamaño nuevo.
+   *
+   * El lienzo sabe cuánto se ha movido el dedo, pero no si lo que tiene
+   * debajo es un logo —que se mide por el ancho— o un texto —que se mide por
+   * la altura de la letra—. Así que manda la proporción y aquí se decide
+   * sobre qué se aplica. El tamaño de partida se apunta en el primer aviso
+   * del gesto y no se vuelve a leer: tomándolo del diseño en cada movimiento,
+   * cada paso multiplicaría al anterior y el logo se dispararía.
+   */
+  const escalarCapa = useCallback(
+    (id: string, factor: number) => {
+      if (baseEscala.current?.id !== id) {
+        const d = disenoRef.current
+        const l = d.logos.find((c) => c.id === id)
+        const x = (d.textos ?? []).find((c) => c.id === id)
+        baseEscala.current = { id, ancho: l?.ancho ?? 25, tamano: x?.tamano ?? 10 }
+      }
+
+      const base = baseEscala.current
+
+      editarArrastrando(
+        id,
+        { ancho: acotar(base.ancho * factor, 2, 200) },
+        { tamano: acotar(base.tamano * factor, 2, 100) }
+      )
+    },
+    [editarArrastrando]
+  )
+
+  const rotarCapa = useCallback(
+    (id: string, rotacion: number) => editarArrastrando(id, { rotacion }, { rotacion }),
+    [editarArrastrando]
+  )
 
   const soltarCapa = useCallback(() => {
     primerMovimiento.current = true
+    baseEscala.current = null
   }, [])
 
   // --- Subida de imágenes ---------------------------------------------------
@@ -341,35 +584,42 @@ export default function Estudio({
       const imagen = await subirImagen(archivo)
       alSubir(imagen.url, imagen.nombre)
 
-      if (imagen.temporal) {
-        setAviso(
-          t.estudio.imagenTemporal
-        )
-      }
+      if (imagen.temporal) setAviso(t.estudio.imagenTemporal)
     } catch (error) {
-      setAviso(
-        error instanceof ErrorImagen ? error.message : t.estudio.errorImagen
-      )
+      setAviso(error instanceof ErrorImagen ? error.message : t.estudio.errorImagen)
     } finally {
       setSubiendo(false)
     }
   }
 
-  const anadirLogo = (url: string, nombre: string) => {
-    const nuevo: CapaLogo = {
-      id: crypto.randomUUID(),
-      url,
-      nombre,
-      vista,
-      x: 50,
-      y: 40,
-      ancho: 25,
-      rotacion: 0,
-      opacidad: 1,
-      z: diseno.logos.length,
-    }
-    editar({ ...diseno, logos: [...diseno.logos, nuevo] })
-    setSeleccionado(nuevo.id)
+  /**
+   * La foto del cliente pasa a ser el producto.
+   *
+   * El recuadro nace centrado y se abre el modo de ajuste: NYX no ha visto esa
+   * foto, así que no hay forma de adivinar dónde se imprime, y un recuadro en
+   * el sitio equivocado sin avisar sería peor que no ponerlo.
+   */
+  const usarMockupPropio = (imagenUrl: string, nombre: string) => {
+    editar({
+      ...diseno,
+      propio: { nombre, imagenUrl, zona: { x: 30, y: 28, ancho: 40, alto: 40 } },
+      catalogoId: null,
+      mockupId: null,
+      areaId: null,
+    })
+    setAjustandoArea(true)
+    setHerramienta('producto')
+    setPanelAbierto(true)
+  }
+
+  const soltarArchivo = (ev: React.DragEvent, comoMockup: boolean) => {
+    ev.preventDefault()
+    setArrastrandoArchivo(false)
+
+    const archivo = ev.dataTransfer.files?.[0]
+    if (!archivo) return
+
+    void conArchivo(archivo, comoMockup ? usarMockupPropio : anadirLogo)
   }
 
   // --- Guardar --------------------------------------------------------------
@@ -391,46 +641,78 @@ export default function Estudio({
     }
   }, [tokenInicial, router])
 
-  const guardar = useCallback(async (): Promise<string | null> => {
-    setGuardando(true)
-    setAviso('')
-
-    try {
-      // La miniatura solo existe si el cliente llegó a abrir la vista 3D. Si no,
-      // se guarda el diseño igual: es lo que importa.
-      const png = capturarRef.current?.() ?? null
-      const vistaPrevia = png ? await subirVistaPrevia(png) : null
-
-      const resultado = await guardarDisenoEstudio({
-        documento: diseno,
-        token,
-        modeloId: diseno.modeloId,
-        vistaPrevia,
-      })
-
-      if (!resultado.ok || !resultado.token) {
-        setAviso(resultado.mensaje ?? t.estudio.errorGuardar)
-        return null
-      }
-
-      setToken(resultado.token)
-      setGuardadoEn(new Date())
+  const guardar = useCallback(
+    async (conVistaPrevia = true): Promise<string | null> => {
+      setGuardando(true)
+      setAviso('')
 
       try {
-        window.localStorage.setItem(CLAVE_TOKEN, resultado.token)
-      } catch {
-        // Sin almacenamiento el diseño se guarda igual; solo no se recupera solo.
+        // La miniatura cuesta componer el producto entero a tamaño completo y
+        // subirlo. Al guardar a mano vale la pena; al guardar solo, cada dos
+        // segundos y medio, no: sería la operación más cara del estudio
+        // repetida sin que nadie la haya pedido.
+        const png = conVistaPrevia ? (capturarRef.current?.() ?? null) : null
+        const vistaPrevia = png ? await subirVistaPrevia(png) : null
+
+        const resultado = await guardarDisenoEstudio({
+          documento: diseno,
+          token,
+          modeloId: diseno.modeloId,
+          vistaPrevia,
+        })
+
+        if (!resultado.ok || !resultado.token) {
+          setAviso(resultado.mensaje ?? t.estudio.errorGuardar)
+          return null
+        }
+
+        setToken(resultado.token)
+        setGuardadoEn(new Date())
+
+        try {
+          window.localStorage.setItem(CLAVE_TOKEN, resultado.token)
+        } catch {
+          // Sin almacenamiento el diseño se guarda igual; solo no se recupera solo.
+        }
+
+        // replaceState y no router.replace: cambiar la URL no debe recargar la
+        // página ni perder lo que el cliente tiene en pantalla.
+        window.history.replaceState(
+          null,
+          '',
+          `/estudio?d=${encodeURIComponent(resultado.token)}`
+        )
+
+        return resultado.token
+      } finally {
+        setGuardando(false)
       }
+    },
+    [diseno, token, t]
+  )
 
-      // replaceState y no router.replace: cambiar la URL no debe recargar la
-      // página ni perder lo que el cliente tiene en pantalla.
-      window.history.replaceState(null, '', `/estudio?d=${encodeURIComponent(resultado.token)}`)
+  /**
+   * Guardado automático.
+   *
+   * Lo pidió el cliente, y resuelve el miedo que tiene cualquiera a pasar
+   * media hora colocando un logo y perderlo al cerrar sin querer. Espera a que
+   * pare la mano: guardar en cada movimiento del ratón sería una llamada por
+   * cuadro durante un arrastre.
+   *
+   * No se guarda el diseño en blanco con el que se abre: crearía un diseño
+   * vacío en la base por cada visita a la página, y le pondría a cada visitante
+   * un `?d=` que no lleva a nada suyo.
+   */
+  const disenoGuardable = diseno.logos.length > 0 || (diseno.textos ?? []).length > 0
 
-      return resultado.token
-    } finally {
-      setGuardando(false)
-    }
-  }, [diseno, token, t])
+  useEffect(() => {
+    if (!hayAlmacenamiento() || !disenoGuardable) return
+
+    const id = setTimeout(() => void guardar(false), ESPERA_AUTOGUARDADO)
+    return () => clearTimeout(id)
+    // `guardar` cambia con cada edición del diseño, que es justo cuando el
+    // temporizador tiene que reiniciarse.
+  }, [guardar, disenoGuardable])
 
   /** Guarda antes de ir al formulario: sin token, el pedido llegaría sin diseño. */
   const pedirCotizacion = async () => {
@@ -444,9 +726,24 @@ export default function Estudio({
     router.push(`/cotizar?diseno=${encodeURIComponent(guardado)}`)
   }
 
+  const reiniciar = () => {
+    if (!window.confirm(t.estudio.confirmarReinicio)) return
+
+    setSeleccionado(null)
+    setAjustandoArea(false)
+    editar(
+      disenoVacio({
+        catalogoId: diseno.catalogoId,
+        mockupId: diseno.mockupId,
+        modeloId: diseno.modeloId,
+        areaId: diseno.areaId,
+        color: diseno.color,
+      })
+    )
+  }
+
   // --- Exportar -------------------------------------------------------------
 
-  /** Descarga el compuesto de las cuatro vistas que arma el visor. */
   const exportar = () => {
     const png = capturarRef.current?.()
     if (!png) {
@@ -455,47 +752,73 @@ export default function Estudio({
     }
     const enlace = document.createElement('a')
     enlace.href = png
-    // Un mockup no exporta cuatro vistas sino el producto tal cual, asi
-    // que llamarlo «4-vistas» mentiria sobre lo que hay dentro.
     enlace.download = mockup ? 'nyx-mockup.png' : 'nyx-diseno-4-vistas.png'
     enlace.click()
   }
 
+  const pantallaCompleta = () => {
+    const caja = escenarioRef.current
+    if (!caja) return
+
+    if (document.fullscreenElement) void document.exitFullscreen()
+    else void caja.requestFullscreen?.()
+  }
+
   // --- Interfaz -------------------------------------------------------------
+
+  const nombreProducto = productoCat
+    ? (t.estudio.productos[productoCat.id] ?? productoCat.nombre)
+    : diseno.propio
+      ? diseno.propio.nombre
+      : mockupNyx
+        ? mockupNyx.nombre
+        : (modelo?.nombre ?? '')
 
   return (
     <div className={e.estudio}>
-      <div className={e.cabecera}>
+      {/* ------------------------------------------------------- Cabecera */}
+      <header className={e.cabecera}>
         <div>
-          <span className="antetitulo" style={{ color: 'var(--oro)' }}>
-            {t.estudio.antetitulo}
-          </span>
+          <span className={e.antetitulo}>{t.estudio.antetitulo}</span>
           <h1 className={e.titulo}>{t.estudio.titulo}</h1>
-          <p className={e.pista}>{mockup ? t.estudio.introMockup : t.estudio.intro}</p>
+          <p className={e.pista}>{t.estudio.intro}</p>
         </div>
 
         <div className={e.barra}>
-          <button
-            type="button"
-            className={e.botonIcono}
-            onClick={() => setHistorial(deshacer)}
-            disabled={!puedeDeshacer(historial)}
-            title={t.estudio.deshacer}
-            aria-label={t.estudio.deshacer}
-          >
-            <FlechaDeshacer />
-          </button>
-          <button
-            type="button"
-            className={e.botonIcono}
-            onClick={() => setHistorial(rehacer)}
-            disabled={!puedeRehacer(historial)}
-            title={t.estudio.rehacer}
-            aria-label={t.estudio.rehacer}
-          >
-            <FlechaDeshacer invertida />
-          </button>
+          <div className={e.grupoIconos}>
+            <button
+              type="button"
+              className={e.botonIcono}
+              onClick={() => setHistorial(deshacer)}
+              disabled={!puedeDeshacer(historial)}
+              title={t.estudio.deshacer}
+              aria-label={t.estudio.deshacer}
+            >
+              <Icono nombre="deshacer" />
+            </button>
+            <button
+              type="button"
+              className={e.botonIcono}
+              onClick={() => setHistorial(rehacer)}
+              disabled={!puedeRehacer(historial)}
+              title={t.estudio.rehacer}
+              aria-label={t.estudio.rehacer}
+            >
+              <Icono nombre="rehacer" />
+            </button>
+            <button
+              type="button"
+              className={e.botonIcono}
+              onClick={reiniciar}
+              title={t.estudio.reiniciar}
+              aria-label={t.estudio.reiniciar}
+            >
+              <Icono nombre="reiniciar" />
+            </button>
+          </div>
+
           <button type="button" className={e.botonTenue} onClick={exportar}>
+            <Icono nombre="descargar" />
             {mockup ? t.estudio.exportarMockup : t.estudio.exportar}
           </button>
           <button
@@ -504,6 +827,7 @@ export default function Estudio({
             onClick={() => void guardar()}
             disabled={guardando || !hayAlmacenamiento()}
           >
+            <Icono nombre="guardar" />
             {guardando ? t.estudio.guardando : t.estudio.guardar}
           </button>
           <button
@@ -512,82 +836,141 @@ export default function Estudio({
             onClick={() => void pedirCotizacion()}
             disabled={guardando}
           >
+            <Icono nombre="cotizar" />
             {guardando ? t.estudio.guardando : t.estudio.cotizar}
           </button>
         </div>
-      </div>
+      </header>
 
-      {guardadoEn && (
-        <p
-          style={{
-            maxWidth: 1500,
-            margin: '0 auto 14px',
-            font: '300 11px/1.6 var(--fuente-sans), sans-serif',
-            color: 'var(--gris-suave)',
-          }}
-        >
-          {t.estudio.guardadoA}{' '}
-          {/* La hora, en el reloj del idioma que se está leyendo: en español
-              iba en formato inglés, con el AM/PM pegado y el «at» delante. */}
-          {guardadoEn.toLocaleTimeString(idioma === 'es' ? 'es-US' : 'en-US', {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
-          . {t.estudio.guardadoNota}
-        </p>
-      )}
+      {aviso && <div className={e.aviso}>{aviso}</div>}
 
-      {/* La guía va aquí arriba y no dentro de la columna del lienzo. Estaba
-          dentro, y la columna es la que se queda fija al desplazar: con la
-          guía y el diagnóstico dentro, ese bloque medía más que la pantalla
-          del móvil, y un elemento fijo más alto que la ventana se desplaza
-          igual. La prenda se iba de la vista justo al bajar a los controles,
-          que es cuando hace falta verla. */}
-      <div className={e.guia}>
-        <span className={e.guiaPaso}>
-          <span className={e.guiaNumero}>1</span>{' '}
-          {mockup ? t.estudio.paso1Mockup : t.estudio.paso1}
-        </span>
-        <span className={e.guiaPaso}>
-          <span className={e.guiaNumero}>2</span> {t.estudio.paso2}
-        </span>
-        <span className={e.guiaPaso}>
-          <span className={e.guiaNumero}>3</span>{' '}
-          {mockup ? t.estudio.paso3Mockup : t.estudio.paso3}
-        </span>
-      </div>
+      {/* -------------------------------------------------------- Galería */}
+      <section className={e.galeria}>
+        <h2 className={e.tituloPaso}>
+          <span className={e.numeroPaso}>1</span>
+          {t.estudio.pasoProducto}
+        </h2>
 
-      <div className={e.cuerpo}>
-        {/* Solo las pestañas y el lienzo. Todo lo que se añada aquí dentro
-            resta altura a lo que queda fijo en el móvil. */}
-        <div className={e.columnaLienzo}>
-          <div className={e.pestanas}>
-            {/* Ya no hay pestañas: el estudio es siempre la vista 3D. El
-                lienzo 2D que había aquí enseñaba la prenda estirada en plano,
-                y no se entendía de qué parte de la camiseta era cada trozo.
-                Todo se coloca desde el panel de la derecha y se comprueba
-                girando el modelo, que es como se va a ver de verdad. */}
-            <span style={{ flex: 1 }} />
+        <div className={e.tiraProductos}>
+          {CATALOGO.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className={e.tarjetaProducto}
+              data-activa={!diseno.propio && diseno.catalogoId === p.id}
+              onClick={() => elegirCatalogo(p.id)}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className={e.miniProducto}
+                src={miniaturaCatalogo(p, p.recolorable ? diseno.color : p.colorSugerido)}
+                alt=""
+              />
+              <span className={e.nombreProducto}>{t.estudio.productos[p.id] ?? p.nombre}</span>
+            </button>
+          ))}
 
-            {/* Se rotulan porque sin la palabra "cara" estos dos botones se
-                confunden con elegir un color por delante y otro por detras.
-                Lo que cambian es el lado sobre el que se colocan los logos.
+          {/* Las fotos que sube NYX van después del catálogo y antes del 3D:
+              son productos reales suyos, pero el catálogo es lo que hay
+              siempre y tiene que abrir la fila. */}
+          {mockups.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              className={e.tarjetaProducto}
+              data-activa={!diseno.propio && diseno.mockupId === m.id}
+              onClick={() => elegirMockupNyx(m.id)}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className={e.miniProducto} src={m.frontal.imagenUrl} alt="" />
+              <span className={e.nombreProducto}>{m.nombre}</span>
+            </button>
+          ))}
 
-                Y desaparecen sobre una foto sin reverso: una taza no tiene
-                espalda, y una pestana que lleva a un lienzo donde no se
-                puede poner nada se lee como que el estudio esta roto. */}
-            {hayDosCaras && (
+          {modelos.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              className={e.tarjetaProducto}
+              data-activa={!mockup && diseno.modeloId === m.id}
+              onClick={() => elegirModelo(m.id)}
+            >
+              <span className={e.miniTexto}>3D</span>
+              <span className={e.nombreProducto}>{m.nombre}</span>
+            </button>
+          ))}
+
+          {/* ---------------------------------------------- Mockup propio */}
+          <input
+            ref={entradaMockup}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            hidden
+            onChange={(ev) => void conArchivo(ev.target.files?.[0], usarMockupPropio)}
+          />
+          <button
+            type="button"
+            className={`${e.tarjetaProducto} ${e.tarjetaSubir}`}
+            data-activa={Boolean(diseno.propio)}
+            data-soltando={arrastrandoArchivo}
+            onClick={() => entradaMockup.current?.click()}
+            onDragOver={(ev) => {
+              ev.preventDefault()
+              setArrastrandoArchivo(true)
+            }}
+            onDragLeave={() => setArrastrandoArchivo(false)}
+            onDrop={(ev) => soltarArchivo(ev, true)}
+            disabled={subiendo}
+          >
+            {diseno.propio ? (
               <>
-                <span
-                  style={{
-                    font: '400 11px/1 var(--fuente-sans), sans-serif',
-                    color: 'var(--gris-suave)',
-                    marginRight: 2,
-                  }}
-                >
-                  {t.estudio.lado}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className={e.miniProducto} src={diseno.propio.imagenUrl} alt="" />
+                <span className={e.nombreProducto}>{t.estudio.tuMockup}</span>
+              </>
+            ) : (
+              <>
+                <span className={e.miniSubir}>
+                  <Icono nombre="subirArchivo" tamano={22} />
                 </span>
+                <span className={e.nombreProducto}>
+                  {subiendo ? t.estudio.subiendoImagen : t.estudio.tuMockup}
+                </span>
+              </>
+            )}
+          </button>
+        </div>
+      </section>
 
+      {/* ---------------------------------------------------------- Cuerpo */}
+      <div className={e.cuerpo}>
+        {/* ------------------------------------------------- Rail de tools */}
+        <nav className={e.rail} aria-label={t.estudio.herramientasTitulo}>
+          {HERRAMIENTAS.map((h) => (
+            <button
+              key={h.id}
+              type="button"
+              className={e.railBoton}
+              data-activa={herramienta === h.id}
+              onClick={() => {
+                // En el móvil el panel es una hoja que sube desde abajo: tocar
+                // la herramienta que ya estaba abierta la cierra, que es lo
+                // que hace cualquier hoja de este tipo.
+                setPanelAbierto(herramienta === h.id ? !panelAbierto : true)
+                setHerramienta(h.id)
+              }}
+            >
+              <Icono nombre={h.icono} tamano={19} />
+              <span>{t.estudio.herramientas[h.id]}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* ------------------------------------------------------ Escenario */}
+        <div className={e.escenario} ref={escenarioRef}>
+          <div className={e.barraEscenario}>
+            {hayDosCaras && (
+              <div className={e.pestanas}>
                 {VISTAS.map((v) => (
                   <button
                     key={v}
@@ -599,611 +982,635 @@ export default function Estudio({
                     {t.estudio.vistas[v]}
                   </button>
                 ))}
+              </div>
+            )}
+
+            <span className={e.nombreEnBarra}>{nombreProducto}</span>
+
+            <div className={e.grupoIconos}>
+              <button
+                type="button"
+                className={e.botonIcono}
+                onClick={() => setZoom((z) => acotar(z / 1.25, 1, 4))}
+                disabled={zoom <= 1}
+                title={t.estudio.alejar}
+                aria-label={t.estudio.alejar}
+              >
+                <Icono nombre="menos" />
+              </button>
+              <span className={e.valorZoom}>{Math.round(zoom * 100)}%</span>
+              <button
+                type="button"
+                className={e.botonIcono}
+                onClick={() => setZoom((z) => acotar(z * 1.25, 1, 4))}
+                disabled={zoom >= 4}
+                title={t.estudio.acercar}
+                aria-label={t.estudio.acercar}
+              >
+                <Icono nombre="mas" />
+              </button>
+              <button
+                type="button"
+                className={e.botonIcono}
+                onClick={() => setZoom(1)}
+                disabled={zoom === 1}
+                title={t.estudio.encuadrar}
+                aria-label={t.estudio.encuadrar}
+              >
+                <Icono nombre="encuadrar" />
+              </button>
+              <button
+                type="button"
+                className={e.botonIcono}
+                onClick={pantallaCompleta}
+                title={t.estudio.pantallaCompleta}
+                aria-label={t.estudio.pantallaCompleta}
+              >
+                <Icono nombre="pantalla" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            className={e.lienzo}
+            data-soltando={arrastrandoArchivo}
+            onDragOver={(ev) => {
+              ev.preventDefault()
+              setArrastrandoArchivo(true)
+            }}
+            onDragLeave={() => setArrastrandoArchivo(false)}
+            onDrop={(ev) => soltarArchivo(ev, false)}
+          >
+            {/* Sobre una foto no hay nada que girar ni que iluminar, así que
+                tampoco hace falta cargar three: el producto se pinta en un
+                canvas normal y el megabyte del visor 3D no entra. */}
+            {mockup ? (
+              <LienzoProducto
+                mockup={mockup}
+                diseno={diseno}
+                vista={vista}
+                seleccionado={seleccionado}
+                zoom={zoom}
+                ajustandoArea={ajustandoArea}
+                alPoderCapturar={(f) => {
+                  capturarRef.current = f
+                }}
+                alAgarrarCapa={agarrarCapa}
+                alMoverCapa={moverCapa}
+                alEscalarCapa={escalarCapa}
+                alRotarCapa={rotarCapa}
+                alSoltarCapa={soltarCapa}
+                alDeseleccionar={() => setSeleccionado(null)}
+                alCambiarArea={cambiarArea}
+                alDesbordar={setDesborda}
+              />
+            ) : modelo ? (
+              <Visor
+                modelo={modelo}
+                diseno={diseno}
+                alPoderCapturar={(f) => {
+                  capturarRef.current = f
+                }}
+                alDiagnosticar={alDiagnosticar}
+                alAgarrarCapa={agarrarCapa}
+                alMoverCapa={moverCapa}
+                alSoltarCapa={soltarCapa}
+              />
+            ) : (
+              <div className={e.lienzoVacio}>{t.estudio.sinModelo}</div>
+            )}
+
+            {arrastrandoArchivo && <div className={e.soltarAqui}>{t.estudio.soltarLogo}</div>}
+          </div>
+
+          <p className={e.notaLienzo} data-aviso={desborda && !ajustandoArea}>
+            {ajustandoArea
+              ? t.estudio.notaAjustarArea
+              : desborda
+                ? t.estudio.avisoFuera
+                : haySeleccion
+                ? t.estudio.notaTiradores
+                : mockup
+                  ? t.estudio.notaMockup
+                  : t.estudio.notaGirar}
+          </p>
+        </div>
+
+        {/* ---------------------------------------------------------- Panel */}
+        <aside className={e.panel} data-abierto={panelAbierto}>
+          {/* ----------------------------------------------------- Producto */}
+          {herramienta === 'producto' && (
+            <>
+              {hayColor && (
+                <div className={e.bloque}>
+                  <div className={e.tituloBloque}>{t.estudio.colorPrenda}</div>
+
+                  <div className={e.paleta}>
+                    {COLORES.map((c) => (
+                      <button
+                        key={c.hex}
+                        type="button"
+                        className={e.muestra}
+                        style={{ background: c.hex }}
+                        data-activa={diseno.color.toUpperCase() === c.hex}
+                        onClick={() => cambiarColor(c.hex)}
+                        title={t.estudio.colores[c.hex] ?? c.nombre}
+                        aria-label={`${t.estudio.color} ${t.estudio.colores[c.hex] ?? c.nombre}`}
+                      />
+                    ))}
+                  </div>
+
+                  {/* El campo HEX lo pidió el cliente, y resuelve un caso real:
+                      una empresa que pide su prenda en el color exacto de su
+                      marca, que no va a estar en ninguna paleta. */}
+                  <div className={e.fila}>
+                    <input
+                      className={e.color}
+                      type="color"
+                      value={diseno.color}
+                      onChange={(ev) => cambiarColor(ev.target.value)}
+                      aria-label={t.estudio.colorPrenda}
+                    />
+                    <input
+                      className={e.campoHex}
+                      value={diseno.color.toUpperCase()}
+                      maxLength={7}
+                      spellCheck={false}
+                      aria-label={t.estudio.hex}
+                      onChange={(ev) => {
+                        const v = ev.target.value.startsWith('#')
+                          ? ev.target.value
+                          : '#' + ev.target.value
+                        if (hexValido(v)) cambiarColor(v)
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {areas.length > 1 && (
+                <div className={e.bloque}>
+                  <div className={e.tituloBloque}>{t.estudio.areaImpresion}</div>
+                  <p className={e.notaBloque}>{t.estudio.notaArea}</p>
+
+                  <div className={e.posiciones}>
+                    {areas.map((a) => (
+                      <button
+                        key={a.id}
+                        type="button"
+                        className={e.posicion}
+                        data-activa={areaActual?.id === a.id}
+                        onClick={() => editar({ ...diseno, areaId: a.id })}
+                      >
+                        {t.estudio.areas[a.id] ?? a.nombre}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {diseno.propio && (
+                <div className={e.bloque}>
+                  <div className={e.tituloBloque}>{t.estudio.tuMockup}</div>
+                  <p className={e.notaBloque}>{t.estudio.notaMockupPropio}</p>
+
+                  <button
+                    type="button"
+                    className={ajustandoArea ? e.boton : e.archivo}
+                    onClick={() => setAjustandoArea((a) => !a)}
+                  >
+                    <Icono nombre="marco" />
+                    {ajustandoArea ? t.estudio.terminarArea : t.estudio.ajustarArea}
+                  </button>
+
+                  <button
+                    type="button"
+                    className={e.botonBorrar}
+                    onClick={quitarPropio}
+                    style={{ marginTop: 10 }}
+                  >
+                    {t.estudio.quitarMockup}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* -------------------------------------------------------- Logos */}
+          {herramienta === 'logos' && (
+            <div className={e.bloque}>
+              <div className={e.tituloBloque}>{t.estudio.logos}</div>
+              <p className={e.notaBloque}>{t.estudio.notaLogos}</p>
+
+              <input
+                ref={entradaLogo}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                hidden
+                onChange={(ev) => void conArchivo(ev.target.files?.[0], anadirLogo)}
+              />
+              <button
+                type="button"
+                className={e.archivo}
+                onClick={() => entradaLogo.current?.click()}
+                disabled={subiendo}
+              >
+                <Icono nombre="subirArchivo" />
+                {subiendo
+                  ? t.estudio.subiendoImagen
+                  : diseno.logos.length === 0
+                    ? t.estudio.subirLogo
+                    : t.estudio.anadirOtroLogo}
+              </button>
+
+              {diseno.logos.length === 0 && <p className={e.vacio}>{t.estudio.sinLogos}</p>}
+            </div>
+          )}
+
+          {/* -------------------------------------------------------- Texto */}
+          {herramienta === 'texto' && (
+            <div className={e.bloque}>
+              <div className={e.tituloBloque}>{t.estudio.texto}</div>
+
+              <button type="button" className={e.archivo} onClick={anadirTexto}>
+                <Icono nombre="texto" />
+                {(diseno.textos ?? []).length === 0
+                  ? t.estudio.anadirTexto
+                  : t.estudio.anadirOtroTexto}
+              </button>
+
+              {textoActivo && (
+                <>
+                  <textarea
+                    className={e.campoTexto}
+                    value={textoActivo.texto}
+                    maxLength={200}
+                    rows={2}
+                    onChange={(ev) =>
+                      cambiarTexto(textoActivo.id, { texto: ev.target.value }, true)
+                    }
+                    placeholder={t.estudio.escribeAqui}
+                    style={{ width: '100%', margin: '14px 0 6px', resize: 'vertical' }}
+                  />
+                  <p className={e.notaBloque}>{t.estudio.saltoDeLinea}</p>
+
+                  <span className={e.etiqueta}>{t.estudio.tipografia}</span>
+                  <div className={e.fuentes}>
+                    {FUENTES.map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        className={e.fuente}
+                        data-activa={textoActivo.fuente === f.id}
+                        onClick={() => cambiarTexto(textoActivo.id, { fuente: f.id })}
+                        title={t.estudio.fuentes[f.id] ?? f.nombre}
+                      >
+                        <span
+                          className={e.fuenteMuestra}
+                          style={{ fontFamily: `var(${f.variable})`, fontWeight: f.peso }}
+                        >
+                          {f.muestra}
+                        </span>
+                        <span className={e.fuenteNombre}>
+                          {t.estudio.fuentes[f.id] ?? f.nombre}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <span className={e.etiqueta}>{t.estudio.alineacion}</span>
+                  <div className={e.grupoBotones}>
+                    {(
+                      [
+                        ['izquierda', 'alinearIzq'],
+                        ['centro', 'alinearCentro'],
+                        ['derecha', 'alinearDer'],
+                      ] as [Alineacion, NombreIcono][]
+                    ).map(([valor, icono]) => (
+                      <button
+                        key={valor}
+                        type="button"
+                        className={e.botonGrupo}
+                        data-activa={(textoActivo.alineacion ?? 'centro') === valor}
+                        onClick={() => cambiarTexto(textoActivo.id, { alineacion: valor })}
+                        title={t.estudio.alineaciones[valor]}
+                        aria-label={t.estudio.alineaciones[valor]}
+                      >
+                        <Icono nombre={icono} />
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className={e.fila}>
+                    <span className={e.etiqueta}>{t.estudio.color}</span>
+                    <input
+                      className={e.color}
+                      type="color"
+                      value={textoActivo.color}
+                      onChange={(ev) =>
+                        cambiarTexto(textoActivo.id, { color: ev.target.value }, true)
+                      }
+                      aria-label={t.estudio.colorTexto}
+                    />
+                  </div>
+
+                  <div className={e.paleta}>
+                    {TINTAS.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        className={e.muestraTexto}
+                        style={{ background: c }}
+                        data-activa={textoActivo.color.toUpperCase() === c}
+                        onClick={() => cambiarTexto(textoActivo.id, { color: c })}
+                        aria-label={`${t.estudio.colorTexto} ${c}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {!textoActivo && (diseno.textos ?? []).length === 0 && (
+                <p className={e.vacio}>{t.estudio.sinTextos}</p>
+              )}
+            </div>
+          )}
+
+          {/* -------------------------------------------------------- Capas */}
+          {herramienta === 'capas' && (
+            <div className={e.bloque}>
+              <div className={e.tituloBloque}>{t.estudio.capas}</div>
+              <p className={e.notaBloque}>{t.estudio.notaCapas}</p>
+
+              {capas.length === 0 ? (
+                <p className={e.vacio}>{t.estudio.sinCapas}</p>
+              ) : (
+                <div className={e.listaCapas}>
+                  {capas.map((c, i) => (
+                    <div
+                      key={c.id}
+                      className={e.filaCapa}
+                      data-seleccionada={seleccionado === c.id}
+                    >
+                      <button
+                        type="button"
+                        className={e.capa}
+                        onClick={() => seleccionarCapa(c.id)}
+                      >
+                        {c.miniatura ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img className={e.miniCapa} src={c.miniatura} alt="" />
+                        ) : (
+                          <span className={e.miniCapaTexto}>
+                            <Icono nombre="texto" tamano={14} />
+                          </span>
+                        )}
+                        <span className={e.nombreCapa}>{c.nombre}</span>
+                        <span className={e.vistaCapa}>{t.estudio.vistas[c.vista]}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={e.botonIconoMini}
+                        onClick={() => moverEnPila(c.id, 1)}
+                        disabled={i === 0}
+                        title={t.estudio.subirCapa}
+                        aria-label={t.estudio.subirCapa}
+                      >
+                        <Icono nombre="subir" tamano={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className={e.botonIconoMini}
+                        onClick={() => moverEnPila(c.id, -1)}
+                        disabled={i === capas.length - 1}
+                        title={t.estudio.bajarCapa}
+                        aria-label={t.estudio.bajarCapa}
+                      >
+                        <Icono nombre="bajar" tamano={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className={e.botonIconoMini}
+                        onClick={() => borrarCapa(c.id)}
+                        title={t.estudio.eliminar}
+                        aria-label={t.estudio.eliminar}
+                      >
+                        <Icono nombre="borrar" tamano={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ------------------------------------------ Elemento seleccionado */}
+          {/* Este bloque sale SIEMPRE, con cualquier herramienta abierta: lo
+              que se está ajustando es lo que hay seleccionado en el lienzo, y
+              esconderlo al cambiar de pestaña obligaría a volver atrás para
+              subir dos puntos un logo. */}
+          <div className={e.bloque}>
+            <div className={e.tituloBloque}>{t.estudio.elemento}</div>
+
+            {!haySeleccion ? (
+              <p className={e.vacio}>{t.estudio.sinSeleccion}</p>
+            ) : (
+              <>
+                <div className={e.grupoBotones}>
+                  <button
+                    type="button"
+                    className={e.botonGrupo}
+                    onClick={() => centrar('x')}
+                    title={t.estudio.centrarH}
+                    aria-label={t.estudio.centrarH}
+                  >
+                    <Icono nombre="centrarH" />
+                  </button>
+                  <button
+                    type="button"
+                    className={e.botonGrupo}
+                    onClick={() => centrar('y')}
+                    title={t.estudio.centrarV}
+                    aria-label={t.estudio.centrarV}
+                  >
+                    <Icono nombre="centrarV" />
+                  </button>
+                  <button
+                    type="button"
+                    className={e.botonGrupo}
+                    onClick={() => duplicarCapa(seleccionado!)}
+                    title={t.estudio.duplicar}
+                    aria-label={t.estudio.duplicar}
+                  >
+                    <Icono nombre="duplicar" />
+                  </button>
+                  <button
+                    type="button"
+                    className={e.botonGrupo}
+                    onClick={() => moverEnPila(seleccionado!, 1)}
+                    title={t.estudio.subirCapa}
+                    aria-label={t.estudio.subirCapa}
+                  >
+                    <Icono nombre="subir" />
+                  </button>
+                  <button
+                    type="button"
+                    className={e.botonGrupo}
+                    onClick={() => moverEnPila(seleccionado!, -1)}
+                    title={t.estudio.bajarCapa}
+                    aria-label={t.estudio.bajarCapa}
+                  >
+                    <Icono nombre="bajar" />
+                  </button>
+                  <button
+                    type="button"
+                    className={`${e.botonGrupo} ${e.botonGrupoBorrar}`}
+                    onClick={() => borrarCapa(seleccionado!)}
+                    title={t.estudio.eliminar}
+                    aria-label={t.estudio.eliminar}
+                  >
+                    <Icono nombre="borrar" />
+                  </button>
+                </div>
+
+                <span className={e.etiqueta}>{t.estudio.colocarEn}</span>
+                <div className={e.posiciones}>
+                  {POSICIONES.filter(
+                    (p) => !p.vista || p.vista === (logoActivo ?? textoActivo)!.vista
+                  ).map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className={e.posicion}
+                      onClick={() =>
+                        logoActivo
+                          ? cambiarLogo(logoActivo.id, { x: p.x, y: p.y })
+                          : cambiarTexto(textoActivo!.id, { x: p.x, y: p.y })
+                      }
+                    >
+                      {t.estudio.posiciones[p.id] ?? p.nombre}
+                    </button>
+                  ))}
+                </div>
+
+                <Deslizador
+                  etiqueta={t.estudio.tamano}
+                  min={2}
+                  max={logoActivo ? 120 : 60}
+                  paso={0.5}
+                  valor={logoActivo ? logoActivo.ancho : textoActivo!.tamano}
+                  formato={(v) => `${Math.round(v)}%`}
+                  alCambiar={(v) =>
+                    logoActivo
+                      ? cambiarLogo(logoActivo.id, { ancho: v }, true)
+                      : cambiarTexto(textoActivo!.id, { tamano: v }, true)
+                  }
+                />
+
+                <Deslizador
+                  etiqueta={t.estudio.rotacion}
+                  min={-180}
+                  max={180}
+                  paso={1}
+                  valor={(logoActivo ?? textoActivo)!.rotacion}
+                  formato={(v) => `${Math.round(v)}°`}
+                  alCambiar={(v) =>
+                    logoActivo
+                      ? cambiarLogo(logoActivo.id, { rotacion: v }, true)
+                      : cambiarTexto(textoActivo!.id, { rotacion: v }, true)
+                  }
+                />
+
+                <Deslizador
+                  etiqueta={t.estudio.horizontal}
+                  min={0}
+                  max={100}
+                  paso={0.5}
+                  valor={(logoActivo ?? textoActivo)!.x}
+                  formato={(v) => `${Math.round(v)}%`}
+                  alCambiar={(v) =>
+                    logoActivo
+                      ? cambiarLogo(logoActivo.id, { x: v }, true)
+                      : cambiarTexto(textoActivo!.id, { x: v }, true)
+                  }
+                />
+
+                <Deslizador
+                  etiqueta={t.estudio.vertical}
+                  min={0}
+                  max={100}
+                  paso={0.5}
+                  valor={(logoActivo ?? textoActivo)!.y}
+                  formato={(v) => `${Math.round(v)}%`}
+                  alCambiar={(v) =>
+                    logoActivo
+                      ? cambiarLogo(logoActivo.id, { y: v }, true)
+                      : cambiarTexto(textoActivo!.id, { y: v }, true)
+                  }
+                />
+
+                <Deslizador
+                  etiqueta={t.estudio.opacidad}
+                  min={0}
+                  max={1}
+                  paso={0.01}
+                  valor={(logoActivo ?? textoActivo)!.opacidad}
+                  formato={(v) => `${Math.round(v * 100)}%`}
+                  alCambiar={(v) =>
+                    logoActivo
+                      ? cambiarLogo(logoActivo.id, { opacidad: v }, true)
+                      : cambiarTexto(textoActivo!.id, { opacidad: v }, true)
+                  }
+                />
+
+                {hayDosCaras && (
+                  <div className={e.fila}>
+                    <span className={e.etiqueta}>{t.estudio.lado}</span>
+                    <select
+                      className={e.campoTexto}
+                      value={(logoActivo ?? textoActivo)!.vista}
+                      onChange={(ev) => {
+                        const v = ev.target.value as Vista
+                        if (logoActivo) cambiarLogo(logoActivo.id, { vista: v })
+                        else cambiarTexto(textoActivo!.id, { vista: v })
+                        setVista(v)
+                      }}
+                    >
+                      {VISTAS.map((v) => (
+                        <option key={v} value={v}>
+                          {t.estudio.vistas[v]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </>
             )}
           </div>
 
-          <div className={`${e.lienzo} ${e.lienzoCompacto}`}>
-              {/* Sobre una foto no hay nada que girar ni que iluminar, asi
-                  que tampoco hace falta cargar three: el mockup se pinta en
-                  un canvas normal y el megabyte del visor 3D no entra. */}
-              {mockup ? (
-                <LienzoMockup
-                  mockup={mockup}
-                  diseno={diseno}
-                  vista={vista}
-                  alPoderCapturar={(f) => {
-                    capturarRef.current = f
-                  }}
-                  alAgarrarCapa={agarrarCapa}
-                  alMoverCapa={moverCapa}
-                  alSoltarCapa={soltarCapa}
-                />
-              ) : modelo ? (
-                <Visor
-                  modelo={modelo}
-                  diseno={diseno}
-                  alPoderCapturar={(f) => {
-                    capturarRef.current = f
-                  }}
-                  alDiagnosticar={alDiagnosticar}
-                  alAgarrarCapa={agarrarCapa}
-                  alMoverCapa={moverCapa}
-                  alSoltarCapa={soltarCapa}
-                />
-              ) : (
-                <div
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    display: 'grid',
-                    placeItems: 'center',
-                    padding: 30,
-                    textAlign: 'center',
-                    font: '300 12.5px/1.8 var(--fuente-sans), sans-serif',
-                    color: 'var(--gris-suave)',
-                  }}
-                >
-                  {t.estudio.sinModelo}
-                </div>
-              )}
-          </div>
-
-          {/* Debajo del lienzo y no dentro: dentro le quitaria altura a lo
-              unico que conviene tener siempre delante en el movil. */}
-          {mockup && (
-            <p className={`${e.notaArrastre} ${e.notaLienzo}`}>{t.estudio.notaMockup}</p>
+          {guardadoEn && (
+            <p className={e.guardado}>
+              {t.estudio.guardadoA}{' '}
+              {/* La hora, en el reloj del idioma que se está leyendo. */}
+              {guardadoEn.toLocaleTimeString(idioma === 'es' ? 'es-US' : 'en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+              . {t.estudio.guardadoNota}
+            </p>
           )}
 
-        </div>
+          {!hayAlmacenamiento() && <p className={e.vacio}>{t.estudio.sinAlmacenamiento}</p>}
 
-        <div className={e.panel}>
-          {aviso && <div className={e.aviso}>{aviso}</div>}
-
-          {/* -------------------------------------------------- Producto */}
-          {/* EL SELECTOR SALE AQUI ARRIBA Y YA NO DENTRO DEL COLOR.
-
-              Estaba metido en el bloque "Color de la prenda" y solo aparecia
-              si habia mas de un modelo 3D, de modo que con una camiseta y
-              cuatro fotos de producto seguia sin salir y no habia manera de
-              llegar a las fotos. Ahora cuenta las dos listas juntas, que es
-              como lo ve el cliente: cosas que puede personalizar. */}
-          {opciones.length > 1 && (
-            <div className={e.bloque}>
-              <div className={e.tituloBloque}>{t.estudio.producto}</div>
-              <p className={e.notaBloque}>{t.estudio.notaProducto}</p>
-
-              <div className={e.fila}>
-                <span className={e.etiqueta}>{t.estudio.elegirProducto}</span>
-                <select
-                  className={e.campoTexto}
-                  value={claveActual}
-                  onChange={(ev) => elegirProducto(ev.target.value)}
-                >
-                  {opciones.map((o) => (
-                    <option key={o.clave} value={o.clave}>
-                      {o.nombre}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          )}
-
-          {/* ---------------------------------------------------- Prenda */}
-          {/* El color solo existe en el 3D. Sobre una foto, el producto ES la
-              foto: el color se pintaria DEBAJO del diseno y encima de nada,
-              asi que no cambiaria ni un pixel de lo que se ve. Un selector
-              que no hace nada es peor que no tenerlo. */}
-          {!mockup && (
-            <div className={e.bloque}>
-              <div className={e.tituloBloque}>{t.estudio.colorPrenda}</div>
-              <p className={e.notaBloque}>{t.estudio.notaColor}</p>
-
-              <div className={e.fila}>
-                <span className={e.etiqueta}>{t.estudio.color}</span>
-                <input
-                  className={e.color}
-                  type="color"
-                  value={diseno.color}
-                  onChange={(ev) => cambiarColor(ev.target.value)}
-                  aria-label={t.estudio.colorPrenda}
-                />
-                <span className={e.valor}>{diseno.color}</span>
-              </div>
-
-              <div className={e.paleta}>
-                {COLORES.map((c) => (
-                  <button
-                    key={c.hex}
-                    type="button"
-                    className={e.muestra}
-                    style={{ background: c.hex }}
-                    data-activa={diseno.color.toUpperCase() === c.hex}
-                    onClick={() => cambiarColor(c.hex)}
-                    title={t.estudio.colores[c.hex] ?? c.nombre}
-                    aria-label={`${t.estudio.color} ${t.estudio.colores[c.hex] ?? c.nombre}`}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* ------------------------------------------------------ Logos */}
-          <div className={e.bloque}>
-            <div className={e.tituloBloque}>{t.estudio.logos}</div>
-
-            <input
-              ref={entradaLogo}
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(ev) => void conArchivo(ev.target.files?.[0], anadirLogo)}
-            />
-            <button
-              type="button"
-              className={e.archivo}
-              onClick={() => entradaLogo.current?.click()}
-              disabled={subiendo}
-              style={{ marginBottom: 14 }}
-            >
-              {subiendo
-                ? t.estudio.subiendoImagen
-                : diseno.logos.length === 0
-                  ? t.estudio.subirLogo
-                  : t.estudio.anadirOtroLogo}
-            </button>
-
-            {diseno.logos.length === 0 ? (
-              <p className={e.vacio}>
-                {t.estudio.sinLogos}
-              </p>
-            ) : (
-              <div className={e.listaCapas}>
-                {[...diseno.logos]
-                  .sort((a, b) => b.z - a.z)
-                  .map((l) => (
-                    <button
-                      key={l.id}
-                      type="button"
-                      className={e.capa}
-                      data-seleccionada={seleccionado === l.id}
-                      onClick={() => {
-                        setSeleccionado(l.id)
-                        setVista(l.vista)
-                      }}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img className={e.miniCapa} src={l.url} alt="" />
-                      <span className={e.nombreCapa}>{l.nombre}</span>
-                      <span className={e.vistaCapa}>{t.estudio.vistas[l.vista]}</span>
-                    </button>
-                  ))}
-              </div>
-            )}
-          </div>
-
-          {/* ------------------------------------------- Logo seleccionado */}
-          {/* ------------------------------------------------------- Textos */}
-          <div className={e.bloque}>
-            <div className={e.tituloBloque}>{t.estudio.texto}</div>
-
-            <button
-              type="button"
-              className={e.archivo}
-              onClick={anadirTexto}
-              style={{ marginBottom: (diseno.textos ?? []).length > 0 ? 14 : 0 }}
-            >
-              {(diseno.textos ?? []).length === 0 ? t.estudio.anadirTexto : t.estudio.anadirOtroTexto}
-            </button>
-
-            {(diseno.textos ?? []).length > 0 && (
-              <div className={e.listaCapas}>
-                {[...(diseno.textos ?? [])]
-                  .sort((a, b) => b.z - a.z)
-                  .map((x) => (
-                    <button
-                      key={x.id}
-                      type="button"
-                      className={e.capa}
-                      data-seleccionada={seleccionado === x.id}
-                      onClick={() => {
-                        setSeleccionado(x.id)
-                        setVista(x.vista)
-                      }}
-                    >
-                      <span className={e.nombreCapa}>{x.texto.split('\n')[0]}</span>
-                      <span className={e.vistaCapa}>{t.estudio.vistas[x.vista]}</span>
-                    </button>
-                  ))}
-              </div>
-            )}
-          </div>
-
-          {/* --------------------------------------------- Texto seleccionado */}
-          {textoActivo && (
-            <div className={e.bloque}>
-              <div className={e.tituloBloque}>{t.estudio.editarTexto}</div>
-
-              <textarea
-                className={e.campoTexto}
-                value={textoActivo.texto}
-                maxLength={200}
-                rows={2}
-                onChange={(ev) => cambiarTexto(textoActivo.id, { texto: ev.target.value }, true)}
-                style={{ width: '100%', marginBottom: 14, resize: 'vertical' }}
-                placeholder={t.estudio.escribeAqui}
-              />
-              <p
-                style={{
-                  margin: '-8px 0 14px',
-                  font: '300 10.5px/1.6 var(--fuente-sans), sans-serif',
-                  color: 'var(--gris-suave)',
-                }}
-              >
-                {t.estudio.saltoDeLinea}
-              </p>
-
-              {/* Cada botón se muestra con SU tipografía: es la única forma de
-                  elegir una sin tener que probarlas todas.
-
-                  Y el nombre sale del diccionario, como los sitios de
-                  colocación: vive en lib/estudio en español, así que la web
-                  inglesa ofrecía «Manuscrita», «Condensada» e «Impacto». */}
-              <span className={e.etiqueta}>{t.estudio.tipografia}</span>
-              <div className={e.fuentes}>
-                {FUENTES.map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    className={e.fuente}
-                    data-activa={textoActivo.fuente === f.id}
-                    onClick={() => cambiarTexto(textoActivo.id, { fuente: f.id })}
-                    title={t.estudio.fuentes[f.id] ?? f.nombre}
-                  >
-                    <span
-                      className={e.fuenteMuestra}
-                      style={{ fontFamily: `var(${f.variable})`, fontWeight: f.peso }}
-                    >
-                      {f.muestra}
-                    </span>
-                    <span className={e.fuenteNombre}>
-                      {t.estudio.fuentes[f.id] ?? f.nombre}
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              {/* El arrastre va primero porque es la forma principal de
-                  colocar desde que NYX lo pidió; los preajustes quedan como
-                  atajo. Decirlo aquí y no solo en la guía de arriba es lo que
-                  hace que se descubra: esta es la pantalla que se mira cuando
-                  uno ya tiene el texto delante y quiere moverlo. */}
-              <p className={e.notaArrastre}>{t.estudio.arrastrarCapa}</p>
-
-              {/* Los mismos sitios que para los logos. Faltaban aquí, así que
-                  colocar un texto en el pecho izquierdo obligaba a afinarlo a
-                  mano mientras que con un logo era un clic. */}
-              <span className={e.etiqueta}>{t.estudio.colocarEn}</span>
-              <div className={e.posiciones}>
-                {POSICIONES.filter((p) => !p.vista || p.vista === textoActivo.vista).map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className={e.posicion}
-                    onClick={() => cambiarTexto(textoActivo.id, { x: p.x, y: p.y })}
-                  >
-                    {/* El nombre del preajuste vive en lib/estudio en español; el
-                        que se ensena sale del diccionario, que lo tiene en los dos
-                        idiomas. Si alguna vez se anade uno nuevo y se olvida el
-                        diccionario, se ensena el de la lista y no un hueco. */}
-                    {t.estudio.posiciones[p.id] ?? p.nombre}
-                  </button>
-                ))}
-              </div>
-
-              <p
-                style={{
-                  margin: '0 0 16px',
-                  font: '300 10.5px/1.6 var(--fuente-sans), sans-serif',
-                  color: 'var(--gris-suave)',
-                }}
-              >
-                {t.estudio.giraParaVer}
-              </p>
-
-              <div className={e.fila}>
-                <span className={e.etiqueta}>{t.estudio.color}</span>
-                <input
-                  className={e.color}
-                  type="color"
-                  value={textoActivo.color}
-                  onChange={(ev) =>
-                    cambiarTexto(textoActivo.id, { color: ev.target.value }, true)
-                  }
-                  aria-label={t.estudio.colorTexto}
-                />
-                <span className={e.valor}>{textoActivo.color}</span>
-              </div>
-
-              <div className={e.paleta} style={{ marginBottom: 14 }}>
-                {TINTAS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    className={e.muestraTexto}
-                    style={{ background: c }}
-                    data-activa={textoActivo.color.toUpperCase() === c}
-                    onClick={() => cambiarTexto(textoActivo.id, { color: c })}
-                    aria-label={`${t.estudio.colorTexto} ${c}`}
-                  />
-                ))}
-              </div>
-
-              <div className={e.fila}>
-                <span className={e.etiqueta}>{t.estudio.tamano}</span>
-                <input
-                  className={e.deslizador}
-                  type="range"
-                  min={2}
-                  max={30}
-                  step={0.5}
-                  value={textoActivo.tamano}
-                  onChange={(ev) =>
-                    cambiarTexto(textoActivo.id, { tamano: Number(ev.target.value) }, true)
-                  }
-                />
-                <span className={e.valor}>{textoActivo.tamano.toFixed(0)}%</span>
-              </div>
-
-              <div className={e.fila}>
-                <span className={e.etiqueta}>{t.estudio.rotacion}</span>
-                <input
-                  className={e.deslizador}
-                  type="range"
-                  min={-180}
-                  max={180}
-                  value={textoActivo.rotacion}
-                  onChange={(ev) =>
-                    cambiarTexto(textoActivo.id, { rotacion: Number(ev.target.value) }, true)
-                  }
-                />
-                <span className={e.valor}>{Math.round(textoActivo.rotacion)}°</span>
-              </div>
-
-              <div className={e.fila}>
-                <span className={e.etiqueta}>{t.estudio.horizontal}</span>
-                <input
-                  className={e.deslizador}
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={0.5}
-                  value={textoActivo.x}
-                  onChange={(ev) =>
-                    cambiarTexto(textoActivo.id, { x: Number(ev.target.value) }, true)
-                  }
-                />
-                <span className={e.valor}>{textoActivo.x.toFixed(0)}%</span>
-              </div>
-
-              <div className={e.fila}>
-                <span className={e.etiqueta}>{t.estudio.vertical}</span>
-                <input
-                  className={e.deslizador}
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={0.5}
-                  value={textoActivo.y}
-                  onChange={(ev) =>
-                    cambiarTexto(textoActivo.id, { y: Number(ev.target.value) }, true)
-                  }
-                />
-                <span className={e.valor}>{textoActivo.y.toFixed(0)}%</span>
-              </div>
-
-              <div className={e.fila}>
-                <span className={e.etiqueta}>{t.estudio.lado}</span>
-                <select
-                  className={e.campoTexto}
-                  value={textoActivo.vista}
-                  onChange={(ev) => {
-                    const v = ev.target.value as Vista
-                    cambiarTexto(textoActivo.id, { vista: v })
-                    setVista(v)
-                  }}
-                >
-                  {VISTAS.map((v) => (
-                    <option key={v} value={v}>
-                      {t.estudio.vistas[v]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <button
-                type="button"
-                className={e.botonBorrar}
-                onClick={() => borrarTexto(textoActivo.id)}
-              >
-                {t.estudio.eliminarTexto}
-              </button>
-            </div>
-          )}
-
-          {logoActivo && (
-            <div className={e.bloque}>
-              <div className={e.tituloBloque}>
-                {t.estudio.ajustar} «{logoActivo.nombre}»
-              </div>
-
-              <p className={e.notaArrastre}>{t.estudio.arrastrarCapa}</p>
-
-              {/* Colocación rápida: casi todo el mundo quiere el logo en uno de
-                  estos sitios, y llevarlo a ojo hasta el pecho izquierdo cuesta
-                  más que pulsar un botón. Se mantienen junto al arrastre, no en
-                  su lugar: un botón repite la misma colocación en diez prendas
-                  y la mano no. */}
-              <span className={e.etiqueta}>{t.estudio.colocarEn}</span>
-              <div className={e.posiciones}>
-                {POSICIONES.filter((p) => !p.vista || p.vista === logoActivo.vista).map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className={e.posicion}
-                    onClick={() => cambiarLogo(logoActivo.id, { x: p.x, y: p.y, ancho: p.ancho })}
-                  >
-                    {/* El nombre del preajuste vive en lib/estudio en español; el
-                        que se ensena sale del diccionario, que lo tiene en los dos
-                        idiomas. Si alguna vez se anade uno nuevo y se olvida el
-                        diccionario, se ensena el de la lista y no un hueco. */}
-                    {t.estudio.posiciones[p.id] ?? p.nombre}
-                  </button>
-                ))}
-              </div>
-
-              <p
-                style={{
-                  margin: '0 0 16px',
-                  font: '300 10.5px/1.6 var(--fuente-sans), sans-serif',
-                  color: 'var(--gris-suave)',
-                }}
-              >
-                {t.estudio.ajusteFino}
-              </p>
-
-              {/* Posición numérica.
-                  Arrastrar sirve para colocar a ojo; esto, para repetir la
-                  misma colocación en varias prendas o para afinar dos puntos
-                  que a mano no se cogen. */}
-              <div className={e.fila}>
-                <span className={e.etiqueta}>{t.estudio.horizontal}</span>
-                <input
-                  className={e.deslizador}
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={0.5}
-                  value={logoActivo.x}
-                  onChange={(ev) =>
-                    cambiarLogo(logoActivo.id, { x: Number(ev.target.value) }, true)
-                  }
-                />
-                <span className={e.valor}>{logoActivo.x.toFixed(0)}%</span>
-              </div>
-
-              <div className={e.fila}>
-                <span className={e.etiqueta}>{t.estudio.vertical}</span>
-                <input
-                  className={e.deslizador}
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={0.5}
-                  value={logoActivo.y}
-                  onChange={(ev) =>
-                    cambiarLogo(logoActivo.id, { y: Number(ev.target.value) }, true)
-                  }
-                />
-                <span className={e.valor}>{logoActivo.y.toFixed(0)}%</span>
-              </div>
-
-              <div className={e.fila}>
-                <span className={e.etiqueta}>{t.estudio.tamano}</span>
-                <input
-                  className={e.deslizador}
-                  type="range"
-                  min={2}
-                  max={100}
-                  value={logoActivo.ancho}
-                  onChange={(ev) =>
-                    cambiarLogo(logoActivo.id, { ancho: Number(ev.target.value) }, true)
-                  }
-                />
-                <span className={e.valor}>{Math.round(logoActivo.ancho)}%</span>
-              </div>
-
-              <div className={e.fila}>
-                <span className={e.etiqueta}>{t.estudio.rotacion}</span>
-                <input
-                  className={e.deslizador}
-                  type="range"
-                  min={-180}
-                  max={180}
-                  value={logoActivo.rotacion}
-                  onChange={(ev) =>
-                    cambiarLogo(logoActivo.id, { rotacion: Number(ev.target.value) }, true)
-                  }
-                />
-                <span className={e.valor}>{Math.round(logoActivo.rotacion)}°</span>
-              </div>
-
-              <div className={e.fila}>
-                <span className={e.etiqueta}>{t.estudio.opacidad}</span>
-                <input
-                  className={e.deslizador}
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  value={logoActivo.opacidad}
-                  onChange={(ev) =>
-                    cambiarLogo(logoActivo.id, { opacidad: Number(ev.target.value) }, true)
-                  }
-                />
-                <span className={e.valor}>{Math.round(logoActivo.opacidad * 100)}%</span>
-              </div>
-
-              <div className={e.fila}>
-                <span className={e.etiqueta}>{t.estudio.lado}</span>
-                <select
-                  className={e.campoTexto}
-                  value={logoActivo.vista}
-                  onChange={(ev) => {
-                    const v = ev.target.value as Vista
-                    cambiarLogo(logoActivo.id, { vista: v })
-                    setVista(v)
-                  }}
-                >
-                  {VISTAS.map((v) => (
-                    <option key={v} value={v}>
-                      {t.estudio.vistas[v]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <button
-                type="button"
-                className={e.botonBorrar}
-                onClick={() => borrarLogo(logoActivo.id)}
-              >
-                {t.estudio.quitarLogo}
-              </button>
-            </div>
-          )}
-
-          {!hayAlmacenamiento() && (
-            <div className={e.bloque}>
-              <p className={e.vacio}>
-                {t.estudio.sinAlmacenamiento}
-              </p>
-            </div>
-          )}
           {/* Diagnóstico del visor.
-              Va en pantalla y no en la consola del navegador a propósito:
-              "no se ve nada en el 3D" puede ser que el .glb no cargue, que no
-              se reconozcan las mallas, que no se sustituyan los materiales o
-              que las UVs se disparen — y cada causa se arregla en un sitio
-              distinto. Pedirle a alguien que abra las herramientas de
-              desarrollo para averiguarlo no funciona.
-
-              Sobre un mockup no sale: habla de mallas, de UVs y de un
-              atlas que ahi no existen, y lo que enseñaria son los datos
-              del ultimo modelo 3D que se miro. Un diagnostico que no es
-              de lo que tienes delante desorienta mas que ayuda. */}
-          {!mockup && (
+              Va en pantalla y no en la consola del navegador a propósito: «no
+              se ve nada en el 3D» puede ser que el .glb no cargue, que no se
+              reconozcan las mallas, que no se sustituyan los materiales o que
+              las UVs se disparen, y cada causa se arregla en un sitio
+              distinto. Sobre un producto plano no sale: habla de mallas, de
+              UVs y de un atlas que ahí no existen. */}
+          {!mockup && modelo && (
             <div className={e.diagnostico}>
               {diagnostico.error ? (
                 <span className={e.diagnosticoMal}>
@@ -1225,31 +1632,54 @@ export default function Estudio({
                   >
                     {diagnostico.pintadas ?? 0} {t.estudio.diagPintadas}
                   </span>
-                  {diagnostico.rangoUV && (
-                    <span
-                      className={
-                        diagnostico.rangoUV.min >= -0.01 && diagnostico.rangoUV.max <= 1.01
-                          ? e.diagnosticoBien
-                          : e.diagnosticoMal
-                      }
-                    >
-                      UV {diagnostico.rangoUV.min.toFixed(2)}–
-                      {diagnostico.rangoUV.max.toFixed(2)}
-                    </span>
-                  )}
-                  {diagnostico.mapeo && (
-                    <span className={diagnostico.mapeo === 'original' ? e.diagnosticoMal : undefined}>
-                      {t.estudio.diagMapeo} {diagnostico.mapeo}
-                      {diagnostico.mapeo === 'original' && ` ${t.estudio.diagMapeoMal}`}
-                    </span>
-                  )}
                   {diagnostico.atlas && <span>{diagnostico.atlas}</span>}
                 </>
               )}
             </div>
           )}
-        </div>
+        </aside>
       </div>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Un deslizador con su rótulo y su valor
+//
+// Eran seis bloques de quince líneas calcados, y cada arreglo había que
+// hacerlo seis veces. Aquí van una vez.
+// ---------------------------------------------------------------------------
+
+function Deslizador({
+  etiqueta,
+  min,
+  max,
+  paso,
+  valor,
+  formato,
+  alCambiar,
+}: {
+  etiqueta: string
+  min: number
+  max: number
+  paso: number
+  valor: number
+  formato: (valor: number) => string
+  alCambiar: (valor: number) => void
+}) {
+  return (
+    <div className={e.fila}>
+      <span className={e.etiqueta}>{etiqueta}</span>
+      <input
+        className={e.deslizador}
+        type="range"
+        min={min}
+        max={max}
+        step={paso}
+        value={valor}
+        onChange={(ev) => alCambiar(Number(ev.target.value))}
+      />
+      <span className={e.valor}>{formato(valor)}</span>
     </div>
   )
 }

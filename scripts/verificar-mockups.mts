@@ -307,7 +307,7 @@ comprobar('un diseno nuevo no trae mockup', disenoVacio().mockupId === null)
 
 comprobar(
   'se puede nacer ya sobre un mockup',
-  disenoVacio(null, 'taza-1').mockupId === 'taza-1'
+  disenoVacio({ mockupId: 'taza-1' }).mockupId === 'taza-1'
 )
 
 comprobar(

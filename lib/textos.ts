@@ -257,84 +257,127 @@ interface Textos {
     antetitulo: string
     titulo: string
     intro: string
+
+    // --- Barra superior ---
     deshacer: string
     rehacer: string
+    reiniciar: string
+    /** Lo que se pregunta antes de borrar el diseño entero. */
+    confirmarReinicio: string
     exportar: string
+    exportarMockup: string
     guardando: string
     guardar: string
     cotizar: string
-    paso1: string
-    paso2: string
-    paso3: string
+
+    // --- Galería de productos ---
+    pasoProducto: string
+    /** La tarjeta con la que el cliente sube su propia foto de producto. */
+    tuMockup: string
+    subiendoImagen: string
+
+    // --- Rail de herramientas ---
+    herramientasTitulo: string
+    herramientas: { producto: string; logos: string; texto: string; capas: string }
+
+    // --- Barra del escenario ---
+    alejar: string
+    acercar: string
+    encuadrar: string
+    pantallaCompleta: string
     lado: string
+
+    // --- Producto ---
     colorPrenda: string
-    modelo: string
-    producto: string
-    notaProducto: string
-    elegirProducto: string
-    notaMockup: string
-    introMockup: string
-    paso1Mockup: string
-    paso3Mockup: string
-    exportarMockup: string
     color: string
+    /** El campo donde se escribe un color exacto de marca. */
+    hex: string
+    areaImpresion: string
+    notaArea: string
+    notaMockupPropio: string
+    ajustarArea: string
+    terminarArea: string
+    quitarMockup: string
+
+    // --- Logos ---
     logos: string
+    notaLogos: string
     subirLogo: string
+    anadirOtroLogo: string
     sinLogos: string
+
+    // --- Texto ---
     texto: string
     anadirTexto: string
     anadirOtroTexto: string
-    editarTexto: string
     escribeAqui: string
     /** Lo que dice un texto recien anadido, antes de escribir nada. */
     textoPorDefecto: string
     saltoDeLinea: string
     tipografia: string
-    /** Como se coloca una capa: arrastrandola sobre la prenda. */
-    arrastrarCapa: string
-    colocarEn: string
-    giraParaVer: string
+    alineacion: string
+    alineaciones: { izquierda: string; centro: string; derecha: string }
     colorTexto: string
+    sinTextos: string
+
+    // --- Capas ---
+    capas: string
+    notaCapas: string
+    sinCapas: string
+    subirCapa: string
+    bajarCapa: string
+    eliminar: string
+    duplicar: string
+    centrarH: string
+    centrarV: string
+
+    // --- Elemento seleccionado ---
+    elemento: string
+    sinSeleccion: string
+    colocarEn: string
     tamano: string
     rotacion: string
     horizontal: string
     vertical: string
-    eliminarTexto: string
-    ajusteFino: string
     opacidad: string
-    quitarLogo: string
-    /** Titulo del bloque de ajustes de una capa: «Ajustar «mi-logo.png»». */
-    ajustar: string
-    /** Mientras sube una imagen, y el rotulo para subir la segunda. */
-    subiendoImagen: string
-    anadirOtroLogo: string
-    /** Las dos mitades del aviso de guardado, con la hora en medio. */
+
+    // --- Pie del lienzo: cambia segun lo que se pueda hacer ahora mismo ---
+    notaTiradores: string
+    notaMockup: string
+    notaAjustarArea: string
+    notaGirar: string
+    /** Cuando parte del diseno se sale del area y no se va a imprimir. */
+    avisoFuera: string
+    soltarLogo: string
+
+    // --- Guardado y errores ---
     guardadoA: string
     guardadoNota: string
     errorGuardar: string
     errorGuardarCotizar: string
+    sinAlmacenamiento: string
+    imagenTemporal: string
+    errorImagen: string
+    abreEl3D: string
+
+    // --- Visor 3D ---
     /** Cuando el panel todavia no ha subido ningun .glb. */
     sinModelo: string
+    cargandoVisor: string
+    cargandoModelo: string
     /**
      * La tira de diagnostico del visor.
      *
-     * Esta en pantalla a proposito —«no se ve nada en el 3D» tiene cuatro
+     * Esta en pantalla a proposito —«no se ve nada en el 3D» tiene varias
      * causas y cada una se arregla en otro sitio—, asi que tambien la lee un
      * cliente: estaba mitad en espanol y mitad en ingles.
      */
     diagNoCarga: string
     diagMallas: string
     diagPintadas: string
-    diagMapeo: string
-    diagMapeoMal: string
-    cargandoModelo: string
-    cargandoVisor: string
-    notaColor: string
-    sinAlmacenamiento: string
-    imagenTemporal: string
-    errorImagen: string
-    abreEl3D: string
-    /** Los dos lados de la prenda. */
+
+    // --- Diccionarios por id de preajuste ---
+    /** Los dos lados del producto. */
     vistas: { frontal: string; trasera: string }
     /** Los colores de prenda, por su hex. Se ensenan al pasar por encima. */
     colores: Record<string, string>
@@ -342,93 +385,132 @@ interface Textos {
     fuentes: Record<string, string>
     /** Los sitios habituales donde va un logo, por su id de preajuste. */
     posiciones: Record<string, string>
+    /** Los productos de serie, por su id en el catalogo. */
+    productos: Record<string, string>
+    /** Las areas de impresion, por su id. */
+    areas: Record<string, string>
   }
 }
 
 const ES: Textos = {
   estudio: {
-    antetitulo: 'Estudio de diseño',
-    titulo: 'Diseña tu prenda',
+    antetitulo: 'NYX · Estudio de diseño',
+    titulo: 'Personaliza tu producto',
     intro:
-      'Elige el color de la prenda, coloca tu logo y añade texto. Gírala en 3D para verla antes de pedirla.',
+      'Elige un producto o sube el tuyo, ponle color y coloca tu logo. Lo que ves aquí es lo que se imprime.',
+
     deshacer: 'Deshacer',
     rehacer: 'Rehacer',
-    exportar: 'Exportar 4 vistas',
+    reiniciar: 'Empezar de nuevo',
+    confirmarReinicio:
+      '¿Quitamos todos los logos y textos y empezamos de nuevo? El producto y el color se quedan como están.',
+    exportar: 'Descargar 4 vistas',
+    exportarMockup: 'Descargar diseño',
     guardando: 'Guardando…',
     guardar: 'Guardar',
     cotizar: 'Solicitar cotización',
-    paso1: 'Elige el color de la prenda',
-    paso2: 'Sube un logo o añade texto',
-    paso3: 'Arrástralo sobre la prenda y gírala para verlo',
+
+    pasoProducto: 'Elige tu producto',
+    tuMockup: 'Tu mockup',
+    subiendoImagen: 'Subiendo…',
+
+    herramientasTitulo: 'Herramientas',
+    herramientas: {
+      producto: 'Producto',
+      logos: 'Logos',
+      texto: 'Texto',
+      capas: 'Capas',
+    },
+
+    alejar: 'Alejar',
+    acercar: 'Acercar',
+    encuadrar: 'Ver entero',
+    pantallaCompleta: 'Pantalla completa',
     lado: 'Lado',
-    colorPrenda: 'Color de la prenda',
-    modelo: 'Modelo',
-    producto: 'Producto',
-    notaProducto:
-      'Elige sobre qué quieres ver tu diseño. Las prendas en 3D se giran; las fotos enseñan el producto tal cual sale.',
-    elegirProducto: 'Personalizar',
-    notaMockup:
-      'Arrastra tu logo dentro del recuadro: es la zona que se imprime en este producto.',
-    // Los mismos tres pasos, sin hablar de color ni de girar: sobre una
-    // foto no hay ninguna de las dos cosas.
-    introMockup:
-      'Coloca tu logo sobre el producto y añade texto. Así es como se va a ver impreso.',
-    paso1Mockup: 'Elige el producto',
-    paso3Mockup: 'Arrástralo dentro del recuadro para colocarlo',
-    exportarMockup: 'Descargar imagen',
+
+    colorPrenda: 'Color del producto',
     color: 'Color',
-    logos: 'Logos',
-    subirLogo: 'Subir un logo',
-    sinLogos:
-      'Todavía ninguno. Un PNG con fondo transparente o un SVG dan el mejor resultado.',
+    hex: 'Color exacto en HEX',
+    areaImpresion: 'Área de impresión',
+    notaArea:
+      'Dónde se imprime en este producto. Al cambiarla, tu diseño se recoloca dentro del área nueva.',
+    notaMockupPropio:
+      'Esta foto es tuya, así que nadie sabe aún dónde se imprime en ella. Marca el recuadro una vez y se queda guardado con tu diseño.',
+    ajustarArea: 'Marcar el área de impresión',
+    terminarArea: 'Listo, ya está marcada',
+    quitarMockup: 'Quitar mi mockup',
+
+    logos: 'Logos e imágenes',
+    notaLogos: 'PNG con fondo transparente, JPG, WEBP o SVG. Hasta 8 MB.',
+    subirLogo: 'Subir mi logo',
+    anadirOtroLogo: 'Añadir otro logo',
+    sinLogos: 'Todavía no has subido ningún logo.',
+
     texto: 'Texto',
     anadirTexto: 'Añadir texto',
     anadirOtroTexto: 'Añadir otro texto',
-    editarTexto: 'Editar el texto',
-    escribeAqui: 'Escribe aquí',
+    escribeAqui: 'Escribe aquí…',
     textoPorDefecto: 'TU TEXTO',
-    saltoDeLinea: 'Salta de línea para poner más de uno.',
+    saltoDeLinea: 'Pulsa Intro para escribir en dos líneas.',
     tipografia: 'Tipografía',
-    arrastrarCapa:
-      'Arrástralo sobre la prenda para colocarlo: con el ratón en el ordenador, con el dedo en el móvil.',
-    colocarEn: 'O colócalo de un toque en',
-    giraParaVer: 'Gira la prenda para ver cómo queda por cada lado.',
+    alineacion: 'Alineación',
+    alineaciones: {
+      izquierda: 'Alinear a la izquierda',
+      centro: 'Centrar',
+      derecha: 'Alinear a la derecha',
+    },
     colorTexto: 'Color del texto',
+    sinTextos: 'Todavía no has añadido ningún texto.',
+
+    capas: 'Capas',
+    notaCapas: 'La de arriba se imprime encima de las demás.',
+    sinCapas: 'Aún no hay nada sobre el producto.',
+    subirCapa: 'Subir una capa',
+    bajarCapa: 'Bajar una capa',
+    eliminar: 'Eliminar',
+    duplicar: 'Duplicar',
+    centrarH: 'Centrar a lo ancho',
+    centrarV: 'Centrar a lo alto',
+
+    elemento: 'Elemento seleccionado',
+    sinSeleccion: 'Toca un logo o un texto sobre el producto para ajustarlo aquí.',
+    colocarEn: 'Colocar en',
     tamano: 'Tamaño',
     rotacion: 'Rotación',
     horizontal: 'Horizontal',
     vertical: 'Vertical',
-    eliminarTexto: 'Eliminar el texto',
-    ajusteFino: 'O ajústalo al milímetro aquí abajo.',
     opacidad: 'Opacidad',
-    quitarLogo: 'Quitar el logo',
-    ajustar: 'Ajustar',
-    subiendoImagen: 'Subiendo…',
-    anadirOtroLogo: 'Añadir otro logo',
-    guardadoA: 'Diseño guardado a las',
-    guardadoNota:
-      'Este enlace lo devuelve tal como está, y tu navegador lo recordará la próxima vez.',
-    errorGuardar: 'No pudimos guardar el diseño.',
+
+    notaTiradores:
+      'Arrástralo para moverlo, tira de una esquina para cambiar el tamaño y del punto de arriba para girarlo.',
+    notaMockup: 'Arrastra tu logo dentro del recuadro: es la zona que se imprime.',
+    notaAjustarArea:
+      'Mueve y estira el recuadro hasta cubrir la zona donde se va a imprimir en tu foto.',
+    notaGirar: 'Arrastra tu logo sobre la prenda y gírala para verlo desde cualquier lado.',
+    avisoFuera:
+      'Parte de tu diseño se sale del área de impresión y no se imprimirá. Hazlo más pequeño o muévelo adentro.',
+    soltarLogo: 'Suelta la imagen para añadirla como logo',
+
+    guardadoA: 'Guardado a las',
+    guardadoNota: 'El enlace de esta página retoma tu diseño cuando vuelvas.',
+    errorGuardar: 'No se pudo guardar el diseño. Inténtalo de nuevo.',
     errorGuardarCotizar:
-      'No pudimos guardar el diseño, así que la cotización no lo incluiría. Vuelve a intentarlo.',
-    sinModelo:
-      'Todavía no hay ningún modelo 3D cargado. Sube un archivo .glb desde el panel de administración para ver la prenda.',
-    diagNoCarga: 'El modelo no se pudo cargar:',
-    diagMallas: 'malla(s)',
-    diagPintadas: 'con el diseño aplicado',
-    diagMapeo: 'mapeo',
-    diagMapeoMal: '(suele dar problemas)',
-    cargandoModelo: 'Cargando el modelo…',
-    cargandoVisor: 'Cargando el visor 3D…',
-    notaColor:
-      'El color es el mismo por delante y por detrás: la prenda se compra hecha y se imprime encima.',
+      'No se pudo guardar el diseño, así que la cotización llegaría sin él. Inténtalo de nuevo.',
     sinAlmacenamiento:
-      'No hay conexión con el almacén de imágenes. Puedes diseñar y exportar la imagen, pero los logos que subas no se guardan y se pierden al recargar.',
+      'El guardado no está configurado en este sitio, así que tu diseño vive solo en esta pestaña. Descárgalo antes de cerrarla.',
     imagenTemporal:
-      'No hay conexión con el almacén de imágenes: el logo se ve, pero solo vive en esta pestaña y no se puede guardar.',
-    errorImagen: 'No pudimos procesar la imagen.',
-    abreEl3D: 'Abre la vista 3D antes de exportar: las cuatro vistas salen de ahí.',
-    vistas: { frontal: 'Frontal', trasera: 'Trasera' },
+      'La imagen se ve, pero no se ha podido subir: vive solo en esta pestaña y desaparecerá al recargar.',
+    errorImagen: 'No se pudo usar esa imagen. Prueba con otra.',
+    abreEl3D: 'Espera a que termine de cargarse el producto y vuelve a intentarlo.',
+
+    sinModelo: 'Todavía no hay ninguna prenda 3D cargada. Elige un producto de la galería.',
+    cargandoVisor: 'Cargando el visor 3D…',
+    cargandoModelo: 'Cargando el modelo…',
+    diagNoCarga: 'El modelo no se pudo cargar:',
+    diagMallas: 'mallas',
+    diagPintadas: 'pintadas',
+
+    vistas: { frontal: 'Frente', trasera: 'Espalda' },
     colores: {
       '#FFFFFF': 'Blanco',
       '#F3EFE7': 'Hueso',
@@ -469,6 +551,27 @@ const ES: Textos = {
       'frontal-grande': 'Frontal grande',
       nuca: 'Nuca',
       espalda: 'Espalda completa',
+    },
+    productos: {
+      camiseta: 'Camiseta',
+      polo: 'Polo',
+      'manga-larga': 'Manga larga',
+      hoodie: 'Hoodie',
+      gorra: 'Gorra',
+      taza: 'Taza',
+      termo: 'Termo',
+      tote: 'Tote bag',
+    },
+    areas: {
+      frontal: 'Frontal',
+      'pecho-izq': 'Pecho izquierdo',
+      'frontal-grande': 'Frontal grande',
+      espalda: 'Espalda',
+      nuca: 'Nuca',
+      frente: 'Frente',
+      'frente-alto': 'Frente alto',
+      'frente-grande': 'Frente grande',
+      reverso: 'Reverso',
     },
   },
   nav: {
@@ -716,84 +819,122 @@ ${enlace}`,
 
 const EN: Textos = {
   estudio: {
-    antetitulo: 'Design Studio',
-    titulo: 'Design your garment',
+    antetitulo: 'NYX · Design Studio',
+    titulo: 'Customize your product',
     intro:
-      'Pick the garment color, place your logo and add text. Spin it in 3D to see it before you order.',
+      'Pick a product or upload your own, choose a color and place your logo. What you see here is what gets printed.',
+
     deshacer: 'Undo',
     rehacer: 'Redo',
-    exportar: 'Export 4 views',
+    reiniciar: 'Start over',
+    confirmarReinicio:
+      'Remove every logo and text and start over? The product and its color stay as they are.',
+    exportar: 'Download 4 views',
+    exportarMockup: 'Download design',
     guardando: 'Saving…',
     guardar: 'Save',
     cotizar: 'Request a quote',
-    paso1: 'Pick the garment color',
-    paso2: 'Upload a logo or add text',
-    paso3: 'Drag it on the garment and spin it to see',
+
+    pasoProducto: 'Choose your product',
+    tuMockup: 'Your mockup',
+    subiendoImagen: 'Uploading…',
+
+    herramientasTitulo: 'Tools',
+    herramientas: {
+      producto: 'Product',
+      logos: 'Logos',
+      texto: 'Text',
+      capas: 'Layers',
+    },
+
+    alejar: 'Zoom out',
+    acercar: 'Zoom in',
+    encuadrar: 'Fit to view',
+    pantallaCompleta: 'Full screen',
     lado: 'Side',
-    colorPrenda: 'Garment color',
-    modelo: 'Model',
-    producto: 'Product',
-    notaProducto:
-      'Pick what you want to see your design on. 3D garments spin; photos show the product as it comes.',
-    elegirProducto: 'Personalize',
-    notaMockup:
-      'Drag your logo inside the frame: that is the area printed on this product.',
-    introMockup:
-      'Place your logo on the product and add text. This is how it will look printed.',
-    paso1Mockup: 'Pick the product',
-    paso3Mockup: 'Drag it inside the frame to place it',
-    exportarMockup: 'Download image',
+
+    colorPrenda: 'Product color',
     color: 'Color',
-    logos: 'Logos',
-    subirLogo: 'Upload a logo',
-    sinLogos: 'None yet. PNG with a transparent background or SVG give the best result.',
+    hex: 'Exact HEX color',
+    areaImpresion: 'Print area',
+    notaArea:
+      'Where this product gets printed. Switching it moves your design into the new area.',
+    notaMockupPropio:
+      'This photo is yours, so nobody knows yet where it gets printed. Mark the frame once and it stays saved with your design.',
+    ajustarArea: 'Mark the print area',
+    terminarArea: 'Done, it is marked',
+    quitarMockup: 'Remove my mockup',
+
+    logos: 'Logos and images',
+    notaLogos: 'PNG with a transparent background, JPG, WEBP or SVG. Up to 8 MB.',
+    subirLogo: 'Upload my logo',
+    anadirOtroLogo: 'Add another logo',
+    sinLogos: 'You have not uploaded a logo yet.',
+
     texto: 'Text',
     anadirTexto: 'Add text',
-    anadirOtroTexto: 'Add another text',
-    editarTexto: 'Edit text',
-    escribeAqui: 'Type here',
+    anadirOtroTexto: 'Add more text',
+    escribeAqui: 'Type here…',
     textoPorDefecto: 'YOUR TEXT',
-    saltoDeLinea: 'Break the line to add more than one.',
+    saltoDeLinea: 'Press Enter to write on two lines.',
     tipografia: 'Typeface',
-    arrastrarCapa:
-      'Drag it on the garment to place it: with the mouse on a computer, with your finger on a phone.',
-    colocarEn: 'Or drop it in one tap on',
-    giraParaVer: 'Spin the garment to check how it looks on each side.',
+    alineacion: 'Alignment',
+    alineaciones: {
+      izquierda: 'Align left',
+      centro: 'Center',
+      derecha: 'Align right',
+    },
     colorTexto: 'Text color',
+    sinTextos: 'You have not added any text yet.',
+
+    capas: 'Layers',
+    notaCapas: 'The top one prints over the rest.',
+    sinCapas: 'Nothing on the product yet.',
+    subirCapa: 'Move up one layer',
+    bajarCapa: 'Move down one layer',
+    eliminar: 'Delete',
+    duplicar: 'Duplicate',
+    centrarH: 'Center horizontally',
+    centrarV: 'Center vertically',
+
+    elemento: 'Selected element',
+    sinSeleccion: 'Tap a logo or a text on the product to adjust it here.',
+    colocarEn: 'Place at',
     tamano: 'Size',
     rotacion: 'Rotation',
     horizontal: 'Horizontal',
     vertical: 'Vertical',
-    eliminarTexto: 'Remove the text',
-    ajusteFino: 'Or fine-tune it below.',
     opacidad: 'Opacity',
-    quitarLogo: 'Remove the logo',
-    ajustar: 'Adjust',
-    subiendoImagen: 'Uploading…',
-    anadirOtroLogo: 'Add another logo',
-    guardadoA: 'Design saved at',
-    guardadoNota:
-      'This link brings it back exactly as it is, and your browser will remember it next time.',
-    errorGuardar: 'We could not save the design.',
+
+    notaTiradores:
+      'Drag it to move, pull a corner to resize and the top dot to rotate.',
+    notaMockup: 'Drag your logo inside the frame: that is the area that gets printed.',
+    notaAjustarArea:
+      'Move and stretch the frame until it covers the area that gets printed on your photo.',
+    notaGirar: 'Drag your logo onto the garment and spin it to see it from any side.',
+    avisoFuera:
+      'Part of your design falls outside the print area and will not be printed. Make it smaller or move it in.',
+    soltarLogo: 'Drop the image to add it as a logo',
+
+    guardadoA: 'Saved at',
+    guardadoNota: 'This page link picks your design up again when you come back.',
+    errorGuardar: 'The design could not be saved. Please try again.',
     errorGuardarCotizar:
-      'We could not save the design, so the quote would not include it. Please try again.',
-    sinModelo:
-      'No 3D model has been loaded yet. Upload a .glb file from the admin panel to see the garment.',
-    diagNoCarga: 'The model could not be loaded:',
-    diagMallas: 'mesh(es)',
-    diagPintadas: 'with the design applied',
-    diagMapeo: 'mapping',
-    diagMapeoMal: '(usually gives trouble)',
-    cargandoModelo: 'Loading the model…',
-    cargandoVisor: 'Loading the 3D viewer…',
-    notaColor:
-      'The color is the same front and back: the garment is bought ready-made and printed on top.',
+      'The design could not be saved, so the quote would arrive without it. Please try again.',
     sinAlmacenamiento:
-      'There is no connection to the image store. You can design and export the image, but the logos you upload are not saved and are lost on reload.',
+      'Saving is not set up on this site, so your design lives only in this tab. Download it before closing.',
     imagenTemporal:
-      'There is no connection to the image store: the logo shows, but it only lives in this tab and cannot be saved.',
-    errorImagen: 'We could not process the image.',
-    abreEl3D: 'Open the 3D view before exporting: all four views come from it.',
+      'The image shows up, but it could not be uploaded: it lives only in this tab and will be gone on reload.',
+    errorImagen: 'That image could not be used. Try another one.',
+    abreEl3D: 'Wait for the product to finish loading and try again.',
+
+    sinModelo: 'No 3D garment has been uploaded yet. Pick a product from the gallery.',
+    cargandoVisor: 'Loading the 3D viewer…',
+    cargandoModelo: 'Loading the model…',
+    diagNoCarga: 'The model could not load:',
+    diagMallas: 'meshes',
+    diagPintadas: 'textured',
+
     vistas: { frontal: 'Front', trasera: 'Back' },
     colores: {
       '#FFFFFF': 'White',
@@ -812,7 +953,7 @@ const EN: Textos = {
       '#C99A2E': 'NYX gold',
       '#A8622A': 'Terracotta',
       '#6B4A2F': 'Chocolate',
-      '#CFE1F2': 'Sky blue',
+      '#CFE1F2': 'Sky',
       '#5B8FC7': 'Light blue',
       '#3A5A8C': 'Blue',
       '#1E2A4A': 'Navy',
@@ -835,6 +976,27 @@ const EN: Textos = {
       'frontal-grande': 'Large front',
       nuca: 'Back of the neck',
       espalda: 'Full back',
+    },
+    productos: {
+      camiseta: 'T-shirt',
+      polo: 'Polo shirt',
+      'manga-larga': 'Long sleeve',
+      hoodie: 'Hoodie',
+      gorra: 'Cap',
+      taza: 'Mug',
+      termo: 'Tumbler',
+      tote: 'Tote bag',
+    },
+    areas: {
+      frontal: 'Front',
+      'pecho-izq': 'Left chest',
+      'frontal-grande': 'Large front',
+      espalda: 'Back',
+      nuca: 'Back of the neck',
+      frente: 'Front',
+      'frente-alto': 'Upper front',
+      'frente-grande': 'Large front',
+      reverso: 'Reverse',
     },
   },
   nav: {

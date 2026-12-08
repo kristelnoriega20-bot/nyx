@@ -287,7 +287,6 @@ function pintarTexto(
   ctx.globalAlpha = acotar(capa.opacidad, 0, 1)
   ctx.fillStyle = capa.color || '#000000'
   ctx.font = descripcionFuente(capa.fuente, px)
-  ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
 
   ctx.translate((capa.x / 100) * medida.ancho, (capa.y / 100) * medida.alto)
@@ -299,8 +298,24 @@ function pintarTexto(
   // segunda no desplace lo que ya estaba colocado.
   const inicio = -((lineas.length - 1) * alturaLinea) / 2
 
+  // LA ALINEACION SE RESUELVE CONTRA EL BLOQUE, NO CONTRA EL LIENZO.
+  //
+  // Lo natural seria poner textAlign = 'left' y pintar en x = 0, pero
+  // entonces alinear a la izquierda EMPUJA el texto hacia la derecha: la
+  // capa esta colocada por su centro, asi que la x = 0 local es el centro y
+  // el bloque entero se iria medio ancho. Se mide el bloque y se pinta
+  // desde su borde, de modo que cambiar la alineacion recoloca las lineas
+  // entre si y deja la capa donde estaba.
+  const alineacion = capa.alineacion ?? 'centro'
+  const anchoBloque =
+    alineacion === 'centro' ? 0 : Math.max(...lineas.map((l) => ctx.measureText(l).width), 0)
+
+  ctx.textAlign =
+    alineacion === 'izquierda' ? 'left' : alineacion === 'derecha' ? 'right' : 'center'
+  const x = alineacion === 'izquierda' ? -anchoBloque / 2 : alineacion === 'derecha' ? anchoBloque / 2 : 0
+
   lineas.forEach((linea, i) => {
-    ctx.fillText(linea, 0, inicio + i * alturaLinea)
+    ctx.fillText(linea, x, inicio + i * alturaLinea)
   })
 
   ctx.restore()

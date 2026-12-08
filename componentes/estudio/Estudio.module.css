@@ -1,564 +1,197 @@
+/* ===========================================================================
+   Estudio de diseño
+
+   Tres zonas: la galería de productos arriba, y debajo el rail de
+   herramientas, el escenario y el panel de propiedades.
+
+   LAS DOS DECISIONES QUE GOBIERNAN TODO LO DEMÁS
+
+   1. Nada es rectangular ni plano. El cliente lo pidió con estas palabras:
+      «mejorar los botones para que no sean tan planos ni cuadrados». Así que
+      todo lo pulsable comparte radio, un borde de un píxel, una sombra corta
+      y la misma curva de animación. Los radios salen del sistema de diseño
+      del sitio (globals.css) y no se inventan aquí.
+
+   2. Un solo acento. El oro marca lo que está elegido y la acción principal,
+      y nada más. Cuando el oro marcaba también los bordes y los títulos, la
+      pantalla entera parecía estar seleccionada y no se veía dónde estabas.
+   =========================================================================== */
+
 .estudio {
-  background: var(--negro-2);
-  min-height: 100vh;
-  padding: clamp(20px, 3vw, 34px) clamp(16px, 3vw, 34px) clamp(40px, 5vw, 64px);
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 28px) 64px;
 }
+
+/* --------------------------------------------------------------- Cabecera */
 
 .cabecera {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
   align-items: flex-end;
   justify-content: space-between;
-  max-width: 1500px;
-  margin: 0 auto 22px;
+  gap: 18px;
+  padding: clamp(22px, 4vw, 38px) 0 20px;
+}
+
+.antetitulo {
+  display: block;
+  font: 500 10.5px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--oro);
 }
 
 .titulo {
-  margin: 10px 0 0;
-  font: 400 clamp(24px, 3.4vw, 36px) / 1.1 var(--fuente-serif), Georgia, serif;
+  margin: 10px 0 8px;
+  font: 300 clamp(26px, 4vw, 38px) / 1.1 var(--fuente-serif), serif;
+  letter-spacing: -0.01em;
   color: var(--blanco);
 }
 
 .pista {
-  margin: 10px 0 0;
-  max-width: 62ch;
-  font: 300 12.5px/1.7 var(--fuente-sans), sans-serif;
-  color: var(--gris-suave);
+  margin: 0;
+  max-width: 54ch;
+  font: 300 13px/1.7 var(--fuente-sans), sans-serif;
+  color: var(--gris-texto);
 }
 
 .barra {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-  align-items: center;
 }
 
-.cuerpo {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 18px;
-  max-width: 1500px;
-  margin: 0 auto;
-  align-items: start;
-}
-
-@media (min-width: 860px) {
-  .cuerpo {
-    grid-template-columns: minmax(0, 1fr) 320px;
-  }
-}
-
-@media (min-width: 1200px) {
-  .cuerpo {
-    grid-template-columns: minmax(0, 1fr) 360px;
-  }
-}
-
-/* --- Lienzo --------------------------------------------------------------- */
-
-.lienzo {
-  position: relative;
-  aspect-ratio: 1;
-  width: 100%;
-  /* Tope de tamaño: un cuadrado de mil pixeles no ayuda a nadie. */
-  max-width: 660px;
-  margin: 0 auto;
-  overflow: hidden;
-  background: var(--negro-4);
-  border: 1px solid var(--linea-oro);
-}
-
-/* El 3D se queda más pequeño a propósito: es para comprobar cómo queda, y
-   ocupando media pantalla deja el panel de controles fuera de la vista. */
-.lienzoCompacto {
-  max-width: 480px;
-}
-
-/* Guía de uso sobre el lienzo. Sin ella, una prenda de un solo color no dice
-   qué se espera de ti. */
-/* Va por encima del cuerpo y a todo lo ancho: dentro de la columna del lienzo
-   le robaba altura a lo unico que conviene tener siempre delante. */
-.guia {
+.grupoIconos {
   display: flex;
-  flex-wrap: wrap;
-  gap: 14px 22px;
-  max-width: 1500px;
-  margin: 0 auto 14px;
-  padding: 11px 14px;
-  background: var(--negro-3);
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
   border: 1px solid var(--linea-tenue);
-}
-
-.guiaPaso {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  font: 300 11.5px/1.5 var(--fuente-sans), sans-serif;
-  color: var(--gris-texto);
-}
-
-.guiaNumero {
-  flex: none;
-  font: 400 11px/1 var(--fuente-serif), Georgia, serif;
-  color: var(--oro);
-}
-
-.lienzo canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  /* SIN ESTO EL MOVIL NO DEJA ARRASTRAR NADA. El lienzo salia con
-     touch-action: auto, asi que el navegador interpretaba el primer
-     desplazamiento del dedo como "desplazar la pagina", se quedaba el gesto y
-     cancelaba el puntero: ni se giraba la prenda ni se movia el logo. La
-     pagina se sigue desplazando por los lados y por debajo, que en movil es
-     donde el lienzo deja sitio (mide 38vh).
-
-     !important porque el valor viene puesto en el atributo style del propio
-     <canvas>, que lo monta react-three-fiber: una regla normal no lo gana.
-     Comprobado en el navegador, no supuesto: sin esto el touch-action
-     calculado seguia siendo auto. */
-  touch-action: none !important;
-}
-
-/* El lienzo del mockup. Lo de arriba —posicion, tamano y touch-action— ya se
-   lo da «.lienzo canvas», que vale para los dos: el canvas del 3D lo monta
-   react-three-fiber y este lo monta React, pero dentro del mismo hueco.
-
-   La mano abierta no es adorno: una foto de producto no dice que se pueda
-   tocar. Al agarrar se cierra, y eso confirma que el logo quedo cogido. */
-.lienzoMockup {
-  cursor: grab;
-}
-
-.lienzoMockup:active {
-  cursor: grabbing;
-}
-
-.pestanas {
-  display: flex;
-  gap: 2px;
-  margin-bottom: 12px;
-}
-
-.pestana {
-  font: 500 11.5px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.08em;
-  color: var(--gris-texto);
-  background: none;
-  border: 1px solid var(--linea);
-  padding: 11px 16px;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.pestana:hover {
-  color: var(--blanco);
-  border-color: var(--blanco);
-}
-
-.pestana[data-activa='true'] {
-  color: var(--negro);
-  background: var(--oro-claro);
-  border-color: var(--oro-claro);
-}
-
-/* --- Panel de controles --------------------------------------------------- */
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.bloque {
-  background: var(--negro-3);
-  border: 1px solid var(--linea-tenue);
-  padding: 18px;
-}
-
-.tituloBloque {
-  font: 600 9.5px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--oro);
-  margin-bottom: 16px;
-}
-
-/* Aclaracion bajo el titulo de un bloque. La usa el color de la prenda para
-   decir que es uno solo: los clientes daban por hecho que podian poner un
-   color delante y otro detras, y solo lo descubrian al cotizar. */
-.notaBloque {
-  margin: -10px 0 14px;
-  font: 400 11px/1.45 var(--fuente-sans), sans-serif;
-  color: var(--gris-suave);
-}
-
-/* Como se coloca una capa: arrastrandola sobre la prenda.
-   Va antes que los botones de posicion y no en gris de nota al pie porque es
-   la forma principal desde que NYX la pidio, y un consejo en gris claro no lo
-   lee nadie: la linea de oro a la izquierda es lo que hace que se mire. */
-.notaArrastre {
-  margin: -10px 0 14px;
-  padding-left: 10px;
-  border-left: 1px solid var(--linea-oro);
-  font: 400 11px/1.55 var(--fuente-sans), sans-serif;
-  color: var(--gris-texto);
-}
-
-.fila {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.fila:last-child {
-  margin-bottom: 0;
-}
-
-.etiqueta {
-  flex: none;
-  width: 84px;
-  font: 400 11px/1.3 var(--fuente-sans), sans-serif;
-  color: var(--gris-texto);
-}
-
-.valor {
-  flex: none;
-  width: 44px;
-  text-align: right;
-  font: 400 11px/1 ui-monospace, Menlo, monospace;
-  color: var(--gris-suave);
-}
-
-.deslizador {
-  flex: 1;
-  accent-color: var(--oro);
-  cursor: pointer;
-}
-
-.color {
-  width: 44px;
-  height: 32px;
-  padding: 0;
-  background: none;
-  border: 1px solid var(--linea);
-  cursor: pointer;
-}
-
-.campoTexto {
-  flex: 1;
-  min-width: 0;
-  font: 400 12px/1.4 var(--fuente-sans), sans-serif;
-  color: var(--blanco);
+  border-radius: var(--radio);
   background: var(--negro-4);
-  border: 1px solid var(--linea);
-  padding: 9px 11px;
-  outline: none;
 }
 
-.campoTexto:focus {
-  border-color: var(--oro);
-}
+/* ---------------------------------------------------------------- Botones */
 
-.paleta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.muestra {
-  width: 26px;
-  height: 26px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  cursor: pointer;
-  padding: 0;
-}
-
-.muestra[data-activa='true'] {
-  outline: 2px solid var(--oro-claro);
-  outline-offset: 2px;
-}
-
-/* --- Capas ---------------------------------------------------------------- */
-
-.listaCapas {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.capa {
-  display: flex;
+/* El botón base. Los de abajo solo cambian de color: el tamaño, la forma, la
+   sombra y la transición se declaran una vez, que es lo que hace que puestos
+   en fila se vean de la misma familia. */
+.boton,
+.botonTenue,
+.archivo,
+.botonBorrar {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
-  background: var(--negro-4);
-  border: 1px solid var(--linea);
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  font: 500 12px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.04em;
   cursor: pointer;
-  text-align: left;
-  width: 100%;
-  transition: 0.2s ease;
-}
-
-.capa:hover {
-  border-color: rgba(226, 189, 99, 0.5);
-}
-
-.capa[data-seleccionada='true'] {
-  border-color: var(--oro);
-}
-
-.miniCapa {
-  flex: none;
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-  background: #ffffff10;
-}
-
-.nombreCapa {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
-  font: 400 12px/1.3 var(--fuente-sans), sans-serif;
-  color: var(--blanco);
+  box-shadow: var(--sombra-corta);
+  transition:
+    transform 0.18s var(--curva),
+    background 0.18s var(--curva),
+    border-color 0.18s var(--curva),
+    box-shadow 0.18s var(--curva),
+    color 0.18s var(--curva);
 }
 
-.vistaCapa {
-  flex: none;
-  font: 400 9.5px/1 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--gris-suave);
+.boton:hover:not(:disabled),
+.botonTenue:hover:not(:disabled),
+.archivo:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.9);
 }
 
-.vacio {
-  font: 300 11.5px/1.7 var(--fuente-sans), sans-serif;
-  color: var(--gris-suave);
+.boton:active:not(:disabled),
+.botonTenue:active:not(:disabled),
+.archivo:active:not(:disabled) {
+  transform: translateY(0);
 }
-
-/* --- Botones -------------------------------------------------------------- */
 
 .boton {
-  font: 600 10.5px/1.2 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--negro);
-  background: var(--oro-degradado);
-  border: none;
-  padding: 12px 16px;
-  cursor: pointer;
-  transition: filter 0.2s ease;
+  background: var(--oro);
+  color: #140f02;
+  font-weight: 600;
 }
 
 .boton:hover:not(:disabled) {
-  filter: brightness(1.07);
-}
-
-.boton:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  background: var(--oro-claro);
 }
 
 .botonTenue {
-  font: 600 10.5px/1.2 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--gris-texto);
-  background: none;
-  border: 1px solid var(--linea);
-  padding: 12px 14px;
-  cursor: pointer;
-  transition: 0.2s ease;
+  background: var(--negro-4);
+  border-color: var(--linea);
+  color: var(--gris-claro);
 }
 
 .botonTenue:hover:not(:disabled) {
+  border-color: var(--linea-oro);
   color: var(--blanco);
-  border-color: var(--blanco);
 }
 
-.botonTenue:disabled {
-  opacity: 0.35;
+.boton:disabled,
+.botonTenue:disabled,
+.archivo:disabled {
+  opacity: 0.45;
   cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* El de subir archivo ocupa todo el ancho del panel: es la acción con la que
+   empieza todo en su bloque, y un botón pequeño y centrado ahí se lee como
+   secundario. */
+.archivo {
+  width: 100%;
+  background: rgba(194, 154, 69, 0.1);
+  border-color: var(--linea-oro);
+  color: var(--oro-claro);
+}
+
+.archivo:hover:not(:disabled) {
+  background: rgba(194, 154, 69, 0.18);
+  color: var(--blanco);
 }
 
 .botonBorrar {
-  font: 600 9.5px/1.2 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #e59a9a;
-  background: none;
-  border: 1px solid rgba(200, 90, 90, 0.35);
-  padding: 9px 11px;
-  cursor: pointer;
+  width: 100%;
+  background: transparent;
+  border-color: rgba(190, 70, 70, 0.4);
+  color: #d98888;
+  box-shadow: none;
 }
 
 .botonBorrar:hover {
-  background: rgba(160, 50, 50, 0.16);
+  background: rgba(190, 70, 70, 0.14);
+  color: #ffbcbc;
 }
 
-.archivo {
-  display: block;
-  text-align: center;
-  font: 500 11px/1.4 var(--fuente-sans), sans-serif;
-  color: var(--gris-texto);
-  border: 1px dashed rgba(226, 189, 99, 0.5);
-  background: rgba(201, 154, 46, 0.05);
-  padding: 16px 12px;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.archivo:hover {
-  background: rgba(201, 154, 46, 0.1);
-  color: var(--blanco);
-}
-
-.aviso {
-  padding: 12px 14px;
-  margin-bottom: 14px;
-  font: 300 11.5px/1.7 var(--fuente-sans), sans-serif;
-  color: #e5c89a;
-  background: rgba(201, 154, 46, 0.1);
-  border: 1px solid rgba(201, 154, 46, 0.35);
-}
-
-/* Miniatura de textura predefinida. El patron se ve en pequeno sobre un gris
-   medio, que es lo que mas se parece a como quedara sobre la prenda. */
-.muestraTextura {
-  width: 40px;
-  height: 40px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background-color: #8a8a8a;
-  background-size: 40px 40px;
-  background-repeat: repeat;
-  cursor: pointer;
-  padding: 0;
-  transition: 0.2s ease;
-}
-
-.muestraTextura:hover {
-  border-color: var(--oro-claro);
-}
-
-.muestraTextura[data-activa='true'] {
-  outline: 2px solid var(--oro-claro);
-  outline-offset: 2px;
-}
-
-/* Botones de colocacion rapida del logo */
-.posiciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 14px;
-}
-
-.posicion {
-  font: 400 11px/1.2 var(--fuente-sans), sans-serif;
-  color: var(--gris-texto);
-  background: var(--negro-4);
-  border: 1px solid var(--linea);
-  padding: 8px 10px;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.posicion:hover {
-  color: var(--negro);
-  background: var(--oro-claro);
-  border-color: var(--oro-claro);
-}
-
-/* Diagnostico del visor 3D. Deliberadamente discreto pero legible: no es para
-   el cliente, es para saber por que no se ve lo que deberia verse. */
-.diagnostico {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 10px;
-  padding: 9px 12px;
-  background: var(--negro-4);
-  border: 1px solid var(--linea-tenue);
-  font: 400 10.5px/1.5 ui-monospace, Menlo, monospace;
-  color: var(--gris-suave);
-}
-
-.diagnosticoBien {
-  color: #7fc79a;
-}
-
-.diagnosticoMal {
-  color: #e59a9a;
-}
-
-/* Selector de tipografia: cada boton se muestra con SU familia, que es la
-   unica forma de elegir una sin probarlas todas. */
-.fuentes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 14px;
-}
-
-.fuente {
-  min-width: 52px;
-  padding: 8px 10px;
-  background: var(--negro-4);
-  border: 1px solid var(--linea);
-  color: var(--blanco);
-  cursor: pointer;
-  transition: 0.2s ease;
-  line-height: 1.1;
-}
-
-.fuente:hover {
-  border-color: var(--oro-claro);
-}
-
-.fuente[data-activa='true'] {
-  border-color: var(--oro);
-  background: rgba(201, 154, 46, 0.12);
-}
-
-.fuenteMuestra {
-  display: block;
-  font-size: 19px;
-}
-
-.fuenteNombre {
-  display: block;
-  margin-top: 4px;
-  font: 400 9px/1.2 var(--fuente-sans), sans-serif;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--gris-suave);
-}
-
-/* Boton solo de icono, para deshacer y rehacer. Cuadrado y del mismo alto que
-   los demas botones de la barra. */
 .botonIcono {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 38px;
-  color: var(--gris-texto);
-  background: none;
-  border: 1px solid var(--linea);
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: var(--radio-chico);
+  background: transparent;
+  color: var(--gris-claro);
   cursor: pointer;
-  transition: 0.2s ease;
+  transition:
+    background 0.18s var(--curva),
+    color 0.18s var(--curva);
 }
 
 .botonIcono:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
   color: var(--blanco);
-  border-color: var(--blanco);
 }
 
 .botonIcono:disabled {
@@ -566,127 +199,882 @@
   cursor: not-allowed;
 }
 
-/* ---------------------------------------------------------------------------
-   El lienzo se queda a la vista mientras se editan los controles.
-
-   Sin esto, al bajar a ajustar el texto la prenda se salia de pantalla y habia
-   que subir despues de cada cambio para ver el resultado: editar a ciegas y
-   comprobar a posteriori, que es justo lo contrario de un editor visual.
-   --------------------------------------------------------------------------- */
-
-/* La prenda se queda a la vista mientras se editan los controles.
-   REGLA QUE NO SE PUEDE ROMPER: esto tiene que medir MENOS que la ventana. Un
-   elemento sticky mas alto que la pantalla se desplaza como cualquier otro, y
-   entonces no sirve de nada. Aqui dentro van solo las pestanas y el lienzo;
-   la guia y el diagnostico se sacaron por eso. */
-.columnaLienzo {
-  position: sticky;
-  /* Pegado arriba del todo en movil, donde cada pixel cuenta. */
-  top: 0;
-  z-index: 5;
-  /* Fondo propio: al desplazarse, los controles pasan por debajo. */
-  background: var(--negro-2);
-  padding-bottom: 10px;
-  /* El borde inferior separa la prenda de los controles que pasan por debajo;
-     sin el, al desplazarse parece que el panel se mete dentro del lienzo. */
-  box-shadow: 0 8px 16px -8px rgba(0, 0, 0, 0.9);
-}
-
-/* En pantalla estrecha el lienzo se encoge para que quepan tambien los
-   controles: un cuadrado a ancho completo ocuparia la pantalla entera y el
-   problema seguiria igual.
-
-   38vh y no mas: sumando las pestanas de cara y el respiro de abajo, la
-   columna fija queda en torno al 45% de la pantalla. Asi arriba se ve siempre
-   la prenda y abajo queda mas de la mitad para los controles, que es la
-   proporcion que hace util el conjunto. */
-@media (max-width: 859px) {
-  .lienzo {
-    max-width: min(100%, 38vh);
-  }
-}
-
-/* De 860 a 1200 hay dos columnas pero estrechas: el lienzo se ajusta al ancho
-   disponible en vez de imponer su cuadrado. */
-@media (min-width: 860px) and (max-width: 1199px) {
-  .lienzo {
-    max-width: min(100%, 60vh);
-  }
-}
-
-@media (min-width: 860px) {
-  .columnaLienzo {
-    /* Un respiro por arriba: en escritorio no hay barra que esquivar. */
-    top: 18px;
-    padding-bottom: 0;
-    box-shadow: none;
-  }
-}
-
-/* Muestras rapidas de color para el texto. El selector del sistema sigue ahi
-   para cualquier tono, pero elegir entre negro, blanco y los de la marca es lo
-   que se hace el 90% de las veces. */
-.muestraTexto {
-  width: 24px;
-  height: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+.botonIconoMini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--gris-medio);
   cursor: pointer;
-  padding: 0;
+  transition:
+    background 0.18s var(--curva),
+    color 0.18s var(--curva);
 }
 
-.muestraTexto[data-activa='true'] {
-  outline: 2px solid var(--oro-claro);
-  outline-offset: 2px;
+.botonIconoMini:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--blanco);
 }
 
-/* ---------------------------------------------------------------------------
-   El panel de controles se desplaza por dentro.
-
-   Con el lienzo fijo ya no se perdia de vista, pero la pagina entera seguia
-   moviendose. Dandole su propio desplazamiento, en escritorio no se mueve
-   nada: la prenda y los controles estan siempre donde se dejaron.
-
-   Solo en pantalla ancha. En movil un area con desplazamiento propio dentro
-   de una pagina que tambien se desplaza es un lio: ahi manda el flujo normal.
-   --------------------------------------------------------------------------- */
-
-@media (min-width: 860px) {
-  .panel {
-    position: sticky;
-    top: 18px;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(201, 154, 46, 0.35) var(--negro-2);
-    /* 18px de margen arriba y otros tantos abajo. */
-    max-height: calc(100vh - 36px);
-    overflow-y: auto;
-    /* Sitio para la barra, que si no tapa el borde de los bloques. */
-    padding-right: 4px;
-    overscroll-behavior: contain;
-  }
-
-  /* Barra discreta pero visible: si no se ve, nadie sabe que hay mas abajo. */
-  .panel::-webkit-scrollbar {
-    width: 8px;
-  }
-
-  .panel::-webkit-scrollbar-track {
-    background: var(--negro-2);
-  }
-
-  .panel::-webkit-scrollbar-thumb {
-    background: rgba(201, 154, 46, 0.35);
-    border-radius: 4px;
-  }
-
-  .panel::-webkit-scrollbar-thumb:hover {
-    background: rgba(201, 154, 46, 0.6);
-  }
+.botonIconoMini:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
 }
 
-/* El mismo aviso, pero colgando del lienzo del mockup.
+/* Botones que van juntos y se comportan como uno: alinear, duplicar, borrar. */
+.grupoBotones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
 
-   Necesita aire arriba: sin el margen quedaba pegado al borde inferior
-   del recuadro, leyendose como parte de la foto. */
+.botonGrupo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 36px;
+  border: 1px solid var(--linea-tenue);
+  border-radius: var(--radio-chico);
+  background: var(--negro-4);
+  color: var(--gris-claro);
+  cursor: pointer;
+  transition:
+    background 0.18s var(--curva),
+    border-color 0.18s var(--curva),
+    color 0.18s var(--curva);
+}
+
+.botonGrupo:hover {
+  border-color: var(--linea-oro);
+  color: var(--blanco);
+}
+
+.botonGrupo[data-activa='true'] {
+  background: rgba(194, 154, 69, 0.16);
+  border-color: var(--oro);
+  color: var(--oro-claro);
+}
+
+.botonGrupoBorrar:hover {
+  border-color: rgba(190, 70, 70, 0.5);
+  color: #ffbcbc;
+}
+
+/* ------------------------------------------------------------------ Aviso */
+
+.aviso {
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--linea-oro);
+  border-radius: var(--radio);
+  background: rgba(194, 154, 69, 0.08);
+  font: 300 12.5px/1.7 var(--fuente-sans), sans-serif;
+  color: var(--oro-claro);
+}
+
+/* ---------------------------------------------------------------- Galería */
+
+.galeria {
+  margin-bottom: 14px;
+  padding: 18px;
+  border: 1px solid var(--linea-tenue);
+  border-radius: var(--radio-grande);
+  background: var(--negro-3);
+}
+
+.tituloPaso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font: 500 12px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gris-claro);
+}
+
+.numeroPaso {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--oro);
+  color: #140f02;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* La tira se desplaza a lo ancho en vez de partirse en varias filas: con una
+   docena de productos, envolverlos empujaría el lienzo media pantalla hacia
+   abajo justo en el móvil, que es donde menos sitio hay. */
+.tiraProductos {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gris-fuerte) transparent;
+}
+
+.tarjetaProducto {
+  flex: none;
+  width: 92px;
+  padding: 10px 6px 8px;
+  border: 1px solid var(--linea-tenue);
+  border-radius: var(--radio);
+  background: var(--negro-4);
+  cursor: pointer;
+  transition:
+    transform 0.18s var(--curva),
+    border-color 0.18s var(--curva),
+    background 0.18s var(--curva);
+}
+
+.tarjetaProducto:hover {
+  transform: translateY(-2px);
+  border-color: var(--linea-oro);
+}
+
+.tarjetaProducto[data-activa='true'] {
+  border-color: var(--oro);
+  background: rgba(194, 154, 69, 0.1);
+}
+
+.tarjetaProducto:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.miniProducto {
+  display: block;
+  width: 100%;
+  height: 64px;
+  object-fit: contain;
+  /* Fondo claro bajo la miniatura: una camiseta negra sobre el panel negro no
+     se distingue de un hueco vacío. */
+  border-radius: var(--radio-chico);
+  background: var(--hueso);
+}
+
+.miniTexto,
+.miniSubir {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  border-radius: var(--radio-chico);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--gris-claro);
+  font: 600 15px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.06em;
+}
+
+.nombreProducto {
+  display: block;
+  margin-top: 7px;
+  font: 400 10px/1.3 var(--fuente-sans), sans-serif;
+  text-align: center;
+  color: var(--gris-texto);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tarjetaProducto[data-activa='true'] .nombreProducto {
+  color: var(--blanco);
+}
+
+.tarjetaSubir {
+  border-style: dashed;
+  border-color: var(--linea);
+}
+
+.tarjetaSubir[data-soltando='true'] {
+  border-color: var(--oro);
+  background: rgba(194, 154, 69, 0.14);
+}
+
+/* ----------------------------------------------------------------- Cuerpo */
+
+.cuerpo {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* --------------------------------------------------- Rail de herramientas */
+
+.rail {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--linea-tenue);
+  border-radius: var(--radio);
+  background: var(--negro-3);
+}
+
+.railBoton {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 4px;
+  border: 0;
+  border-radius: var(--radio-chico);
+  background: transparent;
+  color: var(--gris-medio);
+  font: 400 9.5px/1.2 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background 0.18s var(--curva),
+    color 0.18s var(--curva);
+}
+
+.railBoton:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--gris-claro);
+}
+
+.railBoton[data-activa='true'] {
+  background: rgba(194, 154, 69, 0.14);
+  color: var(--oro-claro);
+}
+
+/* -------------------------------------------------------------- Escenario */
+
+.escenario {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--linea-tenue);
+  border-radius: var(--radio-grande);
+  background: var(--negro-3);
+  overflow: hidden;
+}
+
+/* A pantalla completa el escenario deja de ser una tarjeta dentro de la
+   página: ocupa el monitor, así que el radio y el borde sobran y el fondo
+   tiene que llegar hasta los cuatro cantos. */
+.escenario:fullscreen {
+  border: 0;
+  border-radius: 0;
+  background: var(--negro-2);
+}
+
+.barraEscenario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--linea-tenue);
+}
+
+.pestanas {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--radio-chico);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.pestana {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--gris-medio);
+  font: 500 11px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background 0.18s var(--curva),
+    color 0.18s var(--curva);
+}
+
+.pestana:hover {
+  color: var(--gris-claro);
+}
+
+.pestana[data-activa='true'] {
+  background: var(--negro-5);
+  color: var(--blanco);
+  box-shadow: var(--sombra-corta);
+}
+
+.nombreEnBarra {
+  flex: 1;
+  min-width: 0;
+  font: 400 11.5px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.06em;
+  color: var(--gris-medio);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.valorZoom {
+  min-width: 42px;
+  font: 400 10.5px/1 var(--fuente-sans), sans-serif;
+  color: var(--gris-medio);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* El lienzo.
+
+   El fondo es claro aunque el estudio sea oscuro: el producto se mira contra
+   algo neutro, como en un estudio de fotografía, y una camiseta blanca sobre
+   negro engaña sobre cómo va a quedar impresa.
+
+   PERO NO ES BLANCO, y eso importa más de lo que parece: con el fondo en
+   blanco, una camiseta blanca —que es la que más se vende y con la que abre
+   el estudio— desaparecía y solo quedaban flotando el cuello y las costuras.
+   Un gris de estudio la recorta y no compite con ningún color de producto.
+
+   El alto se topa para que el producto quepa entero en la pantalla. Siendo
+   solo cuadrado, en un monitor ancho el lienzo medía novecientos píxeles de
+   alto y había que desplazarse para ver el bajo de la prenda, justo mientras
+   se arrastra un logo. */
+.lienzo {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+  aspect-ratio: 1 / 1;
+  max-height: min(620px, 64vh);
+  background: radial-gradient(118% 92% at 50% 8%, #f2f1ef 0%, #e4e3e0 58%, #d3d2cf 100%);
+}
+
+.escenario:fullscreen .lienzo {
+  aspect-ratio: auto;
+}
+
+.lienzo[data-soltando='true']::after {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 2px dashed var(--oro);
+  border-radius: var(--radio);
+  pointer-events: none;
+}
+
+.lienzoProducto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Sin esto, arrastrar con el dedo desplaza la página en vez de mover el
+     logo, y el estudio parece roto en el móvil. */
+  touch-action: none;
+}
+
+.lienzo canvas {
+  display: block;
+}
+
+.lienzoVacio {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 30px;
+  text-align: center;
+  font: 300 12.5px/1.8 var(--fuente-sans), sans-serif;
+  color: var(--gris-fuerte);
+}
+
+.soltarAqui {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  padding: 9px 16px;
+  border-radius: var(--radio);
+  background: rgba(10, 10, 10, 0.86);
+  color: var(--oro-claro);
+  font: 500 11.5px/1 var(--fuente-sans), sans-serif;
+  pointer-events: none;
+}
+
+/* Cuando algo se sale del area, la misma linea pasa a ser un aviso. Un
+   segundo renglon debajo lo habria dejado donde nadie mira; este sitio ya lo
+   lee quien esta colocando el logo. */
+.notaLienzo[data-aviso='true'] {
+  background: rgba(194, 154, 69, 0.1);
+  color: var(--oro-claro);
+}
+
 .notaLienzo {
-  margin-top: 12px;
+  margin: 0;
+  padding: 11px 14px;
+  border-top: 1px solid var(--linea-tenue);
+  font: 300 11.5px/1.6 var(--fuente-sans), sans-serif;
+  color: var(--gris-medio);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ Panel */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.bloque {
+  padding: 16px;
+  border: 1px solid var(--linea-tenue);
+  border-radius: var(--radio);
+  background: var(--negro-3);
+}
+
+.tituloBloque {
+  margin-bottom: 12px;
+  font: 500 10.5px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gris-claro);
+}
+
+.notaBloque {
+  margin: -6px 0 12px;
+  font: 300 11px/1.65 var(--fuente-sans), sans-serif;
+  color: var(--gris-medio);
+}
+
+.etiqueta {
+  display: block;
+  margin-bottom: 8px;
+  font: 400 11px/1 var(--fuente-sans), sans-serif;
+  color: var(--gris-texto);
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.fila .etiqueta {
+  margin-bottom: 0;
+  width: 72px;
+  flex: none;
+}
+
+.fila:last-child {
+  margin-bottom: 0;
+}
+
+.valor {
+  min-width: 42px;
+  font: 400 11px/1 var(--fuente-sans), sans-serif;
+  color: var(--gris-claro);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Deslizadores.
+   Se estilan a mano porque el nativo en Windows es una barra gris de hace
+   veinte años que choca con todo lo demás. */
+.deslizador {
+  flex: 1;
+  min-width: 0;
+  height: 4px;
+  appearance: none;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+}
+
+.deslizador::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--oro);
+  border: 2px solid var(--negro-3);
+  box-shadow: var(--sombra-corta);
+  cursor: grab;
+}
+
+.deslizador::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--oro);
+  border: 2px solid var(--negro-3);
+  cursor: grab;
+}
+
+.color {
+  width: 38px;
+  height: 34px;
+  flex: none;
+  padding: 2px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-chico);
+  background: var(--negro-4);
+  cursor: pointer;
+}
+
+.campoHex,
+.campoTexto {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-chico);
+  background: var(--negro-4);
+  color: var(--blanco);
+  font: 400 12px/1 var(--fuente-sans), sans-serif;
+  transition: border-color 0.18s var(--curva);
+}
+
+.campoHex {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+textarea.campoTexto {
+  height: auto;
+  padding: 10px 11px;
+  line-height: 1.5;
+}
+
+.campoHex:focus,
+.campoTexto:focus {
+  outline: none;
+  border-color: var(--oro);
+}
+
+/* ---------------------------------------------------------------- Paletas */
+
+.paleta {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.muestra,
+.muestraTexto {
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 7px;
+  cursor: pointer;
+  transition:
+    transform 0.16s var(--curva),
+    box-shadow 0.16s var(--curva);
+}
+
+.muestra:hover,
+.muestraTexto:hover {
+  transform: scale(1.12);
+}
+
+.muestra[data-activa='true'],
+.muestraTexto[data-activa='true'] {
+  /* Un aro por fuera y no un borde: un borde dorado sobre una muestra dorada
+     desaparece justo en la que hay que distinguir. */
+  box-shadow:
+    0 0 0 2px var(--negro-3),
+    0 0 0 4px var(--oro);
+}
+
+/* -------------------------------------------------------------- Preajustes */
+
+.posiciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.posicion {
+  padding: 8px 12px;
+  border: 1px solid var(--linea-tenue);
+  border-radius: 999px;
+  background: var(--negro-4);
+  color: var(--gris-texto);
+  font: 400 11px/1 var(--fuente-sans), sans-serif;
+  cursor: pointer;
+  transition:
+    background 0.18s var(--curva),
+    border-color 0.18s var(--curva),
+    color 0.18s var(--curva);
+}
+
+.posicion:hover {
+  border-color: var(--linea-oro);
+  color: var(--blanco);
+}
+
+.posicion[data-activa='true'] {
+  background: rgba(194, 154, 69, 0.16);
+  border-color: var(--oro);
+  color: var(--oro-claro);
+}
+
+/* ------------------------------------------------------------ Tipografías */
+
+.fuentes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.fuente {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 4px;
+  border: 1px solid var(--linea-tenue);
+  border-radius: var(--radio-chico);
+  background: var(--negro-4);
+  cursor: pointer;
+  transition:
+    border-color 0.18s var(--curva),
+    background 0.18s var(--curva);
+}
+
+.fuente:hover {
+  border-color: var(--linea-oro);
+}
+
+.fuente[data-activa='true'] {
+  border-color: var(--oro);
+  background: rgba(194, 154, 69, 0.12);
+}
+
+.fuenteMuestra {
+  font-size: 19px;
+  line-height: 1.1;
+  color: var(--blanco);
+}
+
+.fuenteNombre {
+  font: 400 9px/1.2 var(--fuente-sans), sans-serif;
+  color: var(--gris-medio);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ Capas */
+
+.listaCapas {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filaCapa {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: var(--radio-chico);
+  transition:
+    background 0.18s var(--curva),
+    border-color 0.18s var(--curva);
+}
+
+.filaCapa:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.filaCapa[data-seleccionada='true'] {
+  border-color: var(--oro);
+  background: rgba(194, 154, 69, 0.1);
+}
+
+.capa {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.miniCapa,
+.miniCapaTexto {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 6px;
+  background: var(--hueso);
+  object-fit: contain;
+}
+
+.miniCapaTexto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--gris-claro);
+}
+
+.nombreCapa {
+  flex: 1;
+  min-width: 0;
+  font: 400 11.5px/1.3 var(--fuente-sans), sans-serif;
+  color: var(--gris-claro);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vistaCapa {
+  flex: none;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font: 400 9px/1 var(--fuente-sans), sans-serif;
+  color: var(--gris-medio);
+}
+
+/* ----------------------------------------------------------------- Varios */
+
+.vacio {
+  margin: 0;
+  font: 300 11.5px/1.7 var(--fuente-sans), sans-serif;
+  color: var(--gris-fuerte);
+}
+
+.guardado {
+  margin: 0;
+  padding: 0 2px;
+  font: 300 10.5px/1.6 var(--fuente-sans), sans-serif;
+  color: var(--gris-fuerte);
+}
+
+.diagnostico {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--linea-tenue);
+  border-radius: var(--radio);
+  background: var(--negro-2);
+  font: 400 10px/1.5 monospace;
+  color: var(--gris-fuerte);
+}
+
+.diagnosticoBien {
+  color: #7fb89a;
+}
+
+.diagnosticoMal {
+  color: #d98888;
+}
+
+/* ===========================================================================
+   Tamaños de pantalla
+
+   De pequeño a grande, y no al revés. El estudio se usa mucho desde el móvil
+   —la clienta mira el catálogo y prueba su logo desde el teléfono—, así que
+   el orden natural es el estrecho y lo demás son añadidos.
+   =========================================================================== */
+
+/* Hasta 899: una columna. El rail es una barra pegada abajo y el panel es una
+   hoja que se abre y se cierra, porque los dos a la vez no caben junto al
+   producto, y lo que no puede faltar nunca es ver el producto. */
+@media (max-width: 899px) {
+  .escenario {
+    order: 1;
+  }
+
+  .rail {
+    order: 2;
+    position: sticky;
+    bottom: 10px;
+    z-index: 5;
+    background: var(--negro-4);
+    box-shadow: var(--sombra-media);
+  }
+
+  .panel {
+    order: 3;
+  }
+
+  .panel[data-abierto='false'] {
+    display: none;
+  }
+
+  .lienzo {
+    min-height: 0;
+  }
+
+  .barra {
+    width: 100%;
+  }
+
+  .boton,
+  .botonTenue {
+    flex: 1;
+    padding: 0 12px;
+  }
+}
+
+/* Desde 900: el rail se pone de pie a la izquierda y el panel baja entero, que
+   a este ancho da más sitio al producto que una tercera columna estrecha. */
+@media (min-width: 900px) {
+  .cuerpo {
+    grid-template-columns: 74px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .rail {
+    flex-direction: column;
+    position: sticky;
+    top: 92px;
+  }
+
+  .panel {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(258px, 1fr));
+    align-items: start;
+  }
+}
+
+/* Desde 1200 caben las tres columnas de verdad, que es la distribución que
+   pidió el cliente: herramientas, producto y propiedades. */
+@media (min-width: 1200px) {
+  .cuerpo {
+    grid-template-columns: 74px minmax(0, 1fr) 328px;
+  }
+
+  .panel {
+    grid-column: auto;
+    display: flex;
+    position: sticky;
+    top: 92px;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gris-fuerte) transparent;
+  }
 }

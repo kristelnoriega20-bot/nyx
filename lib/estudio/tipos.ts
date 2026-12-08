@@ -11,6 +11,11 @@
  *    solo el PNG deja el trabajo imposible de retomar.
  */
 
+// Solo el tipo, nunca el valor: mockups.ts importa de aquí y aquí se importa
+// de mockups.ts. Los tipos se borran al compilar, así que el círculo no
+// existe en tiempo de ejecución; una importación de valor sí lo crearía.
+import type { ZonaImpresion } from './mockups'
+
 export type Vista = 'frontal' | 'trasera'
 
 export const VISTAS: Vista[] = ['frontal', 'trasera']
@@ -39,6 +44,15 @@ export interface CapaLogo {
   z: number
 }
 
+/**
+ * Cómo se alinean las líneas de un texto de varias líneas entre sí.
+ *
+ * No mueve la capa: el centro sigue donde estaba. Lo que decide es si las
+ * líneas se cuadran por la izquierda, por el medio o por la derecha, que es
+ * lo que diferencia un bloque de texto de una lista de palabras sueltas.
+ */
+export type Alineacion = 'izquierda' | 'centro' | 'derecha'
+
 export interface CapaTexto {
   id: string
   texto: string
@@ -58,6 +72,25 @@ export interface CapaTexto {
   opacidad: number
   /** Orden de apilado; comparte escala con los logos. */
   z: number
+  alineacion: Alineacion
+}
+
+/**
+ * Un mockup que ha traído el propio cliente.
+ *
+ * Vive DENTRO del documento y no en una lista aparte porque no es un producto
+ * del catálogo de NYX: es de ese diseño y de ningún otro. Guardarlo aquí es
+ * además lo que hace que el enlace del diseño siga funcionando cuando se
+ * comparte, sin tener que registrar la foto en ninguna tabla.
+ *
+ * La foto se sube igual que un logo, así que esto es texto: la URL, no los
+ * bytes.
+ */
+export interface MockupPropio {
+  nombre: string
+  imagenUrl: string
+  /** Dónde se imprime, en % de la foto. La ajusta el cliente sobre el lienzo. */
+  zona: ZonaImpresion
 }
 
 export interface DisenoEstudio {
@@ -73,6 +106,33 @@ export interface DisenoEstudio {
    * tiene valor, el estudio abre el mockup.
    */
   mockupId: string | null
+  /**
+   * El producto de serie sobre el que se está diseñando, si es uno de ellos.
+   *
+   * QUÉ MANDA SOBRE QUÉ, de más fuerte a más débil:
+   *
+   *   propio → catalogoId → mockupId → modeloId
+   *
+   * Son cuatro campos y no uno con el tipo al lado por la misma razón por la
+   * que ya convivían dos: los diseños guardados antes de cada añadido no
+   * traen el campo nuevo, y un campo único obligaría a adivinar de qué era
+   * cada diseño viejo. Ninguno se borra al cambiar de producto, así que
+   * volver atrás devuelve el que se estaba mirando y no el primero de la
+   * lista.
+   */
+  catalogoId: string | null
+  /**
+   * El sitio del producto donde se imprime: el frente entero, el pecho
+   * izquierdo, la nuca.
+   *
+   * Va en el documento y no en el estado de la pantalla porque cambia lo que
+   * se ve: las capas se guardan en % del área, de modo que el mismo logo cae
+   * en un sitio u otro según cuál esté elegida. Un diseño que al reabrirlo
+   * eligiera otra área se vería movido.
+   */
+  areaId: string | null
+  /** La foto que ha subido el cliente, si ha subido una. */
+  propio: MockupPropio | null
   /**
    * Color de la prenda entera, en hex.
    *
@@ -120,15 +180,31 @@ export interface Modelo3D {
 
 export const COLOR_POR_DEFECTO = '#FFFFFF'
 
+/**
+ * Un diseño en blanco.
+ *
+ * Los argumentos van en un objeto y no sueltos porque ya son cuatro y todos
+ * del mismo tipo: `disenoVacio(null, 'taza')` no dice en qué hueco cae esa
+ * taza, y el día que se añadió el tercero se habría colado en el sitio
+ * equivocado sin que el compilador dijera nada.
+ */
 export function disenoVacio(
-  modeloId: string | null = null,
-  mockupId: string | null = null
+  origen: {
+    modeloId?: string | null
+    mockupId?: string | null
+    catalogoId?: string | null
+    areaId?: string | null
+    color?: string
+  } = {}
 ): DisenoEstudio {
   return {
     version: 1,
-    modeloId,
-    mockupId,
-    color: COLOR_POR_DEFECTO,
+    modeloId: origen.modeloId ?? null,
+    mockupId: origen.mockupId ?? null,
+    catalogoId: origen.catalogoId ?? null,
+    areaId: origen.areaId ?? null,
+    propio: null,
+    color: origen.color ?? COLOR_POR_DEFECTO,
     logos: [],
     textos: [],
   }
@@ -190,6 +266,39 @@ function normalizarTexto(crudo: unknown, indice: number): CapaTexto | null {
     rotacion: numero(c.rotacion, 0),
     opacidad: acotar(numero(c.opacidad, 1), 0, 1),
     z: numero(c.z, indice),
+    // Centrado es como se pintaban todos antes de que esto existiera: los
+    // diseños ya guardados se siguen viendo exactamente igual.
+    alineacion:
+      c.alineacion === 'izquierda' || c.alineacion === 'derecha' ? c.alineacion : 'centro',
+  }
+}
+
+/**
+ * La foto del cliente, si el documento trae una utilizable.
+ *
+ * Sin URL no hay nada que enseñar, y dejar el campo a medias haría que el
+ * estudio abriera en un lienzo vacío sin decir por qué.
+ */
+function normalizarPropio(crudo: unknown): MockupPropio | null {
+  if (!crudo || typeof crudo !== 'object') return null
+
+  const p = crudo as Record<string, unknown>
+  const imagenUrl = texto(p.imagenUrl)
+  if (!imagenUrl) return null
+
+  const z = (p.zona ?? {}) as Record<string, unknown>
+  const ancho = acotar(numero(z.ancho, 40), 4, 100)
+  const alto = acotar(numero(z.alto, 40), 4, 100)
+
+  return {
+    nombre: texto(p.nombre, 'Mi mockup') || 'Mi mockup',
+    imagenUrl,
+    zona: {
+      ancho,
+      alto,
+      x: acotar(numero(z.x, 30), 0, 100 - ancho),
+      y: acotar(numero(z.y, 28), 0, 100 - alto),
+    },
   }
 }
 
@@ -231,6 +340,9 @@ export function normalizarDiseno(crudo: unknown): DisenoEstudio {
     version: 1,
     modeloId: typeof d.modeloId === 'string' ? d.modeloId : null,
     mockupId: typeof d.mockupId === 'string' ? d.mockupId : null,
+    catalogoId: typeof d.catalogoId === 'string' ? d.catalogoId : null,
+    areaId: typeof d.areaId === 'string' ? d.areaId : null,
+    propio: normalizarPropio(d.propio),
     color,
     logos,
     textos,
