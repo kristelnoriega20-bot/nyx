@@ -15,6 +15,7 @@
 
 import {
   areaDe,
+  buscarProductoCatalogo,
   caraCatalogo,
   CATALOGO,
   miniaturaCatalogo,
@@ -56,7 +57,7 @@ function casi(a: number, b: number, margen = 0.01): boolean {
 
 console.log('\nEl catálogo')
 
-comprobar('hay los ocho productos que pidió el cliente', CATALOGO.length === 8)
+comprobar('están los seis productos del catálogo', CATALOGO.length === 6)
 
 comprobar(
   'ningún id se repite',
@@ -123,7 +124,10 @@ comprobar('el id lleva delante de dónde sale', mockup.id === 'catalogo:' + cami
 comprobar('la imagen viaja en una URL de datos', mockup.frontal.imagenUrl.startsWith('data:image/svg+xml'))
 comprobar('el almohadilla del color va escapado', mockup.frontal.imagenUrl.includes('%23FF0000'))
 comprobar('una camiseta tiene reverso', mockup.trasera !== null)
-comprobar('un termo no', mockupDeCatalogo(CATALOGO[6], '#FFFFFF', null).trasera === null)
+comprobar(
+  'un termo no',
+  mockupDeCatalogo(buscarProductoCatalogo('termo')!, '#FFFFFF', null).trasera === null
+)
 
 comprobar(
   'sin área elegida se usa la primera de la cara',

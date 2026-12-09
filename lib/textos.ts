@@ -554,13 +554,11 @@ const ES: Textos = {
     },
     productos: {
       camiseta: 'Camiseta',
-      polo: 'Polo',
       'manga-larga': 'Manga larga',
       hoodie: 'Hoodie',
       gorra: 'Gorra',
       taza: 'Taza',
       termo: 'Termo',
-      tote: 'Tote bag',
     },
     areas: {
       frontal: 'Frontal',
@@ -570,7 +568,6 @@ const ES: Textos = {
       nuca: 'Nuca',
       frente: 'Frente',
       'frente-alto': 'Frente alto',
-      'frente-grande': 'Frente grande',
       reverso: 'Reverso',
     },
   },
@@ -979,13 +976,11 @@ const EN: Textos = {
     },
     productos: {
       camiseta: 'T-shirt',
-      polo: 'Polo shirt',
       'manga-larga': 'Long sleeve',
       hoodie: 'Hoodie',
       gorra: 'Cap',
       taza: 'Mug',
       termo: 'Tumbler',
-      tote: 'Tote bag',
     },
     areas: {
       frontal: 'Front',
@@ -995,7 +990,6 @@ const EN: Textos = {
       nuca: 'Back of the neck',
       frente: 'Front',
       'frente-alto': 'Upper front',
-      'frente-grande': 'Large front',
       reverso: 'Reverse',
     },
   },
