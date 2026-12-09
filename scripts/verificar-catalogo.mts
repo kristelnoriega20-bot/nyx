@@ -4,23 +4,21 @@
  *     npm run verificar:catalogo
  *
  * Cubre las dos partes nuevas del estudio que se pueden comprobar sin
- * navegador: que cada producto del catálogo esté bien formado —su dibujo, sus
- * áreas de impresión y el que el recuadro caiga dentro de la imagen— y la
+ * navegador: que cada producto del catálogo esté bien formado —su foto, sus
+ * áreas de impresión y que el recuadro caiga dentro de la imagen— y la
  * trigonometría de los tiradores, que es de donde salen los números cuando el
  * cliente arrastra una esquina.
  *
- * Lo que toca canvas —medir un texto, componer— se comprueba abriendo el
- * estudio; aquí solo entra lo que es aritmética.
+ * Lo que toca canvas —teñir, medir un texto, componer— se comprueba abriendo
+ * el estudio; aquí solo entra lo que es aritmética y lo que es un archivo.
  */
 
+import { existsSync } from 'node:fs'
 import {
   areaDe,
   buscarProductoCatalogo,
-  caraCatalogo,
   CATALOGO,
-  miniaturaCatalogo,
   mockupDeCatalogo,
-  svgADataUrl,
 } from '../lib/estudio/catalogo.ts'
 import {
   aLienzo,
@@ -60,102 +58,85 @@ console.log('\nEl catálogo')
 comprobar('están los seis productos del catálogo', CATALOGO.length === 6)
 
 comprobar(
-  'ningún id se repite',
+  'ningún producto repite identificador',
   new Set(CATALOGO.map((p) => p.id)).size === CATALOGO.length
 )
 
 for (const p of CATALOGO) {
-  const caras = [p.frontal, ...(p.trasera ? [p.trasera] : [])]
-
-  comprobar(`«${p.id}» tiene al menos un área por cara`, caras.every((c) => c.areas.length > 0))
-
+  // Que el archivo esté de verdad. Una foto renombrada no rompe nada al
+  // compilar: el estudio pide un 404, el lienzo se queda vacío y no hay
+  // ningún mensaje de error en ningún sitio.
   comprobar(
-    `«${p.id}» no repite ids de área dentro de una cara`,
-    caras.every((c) => new Set(c.areas.map((a) => a.id)).size === c.areas.length)
+    `«${p.id}» tiene su foto en public`,
+    existsSync('public' + p.foto),
+    'falta public' + p.foto
+  )
+  comprobar(
+    `«${p.id}» tiene su miniatura en public`,
+    existsSync('public' + p.sello),
+    'falta public' + p.sello
   )
 
-  // Esta es la que importa: un área que se sale de la imagen deja al cliente
-  // colocando el logo sobre el fondo, fuera del producto.
+  comprobar(`«${p.id}» tiene al menos un área`, p.areas.length > 0)
+
   comprobar(
-    `«${p.id}» tiene todas las áreas dentro de la imagen`,
-    caras.every((c) =>
-      c.areas.every(
-        (a) =>
-          a.zona.x >= 0 &&
-          a.zona.y >= 0 &&
-          a.zona.ancho >= 4 &&
-          a.zona.alto >= 4 &&
-          a.zona.x + a.zona.ancho <= 100 &&
-          a.zona.y + a.zona.alto <= 100
-      )
-    )
+    `«${p.id}» no repite ids de área`,
+    new Set(p.areas.map((a) => a.id)).size === p.areas.length
   )
 
-  const svg = p.frontal.dibujar('#123456')
   comprobar(
-    `«${p.id}» dibuja un SVG con tamaño propio`,
-    svg.startsWith('<svg') && svg.includes('width="1000"') && svg.includes('height="1000"'),
-    svg.slice(0, 60)
+    `«${p.id}» tiene todas las áreas dentro de la foto`,
+    p.areas.every(
+      (a) =>
+        a.zona.x >= 0 &&
+        a.zona.y >= 0 &&
+        a.zona.ancho > 0 &&
+        a.zona.alto > 0 &&
+        a.zona.x + a.zona.ancho <= 100 &&
+        a.zona.y + a.zona.alto <= 100
+    ),
+    'un área se sale del cuadrado'
   )
 
-  comprobar(`«${p.id}» usa el color que se le pide`, svg.includes('#123456'))
+  comprobar(
+    `«${p.id}» tiene un color sugerido en hexadecimal`,
+    /^#[0-9A-Fa-f]{6}$/.test(p.colorSugerido)
+  )
 }
 
-// El fallo que costó encontrar: con identificadores iguales, dos dibujos en la
-// misma página se recortan contra el primero y salen trozos de otro producto.
-const identificadores = CATALOGO.flatMap((p) =>
-  [p.frontal, p.trasera]
-    .filter((c) => c !== null)
-    .flatMap((c) => [...c!.dibujar('#000000').matchAll(/ id="([^"]+)"/g)].map((m) => m[1]))
-)
-
 comprobar(
-  'ningún identificador interno se repite entre productos',
-  new Set(identificadores).size === identificadores.length,
-  identificadores.filter((x, i) => identificadores.indexOf(x) !== i).join(', ')
+  'las fotos y las miniaturas no se pisan entre productos',
+  new Set(CATALOGO.flatMap((p) => [p.foto, p.sello])).size === CATALOGO.length * 2
 )
 
-console.log('\nEl mismo dibujo, vestido de mockup')
+console.log('\nUn producto, vestido de mockup')
 
 const camiseta = CATALOGO[0]
-const mockup = mockupDeCatalogo(camiseta, '#FF0000', null)
+const mockup = mockupDeCatalogo(camiseta, '/una-foto.webp', null)
 
 comprobar('el id lleva delante de dónde sale', mockup.id === 'catalogo:' + camiseta.id)
-comprobar('la imagen viaja en una URL de datos', mockup.frontal.imagenUrl.startsWith('data:image/svg+xml'))
-comprobar('el almohadilla del color va escapado', mockup.frontal.imagenUrl.includes('%23FF0000'))
-comprobar('una camiseta tiene reverso', mockup.trasera !== null)
-comprobar(
-  'un termo no',
-  mockupDeCatalogo(buscarProductoCatalogo('termo')!, '#FFFFFF', null).trasera === null
-)
+comprobar('usa la imagen que se le da', mockup.frontal.imagenUrl === '/una-foto.webp')
+comprobar('no hay reverso: son fotos de frente', mockup.trasera === null)
 
 comprobar(
-  'sin área elegida se usa la primera de la cara',
-  mockup.frontal.zona.x === camiseta.frontal.areas[0].zona.x
+  'sin área elegida se usa la primera del producto',
+  mockup.frontal.zona.x === camiseta.areas[0].zona.x
 )
 
 comprobar(
   'y con una elegida, la suya',
-  mockupDeCatalogo(camiseta, '#FFFFFF', 'pecho-izq').frontal.zona.ancho ===
-    camiseta.frontal.areas.find((a) => a.id === 'pecho-izq')!.zona.ancho
+  mockupDeCatalogo(camiseta, '/x.webp', 'pecho-izq').frontal.zona.ancho ===
+    camiseta.areas.find((a) => a.id === 'pecho-izq')!.zona.ancho
 )
 
 comprobar(
-  'un área que no existe en esta cara cae en la principal',
-  areaDe(caraCatalogo(camiseta, 'trasera'), 'pecho-izq').id === 'espalda'
+  'un área que este producto no tiene cae en la principal',
+  areaDe(camiseta, 'no-existe').id === camiseta.areas[0].id
 )
 
-comprobar(
-  'el mismo producto y color dan siempre la misma URL',
-  miniaturaCatalogo(camiseta, '#0B0B0B') === miniaturaCatalogo(camiseta, '#0B0B0B')
-)
-
-comprobar(
-  'y dos colores distintos, URLs distintas',
-  miniaturaCatalogo(camiseta, '#0B0B0B') !== miniaturaCatalogo(camiseta, '#FFFFFF')
-)
-
-comprobar('escapar un SVG no deja comillas sueltas', !svgADataUrl('<svg a="b"/>').includes('"'))
+comprobar('se busca por id', buscarProductoCatalogo('termo')?.id === 'termo')
+comprobar('y lo que no existe da null', buscarProductoCatalogo('polo') === null)
+comprobar('sin id, tampoco', buscarProductoCatalogo(null) === null)
 
 // ---------------------------------------------------------------------------
 

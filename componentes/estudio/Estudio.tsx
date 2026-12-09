@@ -33,11 +33,10 @@ import { COLORES, FUENTES, POSICIONES } from '@/lib/estudio/preajustes'
 import {
   areaDe,
   buscarProductoCatalogo,
-  caraCatalogo,
   CATALOGO,
-  miniaturaCatalogo,
   mockupDeCatalogo,
 } from '@/lib/estudio/catalogo'
+import { tenirProducto } from '@/lib/estudio/tenir'
 import { tieneTrasera, type Mockup, type ZonaImpresion } from '@/lib/estudio/mockups'
 import { textos } from '@/lib/textos'
 import type { Idioma } from '@/lib/i18n'
@@ -222,6 +221,35 @@ export default function Estudio({
    * panel, o se renombró un producto— caen a null y el estudio sigue hacia
    * abajo en la lista en vez de quedarse con un lienzo en blanco.
    */
+  /**
+   * La foto del producto, ya teñida del color elegido.
+   *
+   * Teñir necesita un canvas, así que no puede salir de un `useMemo`: va en
+   * un efecto y entra cuando está. Hasta entonces se usa la foto en blanco,
+   * que es la que ya está en la caché del navegador, de modo que el producto
+   * aparece al instante y lo único que llega tarde es el color.
+   *
+   * `vivo` corta el camino a una respuesta vieja: al pasar rápido por varios
+   * colores, la primera en empezar no es siempre la primera en terminar, y
+   * sin esto el producto se quedaría del color por el que se pasó.
+   */
+  const [fotoTenida, setFotoTenida] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!productoCat) {
+      setFotoTenida(null)
+      return
+    }
+    const tinte = productoCat.recolorable ? diseno.color : productoCat.colorSugerido
+    let vivo = true
+    void tenirProducto(productoCat.foto, tinte).then((url) => {
+      if (vivo) setFotoTenida(url)
+    })
+    return () => {
+      vivo = false
+    }
+  }, [productoCat, diseno.color])
+
   const mockup: Mockup | null = useMemo(() => {
     if (diseno.propio) {
       return {
@@ -231,19 +259,18 @@ export default function Estudio({
         trasera: null,
       }
     }
-    if (productoCat) return mockupDeCatalogo(productoCat, diseno.color, diseno.areaId)
+    if (productoCat) {
+      return mockupDeCatalogo(productoCat, fotoTenida ?? productoCat.foto, diseno.areaId)
+    }
     return mockupNyx
-  }, [diseno.propio, diseno.color, diseno.areaId, productoCat, mockupNyx])
+  }, [diseno.propio, diseno.areaId, productoCat, fotoTenida, mockupNyx])
 
-  /** Las áreas de impresión de la cara que se está mirando. */
-  const areas = useMemo(
-    () => (productoCat ? caraCatalogo(productoCat, vista).areas : []),
-    [productoCat, vista]
-  )
+  /** Las áreas de impresión del producto. */
+  const areas = useMemo(() => productoCat?.areas ?? [], [productoCat])
 
   const areaActual = useMemo(
-    () => (productoCat ? areaDe(caraCatalogo(productoCat, vista), diseno.areaId) : null),
-    [productoCat, vista, diseno.areaId]
+    () => (productoCat ? areaDe(productoCat, diseno.areaId) : null),
+    [productoCat, diseno.areaId]
   )
 
   /** Las pestañas de cara solo sirven si hay dos caras que mirar. */
@@ -863,7 +890,7 @@ export default function Estudio({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 className={e.miniProducto}
-                src={miniaturaCatalogo(p, p.recolorable ? diseno.color : p.colorSugerido)}
+                src={p.sello}
                 alt=""
               />
               <span className={e.nombreProducto}>{t.estudio.productos[p.id] ?? p.nombre}</span>
