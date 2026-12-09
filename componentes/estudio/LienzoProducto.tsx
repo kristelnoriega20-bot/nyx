@@ -7,6 +7,7 @@ import {
   cargarImagen,
   componerSobreFoto,
   disenoListo,
+  pintarFondoEstudio,
 } from '@/lib/estudio/compositor'
 import {
   caraDe,
@@ -376,10 +377,11 @@ export default function LienzoProducto({
     const ctx = lienzo.getContext('2d')
     if (!ctx) return null
 
-    // Fondo blanco y no transparente: un PNG transparente se ve negro en
-    // WhatsApp, que es por donde NYX manda las pruebas.
-    ctx.fillStyle = '#FFFFFF'
-    ctx.fillRect(0, 0, anchoTotal, alto)
+    // El gris del estudio, y no transparente: un PNG transparente se ve negro
+    // en WhatsApp, que es por donde NYX manda las pruebas. Es el mismo gris
+    // que el cliente tenía en pantalla, porque los productos del catálogo
+    // viajan recortados y sin fondo propio.
+    pintarFondoEstudio(ctx, anchoTotal, alto)
 
     let x = 0
     caras.forEach((v, i) => {

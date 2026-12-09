@@ -38,30 +38,19 @@ import { cargarImagen } from './compositor'
 /** El cuadrado en el que se componen todos los productos. */
 const LADO = 1000
 
-/**
- * El gris del estudio, el mismo para los seis.
- *
- * Va pintado DENTRO de la imagen y no solo en el CSS del lienzo porque la
- * descarga sale del canvas: si el fondo viviera únicamente en la hoja de
- * estilos, el PNG que el cliente se lleva tendría el producto flotando sobre
- * nada. Es el mismo degradado que `.lienzo`, así que no se nota la costura.
- */
-function fondoEstudio(ctx: CanvasRenderingContext2D): void {
-  const g = ctx.createRadialGradient(
-    LADO * 0.5, LADO * 0.08, 0,
-    LADO * 0.5, LADO * 0.08, LADO * 1.1
-  )
-  g.addColorStop(0, '#f2f1ef')
-  g.addColorStop(0.58, '#e4e3e0')
-  g.addColorStop(1, '#d3d2cf')
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, LADO, LADO)
-}
-
 const hechas = new Map<string, Promise<string>>()
 
 /**
- * La foto del producto, de ese color y sobre el fondo del estudio.
+ * La foto del producto, de ese color y con el fondo transparente.
+ *
+ * NO LLEVA EL GRIS DEL ESTUDIO PEGADO, y antes sí.
+ *
+ * Pegarlo aquí significaba tener dos fondos: este, cuadrado y del tamaño de
+ * la foto, y el del CSS del lienzo, que es ancho. Mismos colores, distinta
+ * forma, así que al borde de la foto aparecía una costura —un rectángulo de
+ * un gris algo distinto rodeando al producto— que con un color oscuro parecía
+ * un recorte mal hecho. El gris lo pone ahora quien cubre todo: el CSS en
+ * pantalla y `pintarFondoEstudio` en la descarga.
  *
  * Se guarda lo ya hecho porque el cliente va y viene entre colores, y volver
  * a un color ya visto tiene que ser instantáneo. La clave lleva las dos
@@ -75,17 +64,6 @@ export function tenirProducto(foto: string, color: string): Promise<string> {
   const tarea = (async () => {
     const img = await cargarImagen(foto)
 
-    const lienzo = document.createElement('canvas')
-    lienzo.width = LADO
-    lienzo.height = LADO
-    const ctx = lienzo.getContext('2d')
-    if (!ctx) return foto
-
-    fondoEstudio(ctx)
-
-    // El producto teñido se arma aparte y se pega encima ya terminado. Hacerlo
-    // sobre el fondo no vale: 'multiply' pintaría también sobre el gris y la
-    // foto quedaría dentro de un recuadro más oscuro que el resto.
     const pieza = document.createElement('canvas')
     pieza.width = LADO
     pieza.height = LADO
@@ -113,9 +91,8 @@ export function tenirProducto(foto: string, color: string): Promise<string> {
     p.globalCompositeOperation = 'destination-in'
     p.drawImage(img, 0, 0, LADO, LADO)
 
-    ctx.drawImage(pieza, 0, 0)
-
-    return lienzo.toDataURL('image/webp', 0.92)
+    // WebP conserva la transparencia; en JPEG el fondo saldría negro.
+    return pieza.toDataURL('image/webp', 0.92)
   })().catch(() => foto)
 
   hechas.set(clave, tarea)

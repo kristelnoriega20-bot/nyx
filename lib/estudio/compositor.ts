@@ -213,6 +213,54 @@ export function cuadrado(lado: number): Medida {
 }
 
 /**
+ * El gris del estudio: el mismo degradado que `.lienzo` en la hoja de estilos.
+ *
+ * UN SOLO FONDO, Y QUE CUBRA TODO.
+ *
+ * Antes el gris iba pintado DENTRO de la foto teñida —un cuadrado de mil por
+ * mil con su propio degradado— y además en el CSS del lienzo, que es ancho.
+ * Los dos degradados tenían los mismos colores pero no la misma forma, así
+ * que donde acababa la foto se veía una costura: un rectángulo de un gris
+ * ligeramente distinto alrededor del producto. Con un color oscuro saltaba a
+ * la vista y parecía que la foto estuviera recortada.
+ *
+ * Ahora el producto viaja con el fondo transparente y el gris se pinta una
+ * sola vez: en pantalla lo pone el CSS, que cubre el lienzo entero, y aquí se
+ * repite para la descarga, que no pasa por el CSS.
+ *
+ * El degradado de CSS es una ELIPSE —118% de ancho por 92% de alto— y los del
+ * canvas son círculos, así que se aplasta el eje vertical con una escala. El
+ * relleno previo con el último color es lo que tapa las esquinas que la
+ * elipse no alcanza, y como es justo el color en el que el degradado termina,
+ * no se nota.
+ */
+export function pintarFondoEstudio(
+  ctx: CanvasRenderingContext2D,
+  ancho: number,
+  alto: number
+): void {
+  if (ancho <= 0 || alto <= 0) return
+
+  ctx.save()
+  ctx.fillStyle = '#d3d2cf'
+  ctx.fillRect(0, 0, ancho, alto)
+
+  const radio = ancho * 1.18
+  const aplastar = (alto * 0.92) / radio
+
+  ctx.translate(ancho * 0.5, alto * 0.08)
+  ctx.scale(1, aplastar)
+
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, radio)
+  g.addColorStop(0, '#f2f1ef')
+  g.addColorStop(0.58, '#e4e3e0')
+  g.addColorStop(1, '#d3d2cf')
+  ctx.fillStyle = g
+  ctx.fillRect(-radio, -radio, radio * 2, radio * 2)
+  ctx.restore()
+}
+
+/**
  * Apila logos y textos y los pinta en orden.
  *
  * Van en la MISMA escala de z y se ordenan juntos: si se pintaran por
