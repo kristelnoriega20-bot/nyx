@@ -83,7 +83,23 @@ const corrupto = normalizarDiseno({
   logos: [{ url: '/l.png', x: -40, y: 400, ancho: 0, opacidad: -2 }],
 })
 
-comprobar('las coordenadas se acotan a 0..100', corrupto.logos[0].x === 0 && corrupto.logos[0].y === 100)
+// Una capa SI puede estar fuera de 0..100: se mide contra el recuadro
+// imprimible y se puede llevar a cualquier parte de la foto, asi que por
+// debajo del recuadro el porcentaje pasa de cien. El tope esta solo para que
+// un numero absurdo no deje el diseno donde no se pueda rescatar.
+comprobar(
+  'una coordenada fuera del recuadro se respeta',
+  corrupto.logos[0].x === -40 && corrupto.logos[0].y === 400
+)
+
+const disparatado = normalizarDiseno({
+  logos: [{ url: '/l.png', x: -99999, y: 99999 }],
+})
+
+comprobar(
+  'pero un disparate se acota',
+  disparatado.logos[0].x === -1000 && disparatado.logos[0].y === 1000
+)
 comprobar('un ancho de 0 se corrige', corrupto.logos[0].ancho >= 1)
 comprobar('una opacidad negativa se acota a 0', corrupto.logos[0].opacidad === 0)
 
@@ -111,8 +127,8 @@ comprobar('se conserva el contenido', conTexto.textos[0].texto === 'NYX')
 comprobar('se conserva la tipografia', conTexto.textos[0].fuente === 'impacto')
 comprobar('cada texto recibe un id', Boolean(conTexto.textos[0].id))
 comprobar(
-  'las coordenadas del texto se acotan',
-  conTexto.textos[1].x === 0 && conTexto.textos[1].y === 100
+  'las coordenadas del texto tambien pueden salir del recuadro',
+  conTexto.textos[1].x === -50 && conTexto.textos[1].y === 900
 )
 comprobar('el tamano se acota', conTexto.textos[1].tamano <= 60)
 comprobar('la opacidad del texto se acota a 1', conTexto.textos[1].opacidad === 1)

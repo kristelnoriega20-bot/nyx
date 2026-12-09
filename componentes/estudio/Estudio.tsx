@@ -14,6 +14,7 @@ import {
 } from '@/lib/estudio/historial'
 import {
   disenoVacio,
+  LIMITE_POSICION,
   VISTAS,
   type Alineacion,
   type CapaLogo,
@@ -434,8 +435,8 @@ export default function Estudio({
       const copia: CapaLogo = {
         ...logo,
         id: crypto.randomUUID(),
-        x: acotar(logo.x + 5, 0, 100),
-        y: acotar(logo.y + 5, 0, 100),
+        x: acotar(logo.x + 5, -LIMITE_POSICION, LIMITE_POSICION),
+        y: acotar(logo.y + 5, -LIMITE_POSICION, LIMITE_POSICION),
         z,
       }
       editar({ ...diseno, logos: [...diseno.logos, copia] })
@@ -449,8 +450,8 @@ export default function Estudio({
     const copia: CapaTexto = {
       ...capaTexto,
       id: crypto.randomUUID(),
-      x: acotar(capaTexto.x + 5, 0, 100),
-      y: acotar(capaTexto.y + 5, 0, 100),
+      x: acotar(capaTexto.x + 5, -LIMITE_POSICION, LIMITE_POSICION),
+      y: acotar(capaTexto.y + 5, -LIMITE_POSICION, LIMITE_POSICION),
       z,
     }
     editar({ ...diseno, textos: [...(diseno.textos ?? []), copia] })

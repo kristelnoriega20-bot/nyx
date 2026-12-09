@@ -218,6 +218,23 @@ function acotar(valor: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, valor))
 }
 
+/**
+ * Hasta dónde puede irse una capa, en % del recuadro imprimible.
+ *
+ * No es 0–100. Una capa se coloca midiendo contra el recuadro, pero se puede
+ * llevar a cualquier parte de la foto, y fuera del recuadro ese % se sale de
+ * cien: con un recuadro pequeño —el de pecho izquierdo ocupa un 11% de la
+ * foto— llegar al bajo de la camiseta son más de seiscientos.
+ *
+ * El tope sigue existiendo porque esto normaliza lo que llega de fuera —de un
+ * enlace, de la base de datos— y un número absurdo dejaría el diseño en un
+ * sitio del que no se puede volver. Mil es holgado de sobra para cualquier
+ * recuadro de verdad y sigue siendo un número del que se puede rescatar una
+ * capa arrastrándola.
+ */
+export const LIMITE_POSICION = 1000
+const LIMITE = LIMITE_POSICION
+
 function texto(valor: unknown, porDefecto = ''): string {
   return typeof valor === 'string' ? valor : porDefecto
 }
@@ -235,8 +252,8 @@ function normalizarLogo(crudo: unknown, indice: number): CapaLogo | null {
     url,
     nombre: texto(l.nombre, 'Logo'),
     vista,
-    x: acotar(numero(l.x, 50), 0, 100),
-    y: acotar(numero(l.y, 50), 0, 100),
+    x: acotar(numero(l.x, 50), -LIMITE, LIMITE),
+    y: acotar(numero(l.y, 50), -LIMITE, LIMITE),
     ancho: acotar(numero(l.ancho, 25), 1, 100),
     rotacion: numero(l.rotacion, 0),
     opacidad: acotar(numero(l.opacidad, 1), 0, 1),
@@ -259,8 +276,8 @@ function normalizarTexto(crudo: unknown, indice: number): CapaTexto | null {
     texto: contenido,
     fuente: texto(c.fuente, 'sans') || 'sans',
     vista: c.vista === 'trasera' ? 'trasera' : 'frontal',
-    x: acotar(numero(c.x, 50), 0, 100),
-    y: acotar(numero(c.y, 50), 0, 100),
+    x: acotar(numero(c.x, 50), -LIMITE, LIMITE),
+    y: acotar(numero(c.y, 50), -LIMITE, LIMITE),
     tamano: acotar(numero(c.tamano, 8), 1, 60),
     color: texto(c.color, '#0B0B0B') || '#0B0B0B',
     rotacion: numero(c.rotacion, 0),

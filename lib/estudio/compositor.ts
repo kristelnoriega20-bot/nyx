@@ -351,26 +351,39 @@ export function componerCara(
 }
 
 /**
- * Pinta una cara SIN fondo, dentro de un rectangulo de la forma que sea.
+ * Pinta una cara SIN fondo, sobre TODA la foto del producto.
  *
  * Es lo que usa el mockup: ahi el producto es la foto, de modo que pintar un
  * color debajo del diseno taparia justo lo que el cliente quiere ver. El
  * lienzo queda transparente y se dibuja encima de la foto.
  *
- * El tamano del lienzo se da en pixeles y no en proporcion para que el
- * resultado se pueda dibujar sobre la foto SIN reescalarlo: componer en
- * cuadrado y estirarlo despues hasta el rectangulo es exactamente lo que
- * deforma un logo, que es lo primero que nota un cliente.
+ * El lienzo es la foto entera y no solo el recuadro imprimible, aunque las
+ * capas se sigan midiendo contra el recuadro. NYX lo pidio asi: «no deja
+ * poner el texto y logo en cualquier parte porque tiene un cuadrado pequeño
+ * [...] quiero que se pueda poner mas abajo o mas arriba». Antes el lienzo
+ * era del tamano exacto del recuadro, asi que un logo colocado por debajo
+ * del pecho no es que no se pudiera mover: es que al salirse del lienzo
+ * desaparecia. Pintando sobre la foto entera, el recuadro deja de ser una
+ * pared y pasa a ser lo que siempre debio ser, una guia.
+ *
+ * Las capas se siguen midiendo contra el RECUADRO —`zona`— y no contra la
+ * foto. Es a proposito: un logo al 40% significa «40% de lo que se imprime»
+ * en los disenos ya guardados, y medirlo contra la foto los encogeria a
+ * todos de golpe.
+ *
+ * Todo va en pixeles y no en proporcion para que el resultado se pueda
+ * dibujar sobre la foto SIN reescalarlo: componer en cuadrado y estirarlo
+ * despues es exactamente lo que deforma un logo.
  */
-export function componerEnZona(
+export function componerSobreFoto(
   canvas: HTMLCanvasElement,
   diseno: DisenoEstudio,
   vista: Vista,
-  anchoPx: number,
-  altoPx: number
+  zona: { x: number; y: number; ancho: number; alto: number },
+  foto: { ancho: number; alto: number }
 ): void {
-  const ancho = Math.max(1, Math.round(anchoPx))
-  const alto = Math.max(1, Math.round(altoPx))
+  const ancho = Math.max(1, Math.round(foto.ancho))
+  const alto = Math.max(1, Math.round(foto.alto))
 
   canvas.width = ancho
   canvas.height = alto
@@ -379,7 +392,19 @@ export function componerEnZona(
   if (!ctx) return
 
   ctx.clearRect(0, 0, ancho, alto)
-  pintarCapas(ctx, diseno, vista, { ancho, alto, refAncho: ancho, refAlto: alto })
+
+  const anchoZona = Math.max(1, zona.ancho)
+  const altoZona = Math.max(1, zona.alto)
+
+  ctx.save()
+  ctx.translate(zona.x, zona.y)
+  pintarCapas(ctx, diseno, vista, {
+    ancho: anchoZona,
+    alto: altoZona,
+    refAncho: anchoZona,
+    refAlto: altoZona,
+  })
+  ctx.restore()
 }
 
 /**

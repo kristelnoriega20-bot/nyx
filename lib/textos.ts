@@ -483,12 +483,13 @@ const ES: Textos = {
 
     notaTiradores:
       'Arrástralo para moverlo, tira de una esquina para cambiar el tamaño y del punto de arriba para girarlo.',
-    notaMockup: 'Arrastra tu logo dentro del recuadro: es la zona que se imprime.',
+    notaMockup:
+      'Arrastra tu logo donde quieras del producto. El recuadro es solo la zona que se imprime de serie.',
     notaAjustarArea:
       'Mueve y estira el recuadro hasta cubrir la zona donde se va a imprimir en tu foto.',
     notaGirar: 'Arrastra tu logo sobre la prenda y gírala para verlo desde cualquier lado.',
     avisoFuera:
-      'Parte de tu diseño se sale del área de impresión y no se imprimirá. Hazlo más pequeño o muévelo adentro.',
+      'Lo has puesto fuera del recuadro. Se ve y se puede imprimir, pero confírmalo al pedir la cotización.',
     soltarLogo: 'Suelta la imagen para añadirla como logo',
 
     guardadoA: 'Guardado a las',
@@ -905,12 +906,13 @@ const EN: Textos = {
 
     notaTiradores:
       'Drag it to move, pull a corner to resize and the top dot to rotate.',
-    notaMockup: 'Drag your logo inside the frame: that is the area that gets printed.',
+    notaMockup:
+      'Drag your logo anywhere on the product. The frame is just the area we print by default.',
     notaAjustarArea:
       'Move and stretch the frame until it covers the area that gets printed on your photo.',
     notaGirar: 'Drag your logo onto the garment and spin it to see it from any side.',
     avisoFuera:
-      'Part of your design falls outside the print area and will not be printed. Make it smaller or move it in.',
+      'You placed it outside the frame. It shows and it can be printed, but confirm it when you request your quote.',
     soltarLogo: 'Drop the image to add it as a logo',
 
     guardadoA: 'Saved at',

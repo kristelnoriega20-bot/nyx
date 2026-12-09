@@ -5,7 +5,7 @@ import type { CapaAgarrable } from '@/lib/estudio/arrastre'
 import {
   capasAgarrablesEnZona,
   cargarImagen,
-  componerEnZona,
+  componerSobreFoto,
   disenoListo,
 } from '@/lib/estudio/compositor'
 import {
@@ -243,8 +243,23 @@ export default function LienzoProducto({
     // El diseño se compone a la resolución REAL del canvas y se posa
     // encogido: compuesto en píxeles de CSS, un logo se vería suave en un
     // móvil, que es justo donde más se mira.
-    componerEnZona(intermedio(), diseno, vista, area.ancho * densidad, area.alto * densidad)
-    ctx.drawImage(intermedio(), area.x, area.y, area.ancho, area.alto)
+    //
+    // Se compone sobre la foto ENTERA, no sobre el recuadro: así un logo
+    // colocado más abajo del pecho se sigue viendo. Las capas se miden contra
+    // el recuadro, que es lo que dice el documento.
+    componerSobreFoto(
+      intermedio(),
+      diseno,
+      vista,
+      {
+        x: (area.x - encaje.x) * densidad,
+        y: (area.y - encaje.y) * densidad,
+        ancho: area.ancho * densidad,
+        alto: area.alto * densidad,
+      },
+      { ancho: encaje.ancho * densidad, alto: encaje.alto * densidad }
+    )
+    ctx.drawImage(intermedio(), encaje.x, encaje.y, encaje.ancho, encaje.alto)
 
     if (ajustandoArea) {
       pintarAreaEditable(ctx, area)
@@ -257,13 +272,14 @@ export default function LienzoProducto({
     const activa = capas.find((c) => c.id === seleccionado && c.vista === vista)
     if (activa) pintarSeleccion(ctx, cajaEnPixeles(activa, area))
 
-    // ¿SE SALE ALGO DEL ÁREA?
+    // ¿SE SALE ALGO DEL RECUADRO?
     //
-    // Lo que cae fuera del recuadro no se pinta, porque el diseño se compone
-    // en un lienzo del tamaño exacto del área. Eso es lo correcto —fuera del
-    // área no se imprime— pero visto desde fuera parece que el logo «se ha
-    // cortado solo». Así que se avisa. Se calcula aquí porque aquí están los
-    // píxeles; el estudio solo recibe un sí o un no.
+    // Ya no se corta nada: el diseño se compone sobre la foto entera y lo que
+    // queda fuera del recuadro se ve igual. Pero el recuadro sigue marcando
+    // la zona que NYX imprime de forma estándar, así que se avisa —como
+    // consejo, no como error— de que esa colocación hay que confirmarla al
+    // cotizar. Se calcula aquí porque aquí están los píxeles; el estudio solo
+    // recibe un sí o un no.
     //
     // Se compara con lo último avisado antes de llamar: esto corre dentro del
     // bucle de repintado, y avisar en cada cuadro sería renderizar el estudio
@@ -375,8 +391,14 @@ export default function LienzoProducto({
       const encaje: Rect = { x, y: 0, ancho: img.naturalWidth, alto: img.naturalHeight }
       const area = areaDe(encaje, caraV.zona)
 
-      componerEnZona(intermedio(), diseno, v, area.ancho, area.alto)
-      ctx.drawImage(intermedio(), area.x, area.y)
+      componerSobreFoto(
+        intermedio(),
+        diseno,
+        v,
+        { x: area.x - encaje.x, y: area.y - encaje.y, ancho: area.ancho, alto: area.alto },
+        { ancho: encaje.ancho, alto: encaje.alto }
+      )
+      ctx.drawImage(intermedio(), encaje.x, encaje.y)
 
       x += img.naturalWidth
     })
@@ -531,13 +553,24 @@ export default function LienzoProducto({
     if (gesto.tipo === 'mover') {
       if (area.ancho <= 0 || area.alto <= 0) return
 
-      const cx = p.x + gesto.dx
-      const cy = p.y + gesto.dy
+      // EL TOPE ES LA FOTO, NO EL RECUADRO.
+      //
+      // Antes el centro de la capa se acotaba al recuadro imprimible, y por
+      // eso un logo no bajaba del pecho aunque se tirara de él: se paraba
+      // solo contra un borde que ni siquiera se ve del todo. El recuadro es
+      // una guía de dónde se imprime, no una pared. Lo que sí es una pared es
+      // la foto: fuera de ella no hay producto sobre el que poner nada.
+      //
+      // La cuenta sigue devolviéndose en % del recuadro porque es lo que
+      // guarda el documento; fuera del recuadro, ese % se sale de 0–100, que
+      // es justo lo que ahora se permite.
+      const cx = acotar(p.x + gesto.dx, encaje.x, encaje.x + encaje.ancho)
+      const cy = acotar(p.y + gesto.dy, encaje.y, encaje.y + encaje.alto)
 
       alMoverCapa?.(
         gesto.id,
-        acotar(((cx - area.x) / area.ancho) * 100, 0, 100),
-        acotar(((cy - area.y) / area.alto) * 100, 0, 100)
+        ((cx - area.x) / area.ancho) * 100,
+        ((cy - area.y) / area.alto) * 100
       )
       return
     }
@@ -606,9 +639,10 @@ const ORO = '#c29a45'
 /**
  * El recuadro imprimible, marcado muy flojo.
  *
- * Sin él, un lienzo con una taza y nada más no dice en qué parte se puede
- * poner el logo, y el cliente arrastra a ciegas hasta que el logo se le para
- * solo contra un borde invisible.
+ * Es una guía y nada más: el logo se puede llevar donde se quiera de la foto
+ * y ya no se para contra este borde. Sigue pintándose porque un lienzo con
+ * una taza y nada más no dice en qué parte se imprime de serie, y el cliente
+ * colocaría a ciegas.
  */
 function pintarGuia(ctx: CanvasRenderingContext2D, area: Rect): void {
   ctx.save()
