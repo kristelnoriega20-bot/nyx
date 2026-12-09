@@ -150,7 +150,7 @@ export const CATALOGO: ProductoCatalogo[] = [
     colorSugerido: '#FFFFFF',
     foto: '/estudio/taza.webp',
     sello: '/estudio/taza-mini.webp',
-    areas: [{ id: 'frente', nombre: 'Frente', zona: { x: 18, y: 30, ancho: 42, alto: 38 } }],
+    areas: [{ id: 'frente', nombre: 'Frente', zona: { x: 15, y: 24, ancho: 40, alto: 50 } }],
   },
   {
     id: 'termo',
