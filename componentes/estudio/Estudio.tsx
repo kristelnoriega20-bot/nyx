@@ -40,7 +40,7 @@ import {
 import { tenirProducto } from '@/lib/estudio/tenir'
 import { tieneTrasera, type Mockup, type ZonaImpresion } from '@/lib/estudio/mockups'
 import { textos } from '@/lib/textos'
-import type { Idioma } from '@/lib/i18n'
+import { ruta, type Idioma } from '@/lib/i18n'
 import Visor from './Visor'
 import LienzoProducto from './LienzoProducto'
 import Icono, { type NombreIcono } from './Iconos'
@@ -693,11 +693,14 @@ export default function Estudio({
 
     try {
       const recordado = window.localStorage.getItem(CLAVE_TOKEN)
-      if (recordado) router.replace(`/estudio?d=${encodeURIComponent(recordado)}`)
+      // Con el idioma delante: sin él, abrir el estudio en español y tener un
+      // diseño recordado mandaba al inglés nada más entrar, antes de tocar
+      // nada. Era lo que hacía que pulsar «ES» pareciera no funcionar.
+      if (recordado) router.replace(`${ruta('/estudio', idioma)}?d=${encodeURIComponent(recordado)}`)
     } catch {
       // Ventana privada o almacenamiento bloqueado: se empieza en blanco.
     }
-  }, [tokenInicial, router])
+  }, [tokenInicial, router, idioma])
 
   const guardar = useCallback(
     async (conVistaPrevia = true): Promise<string | null> => {
@@ -735,10 +738,17 @@ export default function Estudio({
 
         // replaceState y no router.replace: cambiar la URL no debe recargar la
         // página ni perder lo que el cliente tiene en pantalla.
+        //
+        // CON EL IDIOMA DELANTE. Esta línea decía «/estudio» a secas, que es
+        // la dirección inglesa, así que al estudio en español le bastaba con
+        // guardarse solo —cada dos segundos y medio— para dejar al cliente en
+        // /estudio sin el /es. Pulsar «ES» parecía no hacer nada: la página
+        // abría en español y se volvía al inglés sola. Y el enlace que se
+        // comparte para recuperar el diseño salía siempre en inglés.
         window.history.replaceState(
           null,
           '',
-          `/estudio?d=${encodeURIComponent(resultado.token)}`
+          `${ruta('/estudio', idioma)}?d=${encodeURIComponent(resultado.token)}`
         )
 
         return resultado.token
@@ -746,7 +756,7 @@ export default function Estudio({
         setGuardando(false)
       }
     },
-    [diseno, token, t]
+    [diseno, token, t, idioma]
   )
 
   /**
@@ -781,7 +791,7 @@ export default function Estudio({
       return
     }
 
-    router.push(`/cotizar?diseno=${encodeURIComponent(guardado)}`)
+    router.push(`${ruta('/cotizar', idioma)}?diseno=${encodeURIComponent(guardado)}`)
   }
 
   const reiniciar = () => {
