@@ -277,6 +277,36 @@ export default function Estudio({
   /** Las pestañas de cara solo sirven si hay dos caras que mirar. */
   const hayDosCaras = mockup ? tieneTrasera(mockup) : true
 
+  /**
+   * Hasta dónde llegan los deslizadores de posición, y qué número enseñan.
+   *
+   * Una capa se coloca en % del RECUADRO imprimible, y desde que se puede
+   * sacar del recuadro ese % se sale de cien: en la camiseta, el bajo cae
+   * sobre el 210%. Un deslizador de 0 a 100 se quedaba clavado en el tope
+   * marcando «210%», que no dice nada y además no deja volver a mover la
+   * capa desde el panel.
+   *
+   * Así que el recorrido se calcula de modo que cubra la FOTO entera, y el
+   * número que se enseña es el sitio sobre la foto —0% arriba, 100% abajo—,
+   * que es lo único que el cliente puede reconocer mirando la pantalla.
+   */
+  const limites = useMemo(() => {
+    const zona = mockup
+      ? (vista === 'trasera' && mockup.trasera ? mockup.trasera : mockup.frontal).zona
+      : { x: 0, y: 0, ancho: 100, alto: 100 }
+
+    const eje = (inicio: number, largo: number) =>
+      largo > 0
+        ? {
+            min: (-inicio / largo) * 100,
+            max: ((100 - inicio) / largo) * 100,
+            enLaFoto: (v: number) => inicio + (v / 100) * largo,
+          }
+        : { min: 0, max: 100, enLaFoto: (v: number) => v }
+
+    return { x: eje(zona.x, zona.ancho), y: eje(zona.y, zona.alto) }
+  }, [mockup, vista])
+
   /** El color solo se puede cambiar donde pinta algo. */
   const hayColor = Boolean((productoCat && productoCat.recolorable) || (!mockup && modelo))
 
@@ -1552,11 +1582,11 @@ export default function Estudio({
 
                 <Deslizador
                   etiqueta={t.estudio.horizontal}
-                  min={0}
-                  max={100}
+                  min={limites.x.min}
+                  max={limites.x.max}
                   paso={0.5}
                   valor={(logoActivo ?? textoActivo)!.x}
-                  formato={(v) => `${Math.round(v)}%`}
+                  formato={(v) => `${Math.round(limites.x.enLaFoto(v))}%`}
                   alCambiar={(v) =>
                     logoActivo
                       ? cambiarLogo(logoActivo.id, { x: v }, true)
@@ -1566,11 +1596,11 @@ export default function Estudio({
 
                 <Deslizador
                   etiqueta={t.estudio.vertical}
-                  min={0}
-                  max={100}
+                  min={limites.y.min}
+                  max={limites.y.max}
                   paso={0.5}
                   valor={(logoActivo ?? textoActivo)!.y}
-                  formato={(v) => `${Math.round(v)}%`}
+                  formato={(v) => `${Math.round(limites.y.enLaFoto(v))}%`}
                   alCambiar={(v) =>
                     logoActivo
                       ? cambiarLogo(logoActivo.id, { y: v }, true)
