@@ -579,7 +579,7 @@ const ES: Textos = {
     // tener el menú en inglés y el título en español dentro de la misma web
     // en español es justo lo que NYX vino a decir que no quería.
     estudio: 'Estudio de diseño',
-    rincon3d: 'My 3D Corner',
+    rincon3d: 'Mi Rincón 3D',
     servicios: 'Servicios',
     nosotros: 'Nosotros',
     preguntas: 'Preguntas frecuentes',
@@ -687,7 +687,7 @@ ${enlace}`,
     contadorFoto: (n, total) => `${n} de ${total}`,
   },
   rincon: {
-    antetitulo: 'My 3D Corner',
+    antetitulo: 'Mi Rincón 3D',
     titulo: 'Impreso capa a capa',
     intro:
       'Un rincón lleno de creatividad, accesorios originales y detalles pequeños impresos en 3D.',
@@ -703,7 +703,7 @@ ${enlace}`,
     sinPiezasTexto:
       'Cuéntanos qué pieza quieres —una figura, un llavero, un soporte— y te decimos si podemos imprimirla y cuánto cuesta.',
     mensajeWhatsapp: (enlace) =>
-      `Hola NYX, me interesa My 3D Corner.\n${enlace}`,
+      `Hola NYX, me interesa Mi Rincón 3D.\n${enlace}`,
   },
   estados: {
     antetitulo: 'Vaya',

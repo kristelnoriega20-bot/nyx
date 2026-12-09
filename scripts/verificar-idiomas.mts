@@ -130,10 +130,10 @@ comprobar('«Mugs» → «Tazas»', enEspanol('Mugs') === 'Tazas')
 comprobar('«Caps» → «Gorras»', enEspanol('Caps') === 'Gorras')
 comprobar('«Embroidered cap» → «Gorra bordada»',
   enEspanol('Embroidered cap') === 'Gorra bordada')
-// El producto se renombró a «Tumblers», así que su traducción vieja ya no
-// es lo que se espera ver.
-comprobar('«Pixel bottle 500 ml» se enseña como «Tumblers»',
-  enEspanol('Pixel bottle 500 ml') === 'Tumblers' &&
+// El producto se renombró a «Tumblers» en inglés y «Termos» en español, así
+// que su traducción vieja ya no es lo que se espera ver.
+comprobar('«Pixel bottle 500 ml» se enseña «Termos» y «Tumblers»',
+  enEspanol('Pixel bottle 500 ml') === 'Termos' &&
     enIngles('Pixel bottle 500 ml') === 'Tumblers',
   enEspanol('Pixel bottle 500 ml'))
 
@@ -250,7 +250,8 @@ console.log('\nLo que NYX pidió renombrar')
  *   · La categoría «QR keychains» pasa a ser solo «Keychains» / «Llaveros».
  *     Ya no es la de los códigos QR: también hay llaveros 3D, de redes y
  *     empresariales, y el «QR» decía que se hace una de las cuatro cosas.
- *   · El producto «Pixel bottle 500 ml» pasa a llamarse «Tumblers».
+ *   · El producto «Pixel bottle 500 ml» pasa a llamarse «Tumblers» en
+ *     inglés y «Termos» en español.
  *
  * EL PELIGRO DE RENOMBRAR UNA TÉCNICA AL LEER. «QR keychains» es además una
  * técnica. Si solo se cambiara el nombre que se enseña, el menú pediría
@@ -269,10 +270,24 @@ console.log('\nLo que NYX pidió renombrar')
 
   comprobar('«Pixel bottle 500 ml» se enseña «Tumblers» en inglés',
     enIngles('Pixel bottle 500 ml') === 'Tumblers', enIngles('Pixel bottle 500 ml'))
-  comprobar('y «Tumblers» también en español',
-    enEspanol('Pixel bottle 500 ml') === 'Tumblers', enEspanol('Pixel bottle 500 ml'))
+  comprobar('y «Termos» en español',
+    enEspanol('Pixel bottle 500 ml') === 'Termos', enEspanol('Pixel bottle 500 ml'))
   comprobar('y su nombre español viejo igual',
-    enEspanol('Botella Pixel 500 ml') === 'Tumblers', enEspanol('Botella Pixel 500 ml'))
+    enEspanol('Botella Pixel 500 ml') === 'Termos', enEspanol('Botella Pixel 500 ml'))
+  comprobar('y «Tumblers» a secas, que es lo que había guardado',
+    enEspanol('Tumblers') === 'Termos', enEspanol('Tumblers'))
+
+  // Los otros dos nombres que NYX pidió en español.
+  comprobar('«My 3D Corner» se enseña «Mi Rincón 3D» en español',
+    enEspanol('My 3D Corner') === 'Mi Rincón 3D', enEspanol('My 3D Corner'))
+  comprobar('y sigue siendo «My 3D Corner» en inglés',
+    enIngles('My 3D Corner') === 'My 3D Corner' && enIngles('Mi Rincón 3D') === 'My 3D Corner')
+  comprobar('«3D clickers» se enseña «Llaveros clicker 3D»',
+    enEspanol('3D clickers') === 'Llaveros clicker 3D', enEspanol('3D clickers'))
+  comprobar('y el nombre viejo «Clickers 3D» también',
+    enEspanol('Clickers 3D') === 'Llaveros clicker 3D', enEspanol('Clickers 3D'))
+  comprobar('y en inglés los dos dan «3D clickers»',
+    enIngles('Clickers 3D') === '3D clickers' && enIngles('Llaveros clicker 3D') === '3D clickers')
 
   // Lo que NO se puede llevar por delante.
   comprobar('«3D keychains» sigue siendo lo que era',
@@ -331,6 +346,15 @@ console.log('\nLa técnica, reconocida en los dos idiomas')
  * filtro devolvía cero, y la portada escondía el botón de todos los servicios.
  */
 {
+  // Renombrar una técnica la rompe en silencio si el nombre nuevo no se
+  // reconoce como el viejo: el menú pide «?tecnica=Llaveros clicker 3D» y la
+  // base sigue diciendo «3D clickers», así que la página sale vacía.
+  comprobar('«Llaveros clicker 3D» reconoce «3D clickers»',
+    mismaTecnica('Llaveros clicker 3D', '3D clickers'))
+  comprobar('y también el nombre viejo «Clickers 3D»',
+    mismaTecnica('Llaveros clicker 3D', 'Clickers 3D'))
+  comprobar('«Termos» reconoce «Tumblers»', mismaTecnica('Termos', 'Tumblers'))
+
   comprobar('«Embroidery» y «Bordado» son la misma', mismaTecnica('Embroidery', 'Bordado'))
   comprobar('«Vinilo» y «Vinyl» son la misma', mismaTecnica('Vinilo', 'Vinyl'))
   comprobar(

@@ -36,7 +36,7 @@ export const CATEGORIAS: Record<string, string> = {
   'letreros-3d-redes-sociales': 'Letreros',
   almohadas: 'Almohadas',
   destapadores: 'Destapadores',
-  'my-3d-corner': 'My 3D Corner',
+  'my-3d-corner': 'Mi Rincón 3D',
 }
 
 /** Técnicas, por su nombre en inglés. */
@@ -51,7 +51,7 @@ export const TECNICAS: Record<string, string> = {
   'Acrylic signs': 'Letreros en acrílico',
   '3D nail displays': 'Exhibidores de uñas 3D',
   '3D social media signs': 'Letreros 3D de redes sociales',
-  '3D clickers': 'Clickers 3D',
+  '3D clickers': 'Llaveros clicker 3D',
   '3D keychains': 'Llaveros 3D',
   '3D accessories': 'Accesorios 3D',
   '3D Nail Display Holder': 'Soporte exhibidor de uñas 3D',
@@ -120,11 +120,19 @@ export const RENOMBRADOS: Record<string, { en: string; es: string }> = {
   'Llaveros QR': { en: 'Keychains', es: 'Llaveros' },
 
   // El producto se llamaba por el modelo de una botella concreta; se llama
-  // por lo que es. «Tumblers» se usa igual en español, como la categoría.
-  'Pixel bottle 500 ml': { en: 'Tumblers', es: 'Tumblers' },
-  'Pixel bottle 500ml': { en: 'Tumblers', es: 'Tumblers' },
-  'Botella Pixel 500 ml': { en: 'Tumblers', es: 'Tumblers' },
-  'Botella pixel 500 ml': { en: 'Tumblers', es: 'Tumblers' },
+  // por lo que es. En inglés «Tumblers»; en español, «Termos», que es como se
+  // llama aquí y como se llama su categoría.
+  'Pixel bottle 500 ml': { en: 'Tumblers', es: 'Termos' },
+  'Pixel bottle 500ml': { en: 'Tumblers', es: 'Termos' },
+  'Botella Pixel 500 ml': { en: 'Tumblers', es: 'Termos' },
+  'Botella pixel 500 ml': { en: 'Tumblers', es: 'Termos' },
+  // Y el propio «Tumblers», que es lo que hay guardado hoy y lo que se veía
+  // en la web española.
+  Tumblers: { en: 'Tumblers', es: 'Termos' },
+
+  // Los clickers pasan a decir lo que son. El nombre viejo sigue aquí para
+  // que el filtro de técnica encuentre lo que en la base siga llamándose así.
+  'Clickers 3D': { en: '3D clickers', es: 'Llaveros clicker 3D' },
 }
 
 export const TECNICAS_RENOMBRADAS: Record<string, { en: string; es: string }> = {
@@ -208,11 +216,11 @@ export function mismaTecnica(a: string | null | undefined, b: string | null | un
 
 /** Productos, por el slug de su ficha. */
 export const PRODUCTOS: Record<string, string> = {
-  'botella-pixel-500': 'Botella Pixel 500 ml',
+  'botella-pixel-500': 'Termos',
   'taza-ceramica-con-nombre': 'Taza de cerámica con nombre',
   'gorra-bordada': 'Gorra bordada',
   'pulsera-de-silicona': 'Manilla de silicona',
-  'clickers-3d': 'Clickers 3D',
+  'clickers-3d': 'Llaveros clicker 3D',
   'termo-signature-750': 'Termo Signature 750 ml',
   'camisa-oversize-nyx': 'Camiseta oversize NYX',
   'buzo-con-capucha': 'Sudadera con capucha',
@@ -459,6 +467,12 @@ export const AL_INGLES: Record<string, string> = {
   // Siendo la vuelta exacta de TECNICAS, no hay nada que mantener dos veces:
   // lo que se añada allí queda cubierto en los dos sentidos.
   ...Object.fromEntries(Object.entries(TECNICAS).map(([en, es]) => [es, en])),
+
+  // Lo que solo existe en español y no es una técnica. Si NYX rellena la
+  // casilla española y deja la inglesa vacía, la web inglesa enseña el
+  // español: esto es lo que lo evita.
+  'Mi Rincón 3D': 'My 3D Corner',
+  Termos: 'Tumblers',
 }
 
 export const AL_ESPANOL: Record<string, string> = {
@@ -474,6 +488,7 @@ export const AL_ESPANOL: Record<string, string> = {
   'T-shirts': 'Camisetas',
   'Tumblers & bottles': 'Termos y botellas',
   Mugs: 'Tazas',
+  'My 3D Corner': 'Mi Rincón 3D',
   Caps: 'Gorras',
   Blankets: 'Cobijas',
   'QR keychains': 'Llaveros QR',
@@ -485,7 +500,7 @@ export const AL_ESPANOL: Record<string, string> = {
   // española se quedan como están. Solo hacía falta su inglés, que va arriba.
 
   // --- Los nombres de los productos --------------------------------------
-  'Pixel bottle 500 ml': 'Botella Pixel 500 ml',
+  'Pixel bottle 500 ml': 'Termos',
   'Ceramic mug with name': 'Taza de cerámica con nombre',
   'Embroidered cap': 'Gorra bordada',
   'Silicone wristband': 'Manilla de silicona',
