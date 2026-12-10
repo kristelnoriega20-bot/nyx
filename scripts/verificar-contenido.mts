@@ -136,6 +136,78 @@ comprobar(
   rutasSueltas.join(', ')
 )
 
+// ---------------------------------------------------------------------------
+// El banner de temporada
+//
+// Es el caso que más se presta al desajuste de arriba, porque sus textos no
+// vienen del SQL: los crea `prepararTemporada` cuando NYX pulsa el botón del
+// panel. Un campo que la web lee y la acción no crea sale en blanco; uno que
+// la acción crea y la web no lee sale en el panel, se guarda y no hace nada.
+// ---------------------------------------------------------------------------
+
+console.log('')
+console.log('Banner de temporada')
+
+const acciones = readFileSync(
+  new URL('../app/(admin)/panel/acciones.ts', import.meta.url),
+  'utf8'
+)
+const panelInicio = readFileSync(
+  new URL('../app/(admin)/panel/inicio/page.tsx', import.meta.url),
+  'utf8'
+)
+
+/** Los campos del banner, escritos a mano como los de arriba. */
+const TEMPORADA = [
+  'activa',
+  'etiqueta',
+  'titular',
+  'titularEnfasis',
+  'boton',
+  'categoria',
+  'dato1',
+  'dato2',
+]
+
+// Lo que la acción crea de verdad, sacado del propio array de acciones.ts.
+const bloqueCampos = /const CAMPOS_TEMPORADA = \[([\s\S]*?)\n\]/.exec(acciones)?.[1] ?? ''
+const creados = [...bloqueCampos.matchAll(/clave: '([^']+)'/g)].map((m) => m[1])
+
+comprobar('la acción que prepara el banner existe', bloqueCampos !== '')
+
+for (const clave of TEMPORADA) {
+  comprobar(`temporada.${clave} lo crea el panel`, creados.includes(clave))
+  comprobar(
+    `temporada.${clave} lo lee la portada`,
+    new RegExp(`temporada\\??\\.${clave}\\b`).test(portada)
+  )
+}
+
+for (const clave of creados) {
+  comprobar(
+    `temporada.${clave} no sobra`,
+    TEMPORADA.includes(clave),
+    'el panel lo enseña y la web no lo lee'
+  )
+}
+
+// Los tres huecos de foto tienen que llamarse igual en los tres sitios: la
+// acción los crea, el panel los enseña y la portada los pinta.
+for (const clave of ['temporada-1', 'temporada-2', 'temporada-3']) {
+  comprobar(`${clave} lo crea el panel`, acciones.includes(`'${clave}'`))
+  comprobar(`${clave} se enseña en el panel`, panelInicio.includes(`'${clave}'`))
+  comprobar(`${clave} lo pinta la portada`, portada.includes(`'${clave}'`))
+}
+
+// Y los viejos ya no se ofrecen dentro de la portada: ahí se podían rellenar
+// pero no vaciar, que es el fallo que NYX reportó.
+for (const viejo of ['navidad-1', 'navidad-2', 'navidad-3']) {
+  comprobar(
+    `${viejo} ya no es un hueco de la portada`,
+    !new RegExp(`clave: '${viejo}', etiqueta`).test(panelInicio)
+  )
+}
+
 console.log('')
 console.log(fallos === 0 ? 'Todo correcto.' : `${fallos} comprobacion(es) fallidas.`)
 process.exit(fallos === 0 ? 0 : 1)

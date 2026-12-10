@@ -863,21 +863,286 @@ export async function eliminarPregunta(datos: FormData): Promise<void> {
 // Contenido del sitio
 // ---------------------------------------------------------------------------
 
+/**
+ * EL BANNER DE TEMPORADA, TAL Y COMO NACE.
+ *
+ * Son los textos de la Navidad de 2026, que es lo que la web está enseñando
+ * hoy escrito en código. Se copian a la base para que a partir de ahí se
+ * puedan reescribir: en mayo el mismo banner dice otra cosa, lleva otras fotos
+ * y apunta a otra categoría, y eso no puede pedir un programador.
+ *
+ * `activa` no es un texto que se escriba: lo pone y lo quita el botón de
+ * encender y apagar, y el sitio solo mira si dice «no».
+ *
+ * `categoria` es el slug al que lleva el segundo botón. Se elige de una lista
+ * en el panel, no se teclea.
+ */
+const CAMPOS_TEMPORADA = [
+  { clave: 'activa', etiqueta: 'Shown on the site', es: 'si', en: 'si', orden: 1 },
+  {
+    clave: 'etiqueta',
+    etiqueta: 'Small label',
+    es: 'Regalos de Navidad para empresas',
+    en: 'Corporate Christmas gifts',
+    orden: 2,
+  },
+  {
+    clave: 'titular',
+    etiqueta: 'Headline · first line',
+    es: 'Un regalo que tu equipo',
+    en: 'Gifts your team',
+    orden: 3,
+  },
+  {
+    clave: 'titularEnfasis',
+    etiqueta: 'Headline · second line, in gold italics',
+    es: 'va a recordar',
+    en: 'will keep all year',
+    orden: 4,
+  },
+  {
+    clave: 'boton',
+    etiqueta: 'Second button',
+    es: 'Ver regalos para empresas',
+    en: 'See corporate gifts',
+    orden: 5,
+  },
+  {
+    clave: 'categoria',
+    etiqueta: 'The second button goes to',
+    es: 'libretas-y-kits',
+    en: 'libretas-y-kits',
+    orden: 6,
+  },
+  {
+    clave: 'dato1',
+    etiqueta: 'Phrase under the buttons · 1',
+    es: 'Con el nombre de cada persona',
+    en: 'Personalized with each name',
+    orden: 7,
+  },
+  {
+    clave: 'dato2',
+    etiqueta: 'Phrase under the buttons · 2',
+    es: 'Pedidos por volumen para toda la oficina',
+    en: 'Bulk orders for the whole office',
+    orden: 8,
+  },
+]
+
+/**
+ * Los tres huecos de foto del banner, y de dónde sale cada uno la primera vez.
+ *
+ * `vieja` es la clave que ese mismo hueco tenía dentro del bloque `portada`,
+ * cuando el banner de Navidad vivía en código. Si NYX ya había subido ahí una
+ * foto, se trae tal cual: preparar el banner no puede hacerle perder una foto
+ * que ya tenía puesta.
+ */
+const MEDIA_TEMPORADA = [
+  {
+    clave: 'temporada-1',
+    vieja: 'navidad-1',
+    url: '/assets/navidad-caja.jpg',
+    alt: 'NYX Christmas gift box with a personalized mug and bauble',
+  },
+  {
+    clave: 'temporada-2',
+    vieja: 'navidad-2',
+    url: '/assets/navidad-empresas.jpg',
+    alt: 'Corporate Christmas boxes with tumblers engraved with each employee name',
+  },
+  {
+    clave: 'temporada-3',
+    vieja: 'navidad-3',
+    url: '/assets/mug-gift.jpeg',
+    alt: 'Personalized mugs with each name, boxed and ready to hand out',
+  },
+]
+
+/**
+ * Pasa el banner de temporada del código a la base, para poder editarlo.
+ *
+ * Hasta ahora el segundo banner de la portada —el de Navidad— estaba escrito
+ * en el código: sus fotos eran rutas fijas, sus textos también, y encenderlo o
+ * apagarlo era cambiar una línea. En el panel se veían tres huecos de foto que
+ * se podían rellenar pero no vaciar, porque al quitarlos volvía a salir la foto
+ * del código.
+ *
+ * Esto crea el bloque de verdad: a partir de aquí el banner es contenido como
+ * cualquier otro, con sus fotos quitables, sus textos en los dos idiomas y su
+ * interruptor.
+ *
+ * SE PUEDE PULSAR DOS VECES SIN MIEDO. Ni los textos ni las fotos se
+ * sobrescriben si ya están: lo que falta se crea y lo que hay se respeta.
+ */
+export async function prepararTemporada(datos: FormData): Promise<void> {
+  const base = volverA(datos, '/panel/inicio')
+
+  let destino: string
+  try {
+    const supabase = await crearClienteServidor()
+
+    // 1. El bloque. Si ya está, se usa el que hay en vez de reescribirlo.
+    const { data: existente, error: errorBuscar } = await supabase
+      .from('contenido_bloques')
+      .select('id')
+      .eq('clave', 'temporada')
+      .maybeSingle()
+
+    if (errorBuscar) throw errorBuscar
+
+    let bloqueId = existente?.id as string | undefined
+
+    if (!bloqueId) {
+      const { data: creado, error: errorCrear } = await supabase
+        .from('contenido_bloques')
+        .insert({
+          clave: 'temporada',
+          seccion: 'Portada',
+          titulo: 'Banner de temporada',
+          nota: 'La segunda portada: Navidad, Día de la Madre, Black Friday… Se enciende y se apaga desde aquí.',
+          orden: 2,
+          bloqueado: false,
+        })
+        .select('id')
+        .single()
+
+      if (errorCrear) throw errorCrear
+      bloqueId = creado.id as string
+    }
+
+    // 2. Los textos. Se mira primero cuáles hay y SOLO SE INSERTA LO QUE
+    //    FALTA, en lugar de un upsert: así volver a pulsar el botón no le
+    //    pisa a NYX lo que ya haya escrito.
+    const { data: campos, error: errorLeerCampos } = await supabase
+      .from('contenido_campos')
+      .select('clave')
+      .eq('bloque_id', bloqueId)
+
+    if (errorLeerCampos) throw errorLeerCampos
+
+    const yaEstan = new Set((campos ?? []).map((c) => (c as { clave: string }).clave))
+    const faltan = CAMPOS_TEMPORADA.filter((c) => !yaEstan.has(c.clave))
+
+    if (faltan.length > 0) {
+      const { error: errorCampos } = await supabase.from('contenido_campos').insert(
+        faltan.map((c) => ({
+          bloque_id: bloqueId,
+          clave: c.clave,
+          etiqueta: c.etiqueta,
+          valor_es: c.es,
+          valor_en: c.en,
+          multilinea: false,
+          orden: c.orden,
+        }))
+      )
+
+      if (errorCampos) throw errorCampos
+    }
+
+    // 3. Las fotos que el banner tenía en el bloque `portada`, si las había.
+    const { data: bloquePortada } = await supabase
+      .from('contenido_bloques')
+      .select('id')
+      .eq('clave', 'portada')
+      .maybeSingle()
+
+    const viejas = new Map<string, { url: string; alt: string | null }>()
+
+    if (bloquePortada?.id) {
+      const { data: fotos } = await supabase
+        .from('contenido_media')
+        .select('clave, url, alt')
+        .eq('bloque_id', bloquePortada.id)
+
+      for (const foto of (fotos ?? []) as { clave: string | null; url: string; alt: string | null }[]) {
+        if (foto.clave) viejas.set(foto.clave, { url: foto.url, alt: foto.alt })
+      }
+    }
+
+    // Igual que con los textos: solo los huecos que no estén ya. Una foto que
+    // NYX haya subido o quitado después manda sobre esto.
+    const { data: nuevas, error: errorLeerMedia } = await supabase
+      .from('contenido_media')
+      .select('clave')
+      .eq('bloque_id', bloqueId)
+
+    if (errorLeerMedia) throw errorLeerMedia
+
+    const huecosPuestos = new Set(
+      (nuevas ?? []).map((m) => (m as { clave: string | null }).clave)
+    )
+    const huecosQueFaltan = MEDIA_TEMPORADA.filter((m) => !huecosPuestos.has(m.clave))
+
+    if (huecosQueFaltan.length > 0) {
+      const { error: errorMedia } = await supabase.from('contenido_media').insert(
+        huecosQueFaltan.map((m) => ({
+          bloque_id: bloqueId,
+          clave: m.clave,
+          // La foto que el banner ya tenía puesta en `portada` manda sobre la
+          // del código. Y si estaba vaciada, se respeta vacía: era lo que se
+          // había intentado hacer.
+          url: viejas.get(m.vieja)?.url ?? m.url,
+          tipo: 'imagen' as const,
+          alt: viejas.get(m.vieja)?.alt || m.alt,
+          orden: MEDIA_TEMPORADA.indexOf(m) + 1,
+        }))
+      )
+
+      if (errorMedia) throw errorMedia
+    }
+
+    // 4. Los huecos viejos, fuera. Se borran AL FINAL y solo si todo lo de
+    //    arriba salió bien: si se borraran antes y fallara algo, la foto que
+    //    NYX tenía puesta se habría perdido por el camino.
+    if (bloquePortada?.id) {
+      await supabase
+        .from('contenido_media')
+        .delete()
+        .eq('bloque_id', bloquePortada.id)
+        .in(
+          'clave',
+          MEDIA_TEMPORADA.map((m) => m.vieja)
+        )
+    }
+
+    revalidatePath(soloRuta(base))
+    refrescarPublico()
+    destino = conAviso(base, 'Seasonal banner ready to edit')
+  } catch (error) {
+    destino = conError(base, error, 'no se pudo preparar el banner de temporada')
+  }
+
+  redirect(destino)
+}
+
 export async function guardarBloque(datos: FormData): Promise<void> {
   const base = volverA(datos, '/panel/inicio')
 
   // Los campos llegan como campo_<id>_en y campo_<id>_es: así un bloque
   // entero, en los dos idiomas, se guarda de una vez, que es como lo edita la
   // persona.
+  //
+  // `_ambos` escribe el mismo valor en las dos columnas. Es para lo que NO es
+  // un texto que se traduzca —a qué categoría lleva un botón, si un banner se
+  // ve o no—: ahí hay un solo valor, y guardarlo solo en inglés haría que la
+  // web en español leyera el anterior.
   const cambios = new Map<string, { valor_en?: string | null; valor_es?: string | null }>()
 
   for (const [clave, valor] of datos.entries()) {
-    const coincidencia = /^campo_(.+)_(en|es)$/.exec(clave)
+    const coincidencia = /^campo_(.+)_(en|es|ambos)$/.exec(clave)
     if (!coincidencia || typeof valor !== 'string') continue
 
     const [, id, idioma] = coincidencia
     const anterior = cambios.get(id) ?? {}
-    cambios.set(id, { ...anterior, [`valor_${idioma}`]: valor.trim() || null })
+    const limpio = valor.trim() || null
+
+    cambios.set(
+      id,
+      idioma === 'ambos'
+        ? { ...anterior, valor_en: limpio, valor_es: limpio }
+        : { ...anterior, [`valor_${idioma}`]: limpio }
+    )
   }
 
   if (cambios.size === 0) redirect(base)
@@ -1119,7 +1384,7 @@ export async function eliminarMedia(datos: FormData): Promise<void> {
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
-    destino = conAviso(base, 'Image removed. The site goes back to the default one.')
+    destino = conAviso(base, 'Image removed')
   } catch (error) {
     destino = conError(base, error, 'no se pudo quitar la imagen del sitio')
   }

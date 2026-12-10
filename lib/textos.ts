@@ -74,16 +74,18 @@ interface Textos {
     pedidosEntregados: string
     respuesta24: string
     arteRevisado: string
-    /* --- La segunda portada, la de regalos de Navidad para empresas ------
-       Va en código y no en el panel porque es de temporada: se escribe una
-       vez y se enciende y se apaga desde un sitio, no se reescribe cada
-       diciembre. */
-    navidadEtiqueta: string
-    navidadTitular: string
-    navidadTitularEnfasis: string
-    navidadRegalos: string
-    navidadNombres: string
-    navidadEntrega: string
+    /* --- La segunda portada, la de temporada ----------------------------
+       Navidad, el Día de la Madre, Black Friday… Lo que se escribe aquí es
+       solo el PUNTO DE PARTIDA: en cuanto NYX prepara el banner desde
+       /panel/inicio, los textos salen de la base y esto deja de usarse. Se
+       queda para que la portada se vea entera mientras tanto y si la base
+       no responde. */
+    temporadaEtiqueta: string
+    temporadaTitular: string
+    temporadaTitularEnfasis: string
+    temporadaBoton: string
+    temporadaDato1: string
+    temporadaDato2: string
     /** El carrusel, para quien navega con lector de pantalla o teclado. */
     carruselTitulo: string
     carruselIr: (n: number) => string
@@ -634,12 +636,12 @@ const ES: Textos = {
     pedidosEntregados: '+850 pedidos entregados',
     respuesta24: 'Respuesta en 24 horas hábiles',
     arteRevisado: 'Arte revisado antes de producir',
-    navidadEtiqueta: 'Regalos de Navidad para empresas',
-    navidadTitular: 'Un regalo que tu equipo',
-    navidadTitularEnfasis: 'va a recordar',
-    navidadRegalos: 'Ver regalos para empresas',
-    navidadNombres: 'Con el nombre de cada persona',
-    navidadEntrega: 'Pedidos por volumen para toda la oficina',
+    temporadaEtiqueta: 'Regalos de Navidad para empresas',
+    temporadaTitular: 'Un regalo que tu equipo',
+    temporadaTitularEnfasis: 'va a recordar',
+    temporadaBoton: 'Ver regalos para empresas',
+    temporadaDato1: 'Con el nombre de cada persona',
+    temporadaDato2: 'Pedidos por volumen para toda la oficina',
     carruselTitulo: 'Portada',
     carruselIr: (n) => `Ver la portada ${n}`,
   },
@@ -1054,12 +1056,12 @@ const EN: Textos = {
     pedidosEntregados: '+850 orders delivered',
     respuesta24: 'Reply within 24 business hours',
     arteRevisado: 'Artwork reviewed before producing',
-    navidadEtiqueta: 'Corporate Christmas gifts',
-    navidadTitular: 'Gifts your team',
-    navidadTitularEnfasis: 'will keep all year',
-    navidadRegalos: 'See corporate gifts',
-    navidadNombres: 'Personalized with each name',
-    navidadEntrega: 'Bulk orders for the whole office',
+    temporadaEtiqueta: 'Corporate Christmas gifts',
+    temporadaTitular: 'Gifts your team',
+    temporadaTitularEnfasis: 'will keep all year',
+    temporadaBoton: 'See corporate gifts',
+    temporadaDato1: 'Personalized with each name',
+    temporadaDato2: 'Bulk orders for the whole office',
     carruselTitulo: 'Cover',
     carruselIr: (n) => `Show cover ${n}`,
   },

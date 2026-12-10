@@ -66,16 +66,23 @@ const FOTOS_PORTADA = [
 ]
 
 /**
- * LAS FOTOS DE LA SEGUNDA PORTADA, la de regalos de Navidad para empresas.
+ * LA SEGUNDA PORTADA, LA DE TEMPORADA.
  *
- * Son trabajos reales de NYX: la caja de Navidad con la taza y la bola, y los
- * termos grabados con el nombre de cada persona de una empresa. La tercera es
- * la de las tazas con nombre que ya estaba en la casa.
+ * Navidad, el Día de la Madre, Black Friday, el regreso a clases. Es un banner
+ * que entra deslizándose detrás del de siempre y que NYX enciende, apaga,
+ * reescribe y vuelve a fotografiar desde /panel/inicio.
  *
- * Como las de arriba, cada una se puede cambiar desde /panel/inicio: la clave
- * es la que identifica el hueco. Lo de `/assets` es el respaldo.
+ * LO DE AQUÍ ES SOLO EL PUNTO DE PARTIDA: las fotos de la Navidad de 2026, que
+ * son las que se están viendo hoy. Sirven mientras el banner no se haya
+ * preparado en el panel, y para que la portada no se quede a medias si la base
+ * no responde.
+ *
+ * EN CUANTO EL BANNER EXISTE EN LA BASE, MANDA LA BASE Y ESTO NO SE USA. Es la
+ * diferencia que pedía NYX: hasta ahora quitar una de estas fotos desde el
+ * panel no la quitaba de la web, porque el respaldo seguía ahí detrás y volvía
+ * a salir. Con el banner preparado, quitar una foto la quita de verdad.
  */
-const FOTOS_NAVIDAD = [
+const FOTOS_TEMPORADA_INICIALES = [
   {
     clave: 'navidad-1',
     src: '/assets/navidad-caja.jpg',
@@ -93,24 +100,31 @@ const FOTOS_NAVIDAD = [
   },
 ]
 
-/**
- * La categoría a la que lleva el botón de la portada de Navidad.
- *
- * Si alguien le cambia el slug desde el panel, el enlace llevaría a un
- * catálogo filtrado por algo que no existe —"no encontramos nada con esos
- * filtros" en la primera pantalla de la web—, así que antes se comprueba que
- * la categoría esté y, si no, se lleva al catálogo entero.
- */
-const CATEGORIA_EMPRESAS = 'libretas-y-kits'
+/** Los tres huecos de foto del banner de temporada, una vez preparado. */
+const FOTOS_TEMPORADA = ['temporada-1', 'temporada-2', 'temporada-3']
 
 /**
- * LA PORTADA DE NAVIDAD, ENCENDIDA O APAGADA.
+ * La categoría a la que lleva el segundo botón del banner de temporada.
  *
- * Es de temporada. En enero se pone en `false` y la portada vuelve a ser una
- * sola, sin puntos y sin temporizador, sin borrar nada: en noviembre se
- * vuelve a poner en `true` y está igual que estaba.
+ * Es solo el valor de partida: desde el panel se elige a qué categoría lleva,
+ * porque «Ver regalos para empresas» en Navidad y «Ver tazas» el Día de la
+ * Madre no pueden llevar al mismo sitio.
+ *
+ * Si la categoría elegida ya no existe —se renombró o se borró—, el enlace
+ * llevaría a un catálogo filtrado por algo que no está, es decir a «no
+ * encontramos nada con esos filtros» en la primera pantalla de la web. Por eso
+ * antes se comprueba que esté y, si no, se lleva al catálogo entero.
  */
-const NAVIDAD = true
+const CATEGORIA_TEMPORADA = 'libretas-y-kits'
+
+/**
+ * EL BANNER DE TEMPORADA MIENTRAS NO ESTÉ EN EL PANEL.
+ *
+ * Con el bloque `temporada` ya creado esto no se mira: manda su interruptor,
+ * que es de NYX. Está en `true` porque es lo que se está viendo ahora mismo en
+ * la web, y el cambio no tiene que apagarle la Navidad a nadie.
+ */
+const TEMPORADA_SIN_PANEL = true
 
 /** El identificador de My 3D Corner en la base. El mismo que en su página. */
 const SLUG_RINCON = 'my-3d-corner'
@@ -204,11 +218,9 @@ export default async function Portada({
     rincon?.imagen ?? rincon?.subcategorias.flatMap((sub) => sub.fotos).find(Boolean) ?? null
 
   // ---------------------------------------------------------- Las portadas
-  // La de siempre, intacta, y la de Navidad detrás. El componente las va
-  // cambiando; con `NAVIDAD` en false solo recibe la primera y se comporta
-  // como la portada de toda la vida.
-  const hayCategoriaEmpresas = categorias.some((c) => c.slug === CATEGORIA_EMPRESAS)
-
+  // La de siempre, intacta, y la de temporada detrás. El componente las va
+  // cambiando; con una sola recibida se comporta como la portada de toda la
+  // vida: sin barritas, sin temporizador y sin nada que tocar.
   const diapositivas: Diapositiva[] = [
     {
       id: 'portada',
@@ -227,30 +239,67 @@ export default async function Portada({
     },
   ]
 
-  if (NAVIDAD) {
-    diapositivas.push({
-      id: 'navidad',
-      etiqueta: t.portada.navidadEtiqueta,
-      titular: t.portada.navidadTitular,
-      titularEnfasis: t.portada.navidadTitularEnfasis,
-      fotos: FOTOS_NAVIDAD.map((f) => ({
+  // EL BANNER DE TEMPORADA. Dos mundos, y el de la base gana siempre que
+  // exista: mientras el bloque `temporada` no esté creado, el banner es el de
+  // Navidad escrito en código, igual que hasta ahora; en cuanto NYX lo prepara
+  // desde el panel, todo —si se ve, qué dice, qué fotos y a dónde lleva—
+  // sale de ahí.
+  const temporada = contenido.temporada ?? null
+
+  // Apagado es apagado: cualquier cosa que no sea 'no' deja el banner puesto,
+  // porque un valor raro en la base no debería tumbar media portada.
+  const temporadaEncendida = temporada
+    ? (temporada.activa ?? 'si').trim().toLowerCase() !== 'no'
+    : TEMPORADA_SIN_PANEL
+
+  // Las fotos. Con el banner preparado SOLO valen las de la base: así quitar
+  // una desde el panel la quita de la web. Sin preparar, las de siempre.
+  const fotosTemporada = temporada
+    ? FOTOS_TEMPORADA.map((clave) => {
+        const foto = imagenes.temporada?.[clave]
+        return foto ? { clave, src: foto.url, alt: foto.alt } : null
+      }).filter((f) => f !== null)
+    : FOTOS_TEMPORADA_INICIALES.map((f) => ({
         clave: f.clave,
         ...media(imagenes, 'portada', f.clave, f.src, f.alt),
-      })),
+      }))
+
+  // Un banner sin ninguna foto sería una franja negra con texto encima en la
+  // primera pantalla del sitio. Antes que eso, no se enseña.
+  if (temporadaEncendida && fotosTemporada.length > 0) {
+    // Con el banner preparado manda lo que diga el panel, incluso en blanco:
+    // en blanco es «al catálogo entero», que es una de las opciones de la
+    // lista. Sin preparar, la de siempre.
+    const categoriaTemporada = temporada
+      ? (temporada.categoria ?? '').trim()
+      : CATEGORIA_TEMPORADA
+    const hayCategoria =
+      categoriaTemporada !== '' && categorias.some((c) => c.slug === categoriaTemporada)
+
+    diapositivas.push({
+      id: 'temporada',
+      etiqueta: temporada?.etiqueta || t.portada.temporadaEtiqueta,
+      titular: temporada?.titular || t.portada.temporadaTitular,
+      titularEnfasis: temporada?.titularEnfasis || t.portada.temporadaTitularEnfasis,
+      fotos: fotosTemporada,
       botones: [
         // Primero cotizar: un regalo de empresa son cincuenta cajas iguales y
         // eso se habla, no se mete en un carrito.
         { texto: t.nav.cotizar, href: ruta('/cotizar', idioma), principal: true },
         {
-          texto: t.portada.navidadRegalos,
+          texto: temporada?.boton || t.portada.temporadaBoton,
           href: ruta(
-            hayCategoriaEmpresas ? `/catalogo?categoria=${CATEGORIA_EMPRESAS}` : '/catalogo',
+            hayCategoria ? `/catalogo?categoria=${categoriaTemporada}` : '/catalogo',
             idioma
           ),
           principal: false,
         },
       ],
-      datos: [t.portada.navidadNombres, t.portada.navidadEntrega, t.portada.respuesta24],
+      datos: [
+        temporada?.dato1 || t.portada.temporadaDato1,
+        temporada?.dato2 || t.portada.temporadaDato2,
+        t.portada.respuesta24,
+      ],
     })
   }
 
@@ -262,11 +311,11 @@ export default async function Portada({
   return (
     <>
       {/* ---------------------------------------------------------- Portada */}
-      {/* Dos portadas que se van cambiando solas: la de siempre y la de
-          regalos de Navidad para empresas. El componente es de cliente
-          porque hay que contar los segundos y escuchar los puntos; todo
-          lo que enseña —fotos, titulares y botones— se decide aquí, en el
-          servidor, y le llega ya hecho. */}
+      {/* La de siempre y, si NYX la tiene encendida, la de temporada detrás,
+          cambiándose solas. El componente es de cliente porque hay que contar
+          los segundos y escuchar los puntos; todo lo que enseña —fotos,
+          titulares y botones— se decide aquí, en el servidor, y le llega ya
+          hecho. */}
       <PortadaRotativa diapositivas={diapositivas} idioma={idioma} />
 
       {/* ------------------------------------------------------- Categorías */}

@@ -59,3 +59,50 @@
   color: #8a8a8a;
 }
 
+
+/* ---------------------------------------------------------------------------
+   El banner de temporada
+   ------------------------------------------------------------------------ */
+
+/* El interruptor, arriba de su sección. Lo primero que se quiere saber al
+   abrirla es si el banner se está viendo en la web o no, así que el estado y
+   el botón van juntos y en la misma línea. */
+.interruptor {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  background: #fafafa;
+}
+
+.interruptor .explicacion {
+  margin: 6px 0 0;
+}
+
+.estado {
+  font: 500 12px/1.4 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+}
+
+/* Encendido en negro, apagado en gris. Es la misma distinción que hace el
+   resto del panel entre lo que está vivo y lo que está guardado y quieto. */
+.estado[data-encendido='true'] {
+  color: var(--negro);
+}
+
+/* Cuando el banner está encendido pero no tiene ninguna foto: la web no lo
+   enseña, y sin este aviso parecería que el interruptor no funciona. */
+.aviso {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border-left: 2px solid var(--negro);
+  background: #f5f5f5;
+  font: 300 12px/1.65 var(--fuente-sans), sans-serif;
+  color: var(--negro);
+}

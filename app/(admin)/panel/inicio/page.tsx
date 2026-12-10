@@ -19,6 +19,7 @@ import {
   guardarMedia,
   guardarTextoProducto,
   marcarPortadaProducto,
+  prepararTemporada,
 } from '../acciones'
 import SubirImagen from '@/componentes/panel/SubirImagen'
 import SinDatos from '@/componentes/panel/SinDatos'
@@ -58,6 +59,10 @@ type Seccion =
     }
   | { tipo: 'enlace'; nombre: string; explicacion: string; href: string; texto: string }
   | { tipo: 'fija'; nombre: string; explicacion: string }
+  // El banner de temporada no es un bloque más: tiene interruptor, elige a qué
+  // categoría lleva su botón y, mientras no exista en la base, hay que
+  // ofrecer crearlo. Por eso va aparte.
+  | { tipo: 'temporada'; nombre: string; explicacion: string }
   // Los destacados no son texto ni imagen: son qué productos salen. Por eso
   // tienen su propio tipo en vez de un enlace a otra pantalla.
   | { tipo: 'destacados'; nombre: string; explicacion: string }
@@ -71,12 +76,16 @@ const SECCIONES: Seccion[] = [
       { clave: 'hero-1', etiqueta: 'Photo 1 · the only one shown on mobile' },
       { clave: 'hero-2', etiqueta: 'Photo 2 · center' },
       { clave: 'hero-3', etiqueta: 'Photo 3 · right' },
-      // La segunda portada, la de Navidad. Son los mismos tres huecos de
-      // arriba para la pantalla que sale después, no fotos de adorno.
-      { clave: 'navidad-1', etiqueta: 'Christmas photo 1 · the only one shown on mobile' },
-      { clave: 'navidad-2', etiqueta: 'Christmas photo 2 · center' },
-      { clave: 'navidad-3', etiqueta: 'Christmas photo 3 · right' },
+      // Las tres fotos de Navidad vivían aquí y se han ido a su propia
+      // sección, la de abajo: eran de otro banner y se podían rellenar pero
+      // no vaciar, que es justo lo que había que arreglar.
     ],
+  },
+  {
+    tipo: 'temporada',
+    nombre: 'Seasonal banner',
+    explicacion:
+      'A second banner that slides in after the main one: Christmas, Mother’s Day, Black Friday, back to school. You decide whether it is shown, what it says, which photos it has and which category its button goes to. Turn it off and the home page goes back to a single banner.',
   },
   {
     tipo: 'enlace',
@@ -570,33 +579,69 @@ function Cabecera({ nombre, posicion }: { nombre: string; posicion: number }) {
   )
 }
 
-function Textos({ bloque }: { bloque: BloquePanel }) {
-  if (bloque.campos.length === 0) return null
+function Textos({
+  bloque,
+  volver = RUTA,
+  omitir = [],
+  listas,
+}: {
+  bloque: BloquePanel
+  /** A dónde volver tras guardar. Con ancla, para no acabar arriba del todo. */
+  volver?: string
+  /** Campos que la pantalla pinta por su cuenta, fuera de este formulario. */
+  omitir?: string[]
+  /**
+   * Campos que se eligen de una lista en vez de escribirse, por su clave.
+   *
+   * No todo lo que hay en un bloque es un texto: «a qué categoría lleva el
+   * botón» es un slug, y tecleado a mano se escribe mal una vez de cada tres
+   * y el botón lleva a un catálogo vacío sin avisar.
+   */
+  listas?: Record<string, { valor: string; texto: string }[]>
+}) {
+  const campos = bloque.campos.filter((campo) => !omitir.includes(campo.clave))
+  if (campos.length === 0) return null
 
   return (
     <form action={guardarBloque}>
-      <input type="hidden" name="volver" value={RUTA} />
+      <input type="hidden" name="volver" value={volver} />
 
       <div className={e.rejillaCampos}>
-        {bloque.campos.map((campo) => (
-          <Fragment key={campo.id}>
-            {/* CADA TEXTO, DOS VECES. Primero el inglés, que es lo que ve
-                quien entra sin pedir idioma; debajo el español, que puede ir
-                vacío: vacío se enseña el inglés, no un hueco. */}
-            <CampoTexto
-              campo={campo}
-              idioma="en"
-              etiqueta={`${campo.etiqueta} · English`}
-              valor={campo.valorEn ?? campo.valorEs ?? ''}
-            />
-            <CampoTexto
-              campo={campo}
-              idioma="es"
-              etiqueta={`${campo.etiqueta} · Español`}
-              valor={campo.valorEs ?? ''}
-            />
-          </Fragment>
-        ))}
+        {campos.map((campo) => {
+          const lista = listas?.[campo.clave]
+
+          if (lista) {
+            return (
+              <CampoLista
+                key={campo.id}
+                campo={campo}
+                etiqueta={campo.etiqueta}
+                valor={campo.valorEn ?? campo.valorEs ?? ''}
+                opciones={lista}
+              />
+            )
+          }
+
+          return (
+            <Fragment key={campo.id}>
+              {/* CADA TEXTO, DOS VECES. Primero el inglés, que es lo que ve
+                  quien entra sin pedir idioma; debajo el español, que puede ir
+                  vacío: vacío se enseña el inglés, no un hueco. */}
+              <CampoTexto
+                campo={campo}
+                idioma="en"
+                etiqueta={`${campo.etiqueta} · English`}
+                valor={campo.valorEn ?? campo.valorEs ?? ''}
+              />
+              <CampoTexto
+                campo={campo}
+                idioma="es"
+                etiqueta={`${campo.etiqueta} · Español`}
+                valor={campo.valorEs ?? ''}
+              />
+            </Fragment>
+          )
+        })}
       </div>
 
       <div className={e.acciones}>
@@ -608,6 +653,153 @@ function Textos({ bloque }: { bloque: BloquePanel }) {
   )
 }
 
+/** Los tres huecos de foto del banner de temporada, en orden. */
+const FOTOS_TEMPORADA = [
+  { clave: 'temporada-1', etiqueta: 'Photo 1 · the only one shown on mobile' },
+  { clave: 'temporada-2', etiqueta: 'Photo 2 · center' },
+  { clave: 'temporada-3', etiqueta: 'Photo 3 · right' },
+]
+
+/**
+ * EL BANNER DE TEMPORADA.
+ *
+ * Es la segunda portada: la de Navidad ahora, la del Día de la Madre en mayo.
+ * Tiene su propia sección y no es un bloque más por tres razones, y las tres
+ * las pidió NYX:
+ *
+ *   · SE ENCIENDE Y SE APAGA. Si no hay temporada, no hay banner, y la portada
+ *     vuelve a ser una sola. Es un botón, no un texto que haya que escribir
+ *     bien.
+ *   · SUS FOTOS SE QUITAN DE VERDAD. Mientras el banner estaba escrito en el
+ *     código, quitar una foto desde el panel no la quitaba de la web: volvía a
+ *     salir la del código. Aquí, quitada es quitada.
+ *   · SU BOTÓN ELIGE CATEGORÍA. «Ver regalos para empresas» en diciembre y
+ *     «Ver tazas» en mayo no pueden llevar al mismo sitio.
+ */
+function Temporada({
+  bloque,
+  categorias,
+  explicacion,
+}: {
+  bloque: BloquePanel | undefined
+  categorias: CategoriaPanel[]
+  explicacion: string
+}) {
+  const volver = `${RUTA}?salta=temporada#temporada`
+
+  // Todavía en el código. Se ve en la web —es el banner de Navidad— pero no
+  // se puede tocar desde aquí hasta que exista en la base.
+  if (!bloque) {
+    return (
+      <>
+        <p className={p.explicacion}>{explicacion}</p>
+        <p className={p.explicacion}>
+          Right now this banner is the Christmas one, and it is written into the site:
+          its photos and its words cannot be changed from here. Press the button and it
+          becomes yours. Nothing changes on the site — the same banner keeps showing,
+          only now you can edit it, change its photos or turn it off.
+        </p>
+        <form action={prepararTemporada}>
+          <input type="hidden" name="volver" value={volver} />
+          <button type="submit" className={e.boton}>
+            Set up the seasonal banner
+          </button>
+        </form>
+      </>
+    )
+  }
+
+  const campoActiva = bloque.campos.find((campo) => campo.clave === 'activa')
+  const activa =
+    (campoActiva?.valorEn ?? campoActiva?.valorEs ?? 'si').trim().toLowerCase() !== 'no'
+
+  const media = new Map(bloque.media.filter((m) => m.clave).map((m) => [m.clave as string, m]))
+  const conFoto = FOTOS_TEMPORADA.filter((hueco) => media.get(hueco.clave)?.url).length
+
+  return (
+    <>
+      <p className={p.explicacion}>{explicacion}</p>
+
+      {/* EL INTERRUPTOR, ARRIBA DEL TODO. Lo primero que se quiere saber al
+          abrir esta sección es si el banner se está viendo o no. */}
+      <div className={p.interruptor}>
+        <div>
+          <div className={p.estado} data-encendido={activa}>
+            {activa ? 'Shown on the home page' : 'Hidden'}
+          </div>
+          <p className={p.explicacion}>
+            {activa
+              ? 'The home page shows two banners, one after the other.'
+              : 'The home page shows only the main banner. Nothing here is lost: turn it back on and it comes back as it was.'}
+          </p>
+        </div>
+
+        {campoActiva && (
+          <form action={guardarBloque}>
+            <input type="hidden" name="volver" value={volver} />
+            <input
+              type="hidden"
+              name={`campo_${campoActiva.id}_ambos`}
+              value={activa ? 'no' : 'si'}
+            />
+            <button type="submit" className={activa ? e.botonTenue : e.boton}>
+              {activa ? 'Hide it' : 'Show it on the site'}
+            </button>
+          </form>
+        )}
+      </div>
+
+      {activa && conFoto === 0 && (
+        <p className={p.aviso}>
+          This banner has no photos, so the site is not showing it. Add at least one.
+        </p>
+      )}
+
+      <div style={{ margin: '26px 0' }}>
+        <div className={e.etiqueta} style={{ marginBottom: 10 }}>
+          Images
+        </div>
+
+        <div className={s.rejilla}>
+          {FOTOS_TEMPORADA.map((hueco) => (
+            <SubirImagen
+              key={hueco.clave}
+              bucket="contenido"
+              accion={guardarMedia}
+              campos={{
+                volver,
+                bloque_id: bloque.id,
+                clave: hueco.clave,
+                alt: media.get(hueco.clave)?.alt ?? hueco.etiqueta,
+              }}
+              urlActual={media.get(hueco.clave)?.url || null}
+              etiqueta={hueco.etiqueta}
+              alQuitar={eliminarMedia}
+            />
+          ))}
+        </div>
+
+        <p className={p.explicacion} style={{ marginTop: 10 }}>
+          Removing a photo removes it from the site: the banner spreads the ones that
+          are left across the screen.
+        </p>
+      </div>
+
+      <Textos
+        bloque={bloque}
+        volver={volver}
+        omitir={['activa']}
+        listas={{
+          categoria: [
+            { valor: '', texto: 'The whole catalog' },
+            ...categorias.map((cat) => ({ valor: cat.slug, texto: cat.nombreEs })),
+          ],
+        }}
+      />
+    </>
+  )
+}
+
 export default async function InicioPanel({
   searchParams,
 }: {
@@ -616,13 +808,23 @@ export default async function InicioPanel({
     error?: string
     /** El producto que se estaba editando. Lo pone el volver de sus formularios. */
     abierto?: string
+    /**
+     * La sección a la que hay que volver tras guardar.
+     *
+     * El `#ancla` de la dirección no basta: una redirección desde una Server
+     * Action puede llegar con la vista puesta arriba. Esto es lo que lee
+     * SaltarA. Solo se admite un nombre conocido, porque va directo a
+     * getElementById.
+     */
+    salta?: string
   }>
 }) {
-  const { aviso, error: errorUrl, abierto } = await searchParams
+  const { aviso, error: errorUrl, abierto, salta } = await searchParams
 
   // Solo se salta si se viene de tocar algo de los destacados, no al entrar en
   // la pantalla: entrar tiene que dejar arriba, en la portada.
   const volverADestacados = Boolean(abierto || (aviso && aviso.includes('portada')))
+  const volverATemporada = salta === 'temporada'
 
   let bloques: BloquePanel[]
   let productos: ProductoPanel[]
@@ -647,6 +849,7 @@ export default async function InicioPanel({
       {/* Marcar un destacado recarga la pantalla. Sin esto se vuelve arriba
           del todo y hay que bajar otra vez por cada producto. */}
       {volverADestacados && <SaltarA id={abierto ? `prod-${abierto}` : 'destacados'} />}
+      {volverATemporada && <SaltarA id="temporada" />}
 
       <div className={e.cabeceraPantalla}>
         <div>
@@ -675,6 +878,21 @@ export default async function InicioPanel({
                 <Cabecera nombre={seccion.nombre} posicion={posicion} />
                 <div className={e.tarjetaPad}>
                   <p className={p.explicacion}>{seccion.explicacion}</p>
+                </div>
+              </section>
+            )
+          }
+
+          if (seccion.tipo === 'temporada') {
+            return (
+              <section key={seccion.nombre} id="temporada" className={e.tarjeta}>
+                <Cabecera nombre={seccion.nombre} posicion={posicion} />
+                <div className={e.tarjetaPad}>
+                  <Temporada
+                    bloque={porClave.get('temporada')}
+                    categorias={categorias}
+                    explicacion={seccion.explicacion}
+                  />
                 </div>
               </section>
             )
@@ -819,6 +1037,50 @@ function CampoTexto({
           maxLength={500}
         />
       )}
+    </div>
+  )
+}
+
+/**
+ * Un campo que se ELIGE de una lista, no se escribe.
+ *
+ * Va en una sola casilla y no en dos —inglés y español— porque lo que guarda
+ * no es un texto traducible: es el nombre interno de una categoría, el mismo
+ * en las dos webs. Por eso se envía como `_ambos`, que escribe el valor en las
+ * dos columnas de una vez; si solo se guardara en inglés, la web en español
+ * seguiría llevando a la categoría anterior.
+ */
+function CampoLista({
+  campo,
+  etiqueta,
+  valor,
+  opciones,
+}: {
+  campo: { id: string }
+  etiqueta: string
+  valor: string
+  opciones: { valor: string; texto: string }[]
+}) {
+  const nombre = `campo_${campo.id}_ambos`
+
+  // Si lo guardado ya no está en la lista —una categoría renombrada o
+  // borrada— se añade al final en vez de enseñar otra cosa: así se ve que
+  // apunta a algo que ya no existe, en lugar de cambiarlo a escondidas.
+  const conocido = opciones.some((o) => o.valor === valor)
+  const lista = conocido ? opciones : [...opciones, { valor, texto: `${valor} (no longer exists)` }]
+
+  return (
+    <div>
+      <label className={e.etiqueta} htmlFor={nombre}>
+        {etiqueta}
+      </label>
+      <select className={e.select} id={nombre} name={nombre} defaultValue={valor}>
+        {lista.map((opcion) => (
+          <option key={opcion.valor} value={opcion.valor}>
+            {opcion.texto}
+          </option>
+        ))}
+      </select>
     </div>
   )
 }

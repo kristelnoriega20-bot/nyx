@@ -178,6 +178,10 @@ export default function PortadaRotativa({ diapositivas, idioma }: Props) {
           ]
             .filter(Boolean)
             .join(' ')}
+          /* Cuántas columnas reparte el ancho. El banner de temporada puede
+             quedarse en dos fotos o en una si NYX quita alguna desde el
+             panel, y entonces las que quedan ocupan la pantalla entera. */
+          style={{ '--hero-columnas': d.fotos.length } as React.CSSProperties}
           aria-hidden={i !== activa}
         >
           {d.fotos.map((foto, j) => (

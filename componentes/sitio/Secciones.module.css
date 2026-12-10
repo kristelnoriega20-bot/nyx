@@ -53,9 +53,13 @@
   transition: transform 0.8s var(--curva);
 }
 
+/* Tres columnas cuando hay tres fotos, dos cuando hay dos y una cuando solo
+   queda una. Va en una variable porque el banner de temporada se edita desde
+   el panel: si NYX quita una de sus fotos, el hueco tiene que repartirse entre
+   las que quedan en vez de dejar una franja negra a un lado. */
 @media (min-width: 720px) {
   .heroFondo {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(var(--hero-columnas, 3), 1fr);
   }
 }
 
