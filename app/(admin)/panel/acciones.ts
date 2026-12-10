@@ -75,10 +75,40 @@ function conAviso(ruta: string, aviso: string): string {
   return conParametro(ruta, 'aviso', aviso)
 }
 
+/**
+ * El mensaje de un fallo, en legible.
+ *
+ * NO BASTA CON `instanceof Error`. Lo que devuelve Supabase cuando la base
+ * rechaza algo no es un Error: es un objeto suelto con `message`, `code`,
+ * `details` y `hint`. Así que todo lo que fallaba en la base salía en el panel
+ * como «No se pudo guardar: Unknown error», que no dice absolutamente nada —ni
+ * a quien lo ve ni a quien tiene que arreglarlo— y obliga a adivinar.
+ *
+ * El código (`42P10`, `23505`, `PGRST…`) se añade al final porque es lo que
+ * identifica el fallo sin ambigüedad cuando hay que buscarlo.
+ */
+function mensajeDeError(error: unknown): string {
+  if (error instanceof Error && error.message) return error.message
+
+  if (error && typeof error === 'object') {
+    const e = error as { message?: unknown; code?: unknown; hint?: unknown; details?: unknown }
+    const partes = [e.message, e.details, e.hint].filter(
+      (p): p is string => typeof p === 'string' && p.trim() !== ''
+    )
+    if (partes.length > 0) {
+      const codigo = typeof e.code === 'string' && e.code ? ` (${e.code})` : ''
+      return `${partes.join(' · ')}${codigo}`
+    }
+  }
+
+  if (typeof error === 'string' && error.trim()) return error
+
+  return 'Unknown error'
+}
+
 function conError(ruta: string, error: unknown, contexto: string): string {
   console.error(`[nyx] ${contexto}`, error)
-  const mensaje = error instanceof Error ? error.message : 'Unknown error'
-  return conParametro(ruta, 'error', mensaje)
+  return conParametro(ruta, 'error', mensajeDeError(error))
 }
 
 /**
@@ -1192,14 +1222,40 @@ export async function guardarMedia(datos: FormData): Promise<void> {
   try {
     const supabase = await crearClienteServidor()
 
-    const { error } = await supabase
+    // BUSCAR Y LUEGO ACTUALIZAR O INSERTAR, Y NO UN UPSERT.
+    //
+    // Aquí había un `upsert` con `onConflict: 'bloque_id,clave'` y no
+    // funcionaba NUNCA: el índice único de contenido_media es parcial —solo
+    // vale `where clave is not null`, porque las filas viejas no tenían
+    // clave— y Postgres no acepta apoyar un ON CONFLICT en un índice parcial
+    // si no se repite su condición. Devolvía el error 42P10 y el panel lo
+    // enseñaba como «Unknown error», así que subir una imagen del sitio
+    // fallaba siempre sin decir por qué.
+    const { data: filas, error: errorBuscar } = await supabase
       .from('contenido_media')
-      .upsert(
-        { bloque_id: bloqueId, clave, url, tipo, alt: alt || null },
-        { onConflict: 'bloque_id,clave' }
-      )
+      .select('id')
+      .eq('bloque_id', bloqueId)
+      .eq('clave', clave)
+      .limit(1)
 
-    if (error) throw error
+    if (errorBuscar) throw errorBuscar
+
+    const fila = filas?.[0]
+
+    if (fila?.id) {
+      const { error } = await supabase
+        .from('contenido_media')
+        .update({ url, tipo, alt: alt || null })
+        .eq('id', fila.id)
+
+      if (error) throw error
+    } else {
+      const { error } = await supabase
+        .from('contenido_media')
+        .insert({ bloque_id: bloqueId, clave, url, tipo, alt: alt || null })
+
+      if (error) throw error
+    }
 
     revalidatePath(soloRuta(base))
     refrescarPublico()
