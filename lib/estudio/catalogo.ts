@@ -119,8 +119,13 @@ export const CATALOGO: ProductoCatalogo[] = [
       { id: 'pecho-izq', nombre: 'Pecho izquierdo', zona: { x: 37, y: 33, ancho: 11, alto: 11 } },
       { id: 'frontal-grande', nombre: 'Frontal grande', zona: { x: 33, y: 31, ancho: 34, alto: 42 } },
     ],
-    // Sin foto de espalda todavía: ver la nota de arriba.
-    trasera: null,
+    trasera: {
+      foto: '/estudio/camiseta-atras.webp',
+      areas: [
+        { id: 'espalda', nombre: 'Espalda', zona: { x: 33, y: 30, ancho: 34, alto: 42 } },
+        { id: 'nuca', nombre: 'Nuca', zona: { x: 43, y: 17, ancho: 14, alto: 8 } },
+      ],
+    },
   },
   {
     id: 'manga-larga',
@@ -134,7 +139,13 @@ export const CATALOGO: ProductoCatalogo[] = [
       { id: 'pecho-izq', nombre: 'Pecho izquierdo', zona: { x: 37, y: 31, ancho: 11, alto: 11 } },
       { id: 'frontal-grande', nombre: 'Frontal grande', zona: { x: 33, y: 29, ancho: 34, alto: 42 } },
     ],
-    trasera: null,
+    trasera: {
+      foto: '/estudio/manga-larga-atras.webp',
+      areas: [
+        { id: 'espalda', nombre: 'Espalda', zona: { x: 33, y: 28, ancho: 34, alto: 42 } },
+        { id: 'nuca', nombre: 'Nuca', zona: { x: 43, y: 15, ancho: 14, alto: 8 } },
+      ],
+    },
   },
   {
     id: 'hoodie',
@@ -149,7 +160,11 @@ export const CATALOGO: ProductoCatalogo[] = [
       { id: 'frontal', nombre: 'Frontal', zona: { x: 37, y: 34, ancho: 26, alto: 22 } },
       { id: 'pecho-izq', nombre: 'Pecho izquierdo', zona: { x: 37, y: 34, ancho: 11, alto: 11 } },
     ],
-    trasera: null,
+    // La capucha cae sobre la espalda, así que aquí no hay nuca donde imprimir.
+    trasera: {
+      foto: '/estudio/hoodie-atras.webp',
+      areas: [{ id: 'espalda', nombre: 'Espalda', zona: { x: 34, y: 33, ancho: 32, alto: 34 } }],
+    },
   },
   {
     id: 'gorra',
@@ -162,6 +177,9 @@ export const CATALOGO: ProductoCatalogo[] = [
       { id: 'frente', nombre: 'Frente', zona: { x: 38, y: 30, ancho: 24, alto: 16 } },
       { id: 'frente-alto', nombre: 'Frente alto', zona: { x: 41, y: 22, ancho: 18, alto: 10 } },
     ],
+    // La gorra está fotografiada de frente, con la visera hacia la cámara: de
+    // ahí no sale una espalda creíble, porque por detrás no hay visera sino
+    // cierre. Falta la foto de atrás de verdad; ver la nota de arriba.
     trasera: null,
   },
   {

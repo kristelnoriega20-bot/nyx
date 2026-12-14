@@ -116,7 +116,12 @@ const mockup = mockupDeCatalogo(camiseta, '/una-foto.webp', null)
 
 comprobar('el id lleva delante de dónde sale', mockup.id === 'catalogo:' + camiseta.id)
 comprobar('usa la imagen que se le da', mockup.frontal.imagenUrl === '/una-foto.webp')
-comprobar('no hay reverso: son fotos de frente', mockup.trasera === null)
+// Sin foto de atrás teñida, el reverso tira de la foto blanca del catálogo:
+// así la pestaña «Detrás» nunca se queda en blanco mientras se tiñe.
+comprobar(
+  'el reverso cae en la foto de atrás del producto',
+  mockup.trasera?.imagenUrl === camiseta.trasera?.foto
+)
 
 comprobar(
   'sin área elegida se usa la primera del producto',
