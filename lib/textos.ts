@@ -513,7 +513,9 @@ const ES: Textos = {
     diagMallas: 'mallas',
     diagPintadas: 'pintadas',
 
-    vistas: { frontal: 'Frente', trasera: 'Espalda' },
+    // «Detrás» y no «Espalda»: una taza no tiene espalda, y estas dos
+    // pestañas son las mismas para una camiseta y para una taza.
+    vistas: { frontal: 'Delante', trasera: 'Detrás' },
     colores: {
       '#FFFFFF': 'Blanco',
       '#F3EFE7': 'Hueso',

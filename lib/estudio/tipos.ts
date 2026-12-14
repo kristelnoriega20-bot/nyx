@@ -131,6 +131,19 @@ export interface DisenoEstudio {
    * eligiera otra área se vería movido.
    */
   areaId: string | null
+  /**
+   * Lo mismo, pero para la espalda.
+   *
+   * UNO POR CARA Y NO UNO COMPARTIDO. El frente y la espalda de una camiseta
+   * no tienen los mismos sitios —«pecho izquierdo» no existe por detrás, y
+   * «nuca» no existe por delante—, así que un solo campo obligaría a que
+   * cambiar de cara cambiara también el área de la otra, y las capas ya
+   * colocadas se moverían solas.
+   *
+   * En blanco en los diseños guardados antes de que existiera la espalda, que
+   * es lo correcto: se abren con el área principal de la cara.
+   */
+  areaTraseraId: string | null
   /** La foto que ha subido el cliente, si ha subido una. */
   propio: MockupPropio | null
   /**
@@ -194,6 +207,7 @@ export function disenoVacio(
     mockupId?: string | null
     catalogoId?: string | null
     areaId?: string | null
+    areaTraseraId?: string | null
     color?: string
   } = {}
 ): DisenoEstudio {
@@ -203,6 +217,7 @@ export function disenoVacio(
     mockupId: origen.mockupId ?? null,
     catalogoId: origen.catalogoId ?? null,
     areaId: origen.areaId ?? null,
+    areaTraseraId: origen.areaTraseraId ?? null,
     propio: null,
     color: origen.color ?? COLOR_POR_DEFECTO,
     logos: [],
@@ -359,6 +374,7 @@ export function normalizarDiseno(crudo: unknown): DisenoEstudio {
     mockupId: typeof d.mockupId === 'string' ? d.mockupId : null,
     catalogoId: typeof d.catalogoId === 'string' ? d.catalogoId : null,
     areaId: typeof d.areaId === 'string' ? d.areaId : null,
+    areaTraseraId: typeof d.areaTraseraId === 'string' ? d.areaTraseraId : null,
     propio: normalizarPropio(d.propio),
     color,
     logos,

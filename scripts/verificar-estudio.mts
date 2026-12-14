@@ -19,6 +19,7 @@ import {
   MAXIMO_PASOS,
 } from '../lib/estudio/historial.ts'
 import { POSICIONES } from '../lib/estudio/preajustes.ts'
+import { CATALOGO, mockupDeCatalogo } from '../lib/estudio/catalogo.ts'
 import { textos } from '../lib/textos.ts'
 import {
   AGARRE_MINIMO,
@@ -397,6 +398,85 @@ comprobar(
   cerca(fuera.x, 100) && cerca(fuera.y, 0),
   `${fuera.x}, ${fuera.y}`
 )
+
+// ---------------------------------------------------------------------------
+// La espalda de los productos del catálogo
+//
+// Lo que se comprueba aquí es que no quede una cara a medias: un producto con
+// foto de atrás pero sin área, o un área de atrás que cae fuera de la foto,
+// enseña las pestañas de cara y luego pinta el logo donde no hay producto.
+// ---------------------------------------------------------------------------
+
+console.log('')
+console.log('La espalda del catalogo')
+
+const dentroDeLaFoto = (z: { x: number; y: number; ancho: number; alto: number }) =>
+  z.x >= 0 && z.y >= 0 && z.ancho > 0 && z.alto > 0 && z.x + z.ancho <= 100 && z.y + z.alto <= 100
+
+for (const producto of CATALOGO) {
+  for (const area of producto.areas) {
+    comprobar(`${producto.id}: el area «${area.id}» cae dentro de la foto`, dentroDeLaFoto(area.zona))
+  }
+
+  const atras = producto.trasera
+  if (!atras) {
+    // Sin foto de atrás no puede haber pestañas: el mockup tiene que salir sin
+    // trasera, o el cliente pulsaría «Detrás» y vería el frente otra vez.
+    comprobar(
+      `${producto.id}: sin foto de atras, el mockup no tiene trasera`,
+      mockupDeCatalogo(producto, producto.foto, null).trasera === null
+    )
+    continue
+  }
+
+  comprobar(`${producto.id}: la foto de atras es un .webp del estudio`, /^\/estudio\/.+\.webp$/.test(atras.foto))
+  comprobar(`${producto.id}: la foto de atras no es la de delante`, atras.foto !== producto.foto)
+  comprobar(`${producto.id}: la espalda trae al menos un area`, atras.areas.length > 0)
+
+  for (const area of atras.areas) {
+    comprobar(`${producto.id}: el area «${area.id}» de atras cae dentro de la foto`, dentroDeLaFoto(area.zona))
+    comprobar(
+      `${producto.id}: «${area.id}» tiene nombre en los dos idiomas`,
+      Boolean(textos('es').estudio.areas[area.id]) && Boolean(textos('en').estudio.areas[area.id])
+    )
+  }
+
+  // El mockup que sale de aquí es lo que ve el lienzo. Con foto de atrás tiene
+  // que traer las dos caras, y cada una con SU zona: si las dos compartieran
+  // zona, el logo de la espalda saldría colocado como el de delante.
+  const m = mockupDeCatalogo(producto, 'frente.webp', null, 'atras.webp', null)
+  comprobar(`${producto.id}: el mockup trae las dos caras`, m.trasera !== null)
+  comprobar(`${producto.id}: cada cara con su foto`, m.frontal.imagenUrl === 'frente.webp' && m.trasera?.imagenUrl === 'atras.webp')
+  comprobar(
+    `${producto.id}: la zona de atras es la suya`,
+    JSON.stringify(m.trasera?.zona) === JSON.stringify(atras.areas[0].zona)
+  )
+
+  // Sin foto teñida todavía —los primeros milisegundos— se usa la foto en
+  // blanco en vez de dejar la espalda vacía.
+  const sinTenir = mockupDeCatalogo(producto, producto.foto, null, null, null)
+  comprobar(
+    `${producto.id}: mientras se tiñe, la espalda usa su foto en blanco`,
+    sinTenir.trasera?.imagenUrl === atras.foto
+  )
+}
+
+// La taza y el termo son cilindros: su espalda es la misma foto espejada, así
+// que su zona tiene que ser el reflejo exacta de la de delante. Si una se
+// toca y la otra no, el logo del reverso sale descentrado respecto al frente.
+for (const id of ['taza', 'termo']) {
+  const producto = CATALOGO.find((p) => p.id === id)!
+  const frente = producto.areas[0].zona
+  const reverso = producto.trasera!.areas[0].zona
+  comprobar(
+    `${id}: la zona del reverso es el reflejo de la de delante`,
+    reverso.x === 100 - (frente.x + frente.ancho) &&
+      reverso.y === frente.y &&
+      reverso.ancho === frente.ancho &&
+      reverso.alto === frente.alto,
+    JSON.stringify(reverso)
+  )
+}
 
 console.log('')
 console.log(fallos === 0 ? 'Todo correcto.' : `${fallos} comprobacion(es) fallidas.`)

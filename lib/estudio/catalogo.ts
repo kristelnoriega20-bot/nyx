@@ -21,12 +21,17 @@
  * blanco de verdad. El fondo gris del estudio se pinta debajo al teñir, igual
  * para los seis, que es lo que hace que la galería se vea de una pieza.
  *
- * QUÉ SE PIERDE
+ * LA ESPALDA
  *
- * El reverso. Estas seis son fotos de frente y no hay foto de espalda, así
- * que ningún producto del catálogo tiene vista trasera. Las fotos de producto
- * que NYX sube desde el panel sí pueden tener las dos, y los modelos 3D
- * siguen girando.
+ * Un producto puede traer una segunda foto, la de atrás, con sus propias
+ * zonas de impresión. Donde la hay, el estudio enseña las pestañas de cara y
+ * el PNG que se descarga sale con las dos, una al lado de la otra. Donde no,
+ * todo se comporta como antes: una sola cara y ninguna pestaña.
+ *
+ * La taza y el termo la tienen y es la MISMA FOTO ESPEJADA, que no es un
+ * truco: son cilindros, y el otro lado de un cilindro es literalmente eso
+ * —el asa pasa al otro lado—. Una prenda no funciona así: su espalda es otra
+ * fotografía, y mientras no la haya ese producto se queda con el frente.
  *
  * CÓMO SE ENCHUFA CON LO QUE YA HABÍA
  *
@@ -82,6 +87,17 @@ export interface ProductoCatalogo {
   sello: string
   /** La primera es la que se usa al abrir. */
   areas: AreaImpresion[]
+  /**
+   * La espalda, si este producto la tiene.
+   *
+   * `null` es lo normal mientras no haya foto de atrás, y no un hueco a medio
+   * hacer: con null el estudio ni siquiera enseña las pestañas de cara, así
+   * que nadie pulsa «Espalda» para encontrarse el frente otra vez.
+   *
+   * Las áreas van aparte de las de delante porque no son las mismas: en una
+   * camiseta, «pecho izquierdo» no existe por detrás.
+   */
+  trasera: { foto: string; areas: AreaImpresion[] } | null
 }
 
 /**
@@ -103,6 +119,8 @@ export const CATALOGO: ProductoCatalogo[] = [
       { id: 'pecho-izq', nombre: 'Pecho izquierdo', zona: { x: 37, y: 33, ancho: 11, alto: 11 } },
       { id: 'frontal-grande', nombre: 'Frontal grande', zona: { x: 33, y: 31, ancho: 34, alto: 42 } },
     ],
+    // Sin foto de espalda todavía: ver la nota de arriba.
+    trasera: null,
   },
   {
     id: 'manga-larga',
@@ -116,6 +134,7 @@ export const CATALOGO: ProductoCatalogo[] = [
       { id: 'pecho-izq', nombre: 'Pecho izquierdo', zona: { x: 37, y: 31, ancho: 11, alto: 11 } },
       { id: 'frontal-grande', nombre: 'Frontal grande', zona: { x: 33, y: 29, ancho: 34, alto: 42 } },
     ],
+    trasera: null,
   },
   {
     id: 'hoodie',
@@ -130,6 +149,7 @@ export const CATALOGO: ProductoCatalogo[] = [
       { id: 'frontal', nombre: 'Frontal', zona: { x: 37, y: 34, ancho: 26, alto: 22 } },
       { id: 'pecho-izq', nombre: 'Pecho izquierdo', zona: { x: 37, y: 34, ancho: 11, alto: 11 } },
     ],
+    trasera: null,
   },
   {
     id: 'gorra',
@@ -142,6 +162,7 @@ export const CATALOGO: ProductoCatalogo[] = [
       { id: 'frente', nombre: 'Frente', zona: { x: 38, y: 30, ancho: 24, alto: 16 } },
       { id: 'frente-alto', nombre: 'Frente alto', zona: { x: 41, y: 22, ancho: 18, alto: 10 } },
     ],
+    trasera: null,
   },
   {
     id: 'taza',
@@ -151,6 +172,13 @@ export const CATALOGO: ProductoCatalogo[] = [
     foto: '/estudio/taza.webp',
     sello: '/estudio/taza-mini.webp',
     areas: [{ id: 'frente', nombre: 'Frente', zona: { x: 15, y: 24, ancho: 40, alto: 50 } }],
+    // El otro lado de la taza: la misma foto espejada, con el asa a la
+    // izquierda. La zona es la de delante reflejada —100 − (x + ancho)—,
+    // porque es el mismo trozo de taza visto desde el otro lado.
+    trasera: {
+      foto: '/estudio/taza-atras.webp',
+      areas: [{ id: 'reverso', nombre: 'Reverso', zona: { x: 45, y: 24, ancho: 40, alto: 50 } }],
+    },
   },
   {
     id: 'termo',
@@ -160,6 +188,10 @@ export const CATALOGO: ProductoCatalogo[] = [
     foto: '/estudio/termo.webp',
     sello: '/estudio/termo-mini.webp',
     areas: [{ id: 'frente', nombre: 'Frente', zona: { x: 37, y: 34, ancho: 24, alto: 34 } }],
+    trasera: {
+      foto: '/estudio/termo-atras.webp',
+      areas: [{ id: 'reverso', nombre: 'Reverso', zona: { x: 39, y: 34, ancho: 24, alto: 34 } }],
+    },
   },
 ]
 
@@ -180,26 +212,57 @@ export function areaDe(producto: ProductoCatalogo, areaId: string | null): AreaI
   return producto.areas.find((a) => a.id === areaId) ?? producto.areas[0]
 }
 
+/** Lo mismo para la espalda. `null` si este producto no tiene. */
+export function areaTraseraDe(
+  producto: ProductoCatalogo,
+  areaId: string | null
+): AreaImpresion | null {
+  const atras = producto.trasera
+  if (!atras || atras.areas.length === 0) return null
+  return atras.areas.find((a) => a.id === areaId) ?? atras.areas[0]
+}
+
+/** Las áreas de la cara que se esté mirando. */
+export function areasDeVista(
+  producto: ProductoCatalogo,
+  vista: 'frontal' | 'trasera'
+): AreaImpresion[] {
+  return vista === 'trasera' ? (producto.trasera?.areas ?? []) : producto.areas
+}
+
 /**
  * Un producto del catálogo, vestido de mockup.
  *
  * Esta es la función que hace que no haya dos estudios: todo lo que viene
  * después —pintar, arrastrar, exportar— solo sabe de mockups.
  *
- * La imagen se le pasa desde fuera porque teñir necesita un canvas, y este
- * módulo tiene que poder cargarse sin navegador: lo leen las comprobaciones
- * de `npm run verificar`, que corren en Node y no tienen DOM.
+ * Las imágenes se le pasan desde fuera porque teñir necesita un canvas, y
+ * este módulo tiene que poder cargarse sin navegador: lo leen las
+ * comprobaciones de `npm run verificar`, que corren en Node y no tienen DOM.
+ *
+ * La de atrás llega en `null` mientras se está tiñendo, igual que la de
+ * delante: entonces se usa la foto en blanco, que ya está en la caché, y lo
+ * único que llega tarde es el color.
  */
 export function mockupDeCatalogo(
   producto: ProductoCatalogo,
   imagenUrl: string,
-  areaId: string | null
+  areaId: string | null,
+  imagenTraseraUrl: string | null = null,
+  areaTraseraId: string | null = null
 ): Mockup {
+  const atras = producto.trasera
+  const areaAtras = areaTraseraDe(producto, areaTraseraId)
+
   return {
     id: 'catalogo:' + producto.id,
     nombre: producto.nombre,
     frontal: { imagenUrl, zona: areaDe(producto, areaId).zona },
-    // Son fotos de frente: no hay reverso que enseñar.
-    trasera: null,
+    // Sin foto de atrás, `null`: es lo que hace que el estudio no enseñe las
+    // pestañas de cara y que el PNG salga de una sola pieza.
+    trasera:
+      atras && areaAtras
+        ? { imagenUrl: imagenTraseraUrl ?? atras.foto, zona: areaAtras.zona }
+        : null,
   }
 }

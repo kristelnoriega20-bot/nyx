@@ -33,6 +33,8 @@ import {
 import { COLORES, FUENTES, POSICIONES } from '@/lib/estudio/preajustes'
 import {
   areaDe,
+  areasDeVista,
+  areaTraseraDe,
   buscarProductoCatalogo,
   CATALOGO,
   mockupDeCatalogo,
@@ -235,17 +237,33 @@ export default function Estudio({
    * sin esto el producto se quedaría del color por el que se pasó.
    */
   const [fotoTenida, setFotoTenida] = useState<string | null>(null)
+  /** La de atrás, para los productos que la tienen. */
+  const [fotoTraseraTenida, setFotoTraseraTenida] = useState<string | null>(null)
 
   useEffect(() => {
     if (!productoCat) {
       setFotoTenida(null)
+      setFotoTraseraTenida(null)
       return
     }
     const tinte = productoCat.recolorable ? diseno.color : productoCat.colorSugerido
+    const atras = productoCat.trasera
     let vivo = true
-    void tenirProducto(productoCat.foto, tinte).then((url) => {
-      if (vivo) setFotoTenida(url)
+
+    setFotoTraseraTenida(null)
+
+    // Las dos caras se tiñen del MISMO color y a la vez. Por separado se vería
+    // la espalda cambiar un instante después del frente al mover la paleta,
+    // que es justo el momento en el que se están comparando las dos.
+    void Promise.all([
+      tenirProducto(productoCat.foto, tinte),
+      atras ? tenirProducto(atras.foto, tinte) : Promise.resolve(null),
+    ]).then(([frente, espalda]) => {
+      if (!vivo) return
+      setFotoTenida(frente)
+      setFotoTraseraTenida(espalda)
     })
+
     return () => {
       vivo = false
     }
@@ -261,18 +279,44 @@ export default function Estudio({
       }
     }
     if (productoCat) {
-      return mockupDeCatalogo(productoCat, fotoTenida ?? productoCat.foto, diseno.areaId)
+      return mockupDeCatalogo(
+        productoCat,
+        fotoTenida ?? productoCat.foto,
+        diseno.areaId,
+        fotoTraseraTenida,
+        diseno.areaTraseraId
+      )
     }
     return mockupNyx
-  }, [diseno.propio, diseno.areaId, productoCat, fotoTenida, mockupNyx])
+  }, [
+    diseno.propio,
+    diseno.areaId,
+    diseno.areaTraseraId,
+    productoCat,
+    fotoTenida,
+    fotoTraseraTenida,
+    mockupNyx,
+  ])
 
-  /** Las áreas de impresión del producto. */
-  const areas = useMemo(() => productoCat?.areas ?? [], [productoCat])
-
-  const areaActual = useMemo(
-    () => (productoCat ? areaDe(productoCat, diseno.areaId) : null),
-    [productoCat, diseno.areaId]
+  /**
+   * Las áreas de impresión DE LA CARA QUE SE ESTÁ MIRANDO.
+   *
+   * Las de delante y las de atrás no son las mismas, así que la lista cambia
+   * al pasar de una cara a otra. Enseñar las tres de delante mientras se mira
+   * la espalda ofrecería colocar un logo en «pecho izquierdo» sobre una
+   * espalda, que no es un sitio.
+   */
+  const areas = useMemo(
+    () => (productoCat ? areasDeVista(productoCat, vista) : []),
+    [productoCat, vista]
   )
+
+  const areaActual = useMemo(() => {
+    if (!productoCat) return null
+    return vista === 'trasera'
+      ? areaTraseraDe(productoCat, diseno.areaTraseraId)
+      : areaDe(productoCat, diseno.areaId)
+  }, [productoCat, vista, diseno.areaId, diseno.areaTraseraId])
 
   /** Las pestañas de cara solo sirven si hay dos caras que mirar. */
   const hayDosCaras = mockup ? tieneTrasera(mockup) : true
@@ -327,6 +371,7 @@ export default function Estudio({
       // puede no existir aquí, y heredarla dejaría el logo en un sitio que
       // el cliente no eligió.
       areaId: null,
+      areaTraseraId: null,
       mockupId: null,
       propio: null,
       color: p && !p.recolorable ? p.colorSugerido : diseno.color,
@@ -334,14 +379,29 @@ export default function Estudio({
   }
 
   const elegirMockupNyx = (id: string) =>
-    editar({ ...diseno, mockupId: id, catalogoId: null, areaId: null, propio: null })
+    editar({
+      ...diseno,
+      mockupId: id,
+      catalogoId: null,
+      areaId: null,
+      areaTraseraId: null,
+      propio: null,
+    })
 
   const elegirModelo = (id: string) =>
-    editar({ ...diseno, modeloId: id, catalogoId: null, mockupId: null, areaId: null, propio: null })
+    editar({
+      ...diseno,
+      modeloId: id,
+      catalogoId: null,
+      mockupId: null,
+      areaId: null,
+      areaTraseraId: null,
+      propio: null,
+    })
 
   const quitarPropio = () => {
     setAjustandoArea(false)
-    editar({ ...diseno, propio: null, catalogoId: CATALOGO[0].id, areaId: null })
+    editar({ ...diseno, propio: null, catalogoId: CATALOGO[0].id, areaId: null, areaTraseraId: null })
   }
 
   const cambiarArea = (zona: ZonaImpresion) => {
@@ -664,6 +724,7 @@ export default function Estudio({
       catalogoId: null,
       mockupId: null,
       areaId: null,
+      areaTraseraId: null,
     })
     setAjustandoArea(true)
     setHerramienta('producto')
@@ -805,6 +866,7 @@ export default function Estudio({
         mockupId: diseno.mockupId,
         modeloId: diseno.modeloId,
         areaId: diseno.areaId,
+        areaTraseraId: diseno.areaTraseraId,
         color: diseno.color,
       })
     )
@@ -1228,7 +1290,13 @@ export default function Estudio({
                         type="button"
                         className={e.posicion}
                         data-activa={areaActual?.id === a.id}
-                        onClick={() => editar({ ...diseno, areaId: a.id })}
+                        onClick={() =>
+                          editar(
+                            vista === 'trasera'
+                              ? { ...diseno, areaTraseraId: a.id }
+                              : { ...diseno, areaId: a.id }
+                          )
+                        }
                       >
                         {t.estudio.areas[a.id] ?? a.nombre}
                       </button>
