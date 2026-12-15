@@ -401,7 +401,7 @@ const ES: Textos = {
     antetitulo: 'NYX · Estudio de diseño',
     titulo: 'Personaliza tu producto',
     intro:
-      'Elige un producto o sube el tuyo, ponle color y coloca tu logo. Lo que ves aquí es lo que se imprime.',
+      'Elige un producto, ponle color y coloca tu logo. Lo que ves aquí es lo que se imprime.',
 
     deshacer: 'Deshacer',
     rehacer: 'Rehacer',
@@ -827,7 +827,7 @@ const EN: Textos = {
     antetitulo: 'NYX · Design Studio',
     titulo: 'Customize your product',
     intro:
-      'Pick a product or upload your own, choose a color and place your logo. What you see here is what gets printed.',
+      'Pick a product, choose a color and place your logo. What you see here is what gets printed.',
 
     deshacer: 'Undo',
     rehacer: 'Redo',

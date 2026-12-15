@@ -578,8 +578,13 @@ export default async function Portada({
                   imagenes,
                   'como-funciona',
                   'proceso-muestra',
-                  '/assets/tee-max.jpeg',
-                  'Logo preview on a t-shirt'
+                  // La camiseta de frente y de espalda, SIN rótulo encima: la
+                  // pastilla de «vista previa» y el recuadro de «tu logotipo
+                  // aquí» los pinta la web, y los pinta traducidos. Una foto
+                  // que ya los trajera dentro los enseñaría dos veces y en un
+                  // solo idioma.
+                  '/assets/tee-frente-espalda.jpeg',
+                  'Logo preview on a t-shirt, front and back'
                 )}
                 fill
                 sizes="(max-width: 900px) 100vw, 45vw"

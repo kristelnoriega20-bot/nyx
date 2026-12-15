@@ -172,7 +172,6 @@ export default function Estudio({
   const router = useRouter()
   const capturarRef = useRef<(() => string | null) | null>(null)
   const entradaLogo = useRef<HTMLInputElement>(null)
-  const entradaMockup = useRef<HTMLInputElement>(null)
   const escenarioRef = useRef<HTMLDivElement>(null)
 
   const diseno = historial.presente
@@ -388,16 +387,6 @@ export default function Estudio({
       propio: null,
     })
 
-  const elegirModelo = (id: string) =>
-    editar({
-      ...diseno,
-      modeloId: id,
-      catalogoId: null,
-      mockupId: null,
-      areaId: null,
-      areaTraseraId: null,
-      propio: null,
-    })
 
   const quitarPropio = () => {
     setAjustandoArea(false)
@@ -711,34 +700,19 @@ export default function Estudio({
   }
 
   /**
-   * La foto del cliente pasa a ser el producto.
+   * Soltar un archivo sobre el lienzo añade un logotipo, y solo eso.
    *
-   * El recuadro nace centrado y se abre el modo de ajuste: NYX no ha visto esa
-   * foto, así que no hay forma de adivinar dónde se imprime, y un recuadro en
-   * el sitio equivocado sin avisar sería peor que no ponerlo.
+   * Antes esto tenía dos destinos —logotipo o producto— según dónde se
+   * soltara. Ya no hay productos del cliente, así que no hay nada que elegir.
    */
-  const usarMockupPropio = (imagenUrl: string, nombre: string) => {
-    editar({
-      ...diseno,
-      propio: { nombre, imagenUrl, zona: { x: 30, y: 28, ancho: 40, alto: 40 } },
-      catalogoId: null,
-      mockupId: null,
-      areaId: null,
-      areaTraseraId: null,
-    })
-    setAjustandoArea(true)
-    setHerramienta('producto')
-    setPanelAbierto(true)
-  }
-
-  const soltarArchivo = (ev: React.DragEvent, comoMockup: boolean) => {
+  const soltarArchivo = (ev: React.DragEvent) => {
     ev.preventDefault()
     setArrastrandoArchivo(false)
 
     const archivo = ev.dataTransfer.files?.[0]
     if (!archivo) return
 
-    void conArchivo(archivo, comoMockup ? usarMockupPropio : anadirLogo)
+    void conArchivo(archivo, anadirLogo)
   }
 
   // --- Guardar --------------------------------------------------------------
@@ -1017,58 +991,18 @@ export default function Estudio({
             </button>
           ))}
 
-          {modelos.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              className={e.tarjetaProducto}
-              data-activa={!mockup && diseno.modeloId === m.id}
-              onClick={() => elegirModelo(m.id)}
-            >
-              <span className={e.miniTexto}>3D</span>
-              <span className={e.nombreProducto}>{m.nombre}</span>
-            </button>
-          ))}
+          {/* AQUÍ ESTABA LA CAMISETA 3D y no vuelve.
+              Era un maniquí gris de prueba metido entre fotos de ropa de
+              verdad, y el cliente no lo leía como «una muestra para colocar el
+              diseño» sino como «esto es lo que me van a mandar». Todo lo que
+              se elige en esta fila es ahora una prenda real, de las que NYX
+              tiene. */}
 
-          {/* ---------------------------------------------- Mockup propio */}
-          <input
-            ref={entradaMockup}
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            hidden
-            onChange={(ev) => void conArchivo(ev.target.files?.[0], usarMockupPropio)}
-          />
-          <button
-            type="button"
-            className={`${e.tarjetaProducto} ${e.tarjetaSubir}`}
-            data-activa={Boolean(diseno.propio)}
-            data-soltando={arrastrandoArchivo}
-            onClick={() => entradaMockup.current?.click()}
-            onDragOver={(ev) => {
-              ev.preventDefault()
-              setArrastrandoArchivo(true)
-            }}
-            onDragLeave={() => setArrastrandoArchivo(false)}
-            onDrop={(ev) => soltarArchivo(ev, true)}
-            disabled={subiendo}
-          >
-            {diseno.propio ? (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className={e.miniProducto} src={diseno.propio.imagenUrl} alt="" />
-                <span className={e.nombreProducto}>{t.estudio.tuMockup}</span>
-              </>
-            ) : (
-              <>
-                <span className={e.miniSubir}>
-                  <Icono nombre="subirArchivo" tamano={22} />
-                </span>
-                <span className={e.nombreProducto}>
-                  {subiendo ? t.estudio.subiendoImagen : t.estudio.tuMockup}
-                </span>
-              </>
-            )}
-          </button>
+          {/* Y AQUÍ, «tu mockup»: subir una foto cualquiera y usarla de
+              producto. Sonaba bien y salía mal: la foto llegaba sin saber
+              dónde se imprime, así que había que dibujar el recuadro a mano
+              antes de poder hacer nada, y lo que salía al final era el diseño
+              puesto sobre una foto que NYX no fabrica. */}
         </div>
       </section>
 
@@ -1169,7 +1103,7 @@ export default function Estudio({
               setArrastrandoArchivo(true)
             }}
             onDragLeave={() => setArrastrandoArchivo(false)}
-            onDrop={(ev) => soltarArchivo(ev, false)}
+            onDrop={(ev) => soltarArchivo(ev)}
           >
             {/* Sobre una foto no hay nada que girar ni que iluminar, así que
                 tampoco hace falta cargar three: el producto se pinta en un
