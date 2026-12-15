@@ -39,6 +39,58 @@ function clave(nombre: string): string {
 }
 
 /**
+ * NOMBRES DISTINTOS QUE SON UN SOLO SERVICIO.
+ *
+ * El menú de servicios no está escrito a mano: sale de las secciones que cada
+ * categoría tiene dadas de alta. Eso está bien mientras las secciones sean
+ * técnicas, pero en «Mi Rincón 3D» y en «Llaveros» no lo son: son tipos de
+ * pieza. Siete entradas del menú —llaveros porta teléfono, con redes
+ * sociales, empresariales, clickers, llaveros 3D, accesorios 3D y llaveros— y
+ * las siete salen de la misma máquina y del mismo trabajo. El cliente que
+ * abría «Servicios» leía dieciséis cosas, siete de ellas casi iguales, y dos
+ * repetidas de verdad: los exhibidores de uñas estaban dos veces con dos
+ * nombres.
+ *
+ * Aquí esos nombres se pliegan en uno. NO SE BORRA NADA: las secciones
+ * siguen existiendo tal cual en el panel y en la página de su categoría, con
+ * su nombre y sus fotos. Lo único que cambia es cómo se agrupan para
+ * enseñarlas en «Servicios», que es donde estorbaban.
+ *
+ * ESTÁ EN LOS DOS IDIOMAS porque aquí los nombres llegan ya traducidos: la
+ * web española lee «Llaveros 3D» y la inglesa «3D keychains», y las dos
+ * tienen que plegar.
+ *
+ * SI SE RENOMBRA UNA SECCIÓN EN EL PANEL, deja de plegarse y vuelve a salir
+ * suelta en el menú. No se rompe nada; hay que añadir el nombre nuevo aquí.
+ */
+const FUNDIR: Record<string, string> = {
+  // Todo lo que sale de la impresora 3D, en una sola entrada.
+  'llaveros 3d porta teléfono': 'Impresión 3D',
+  'llaveros 3d con redes sociales': 'Impresión 3D',
+  'llaveros 3d empresariales': 'Impresión 3D',
+  'llaveros clicker 3d': 'Impresión 3D',
+  'llaveros 3d': 'Impresión 3D',
+  'accesorios 3d': 'Impresión 3D',
+  llaveros: 'Impresión 3D',
+  '3d phone-stand keychains': '3D printing',
+  '3d social media keychains': '3D printing',
+  '3d corporate keychains': '3D printing',
+  '3d clickers': '3D printing',
+  '3d keychains': '3D printing',
+  '3d accessories': '3D printing',
+  keychains: '3D printing',
+
+  // El mismo exhibidor de uñas, escrito de dos formas en dos categorías.
+  'soporte exhibidor de uñas 3d': 'Exhibidores de uñas 3D',
+  '3d nail display holder': '3D nail displays',
+}
+
+/** El nombre con el que se enseña, que puede ser el de su grupo. */
+function canonico(nombre: string): string {
+  return FUNDIR[clave(nombre)] ?? nombre.trim()
+}
+
+/**
  * Convierte las categorías en la lista de servicios.
  *
  * FUSIONA POR NOMBRE. "Sublimation" está escrita en tazas, en cobijas y en
@@ -70,22 +122,33 @@ export function aServicios(
     for (const sub of categoria.subcategorias) {
       if (!sub.nombre.trim()) continue
 
-      const k = clave(sub.nombre)
+      // Su nombre, y el del grupo en el que se enseña. Casi siempre el mismo.
+      const propio = sub.nombre.trim()
+      const nombre = canonico(propio)
+      const k = clave(nombre)
       let servicio = porClave.get(k)
 
       if (!servicio) {
         servicio = {
-          nombre: sub.nombre.trim(),
+          nombre,
           descripcion: null,
           fotos: [],
           categorias: [],
-          hayProductos: !conProductos || conProductos.has(k),
+          hayProductos: false,
         }
         porClave.set(k, servicio)
         fotosVistas.set(k, new Set())
       }
 
-      servicio.descripcion ??= sub.descripcion?.trim() || null
+      // Basta con que UNO de los que se pliegan tenga productos: el enlace de
+      // «ver todo» lleva a un catálogo donde sí habrá algo que enseñar.
+      servicio.hayProductos ||= !conProductos || conProductos.has(clave(propio))
+
+      // EL TEXTO NO SE HEREDA DE UN MIEMBRO SUELTO. Si «Impresión 3D» se
+      // quedara con la descripción de los llaveros porta teléfono, estaría
+      // contando una de las siete cosas como si fueran todas. Un grupo solo
+      // tiene texto si existe una sección que se llame como él.
+      if (clave(propio) === k) servicio.descripcion ??= sub.descripcion?.trim() || null
 
       const yaVistas = fotosVistas.get(k)!
       for (const foto of sub.fotos) {
