@@ -9,6 +9,7 @@ import {
   guardarFotoCategoria,
   guardarSubcategoria,
   marcarPortadaSubcategoria,
+  moverFotosSubcategoria,
   quitarFotoCategoria,
 } from '../acciones'
 import SubirImagen from '@/componentes/panel/SubirImagen'
@@ -215,11 +216,19 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
  */
 function FotosSubcategoria({
   sub,
+  hermanas,
   volver,
 }: {
   sub: SubcategoriaPanel
+  /** Las otras técnicas de esta misma categoría: a donde se puede mover. */
+  hermanas: SubcategoriaPanel[]
   volver: string
 }) {
+  // El formulario de mover vive FUERA de la tira, porque dentro de cada foto
+  // ya hay un <form> y uno no puede anidarse en otro. Las casillas se atan a
+  // él por su id, que es lo que el atributo form sirve para.
+  const formMover = `mover-${sub.id}`
+
   return (
     <div style={{ marginBottom: 20 }}>
       <div className={e.etiqueta} style={{ marginBottom: 4 }}>
@@ -240,6 +249,13 @@ function FotosSubcategoria({
             <img src={foto.url} alt="" />
 
             {foto.esPortada && <span className={f.insignia}>Cover</span>}
+
+            {hermanas.length > 0 && (
+              <label className={f.marcar}>
+                <input type="checkbox" name="foto_id" value={foto.id} form={formMover} />
+                Move
+              </label>
+            )}
 
             <div className={f.acciones}>
               {!foto.esPortada && (
@@ -265,6 +281,37 @@ function FotosSubcategoria({
           </div>
         ))}
       </div>
+
+      {/* Sin otra subcategoría no hay a donde mover, y sin este aviso quien
+          busca cómo sacar de aquí una foto que no es de esta técnica no
+          encuentra nada y cree que no se puede. */}
+      {hermanas.length === 0 && sub.fotos.length > 0 && (
+        <p style={{ margin: '12px 0 0', ...NOTA }}>
+          Is one of these photos from another technique? Create the other subcategory
+          below first; from then on each photo gets a “Move” tick to send it there.
+        </p>
+      )}
+
+      {hermanas.length > 0 && sub.fotos.length > 0 && (
+        <form action={moverFotosSubcategoria} id={formMover} className={f.mover}>
+          <input type="hidden" name="volver" value={volver} />
+          <input type="hidden" name="subcategoria_id" value={sub.id} />
+          <span className={f.moverTexto}>
+            Tick “Move” on the photos that do not belong here and send them to
+          </span>
+          <select name="destino_id" className={f.selector} defaultValue="">
+            <option value="">another subcategory…</option>
+            {hermanas.map((hermana) => (
+              <option key={hermana.id} value={hermana.id}>
+                {hermana.nombreEs}
+              </option>
+            ))}
+          </select>
+          <button type="submit" className={f.moverBoton}>
+            Move
+          </button>
+        </form>
+      )}
 
       <div style={{ marginTop: 10 }}>
         <SubirImagen
@@ -294,16 +341,23 @@ function FotosSubcategoria({
 function FormularioSubcategoria({
   categoriaId,
   sub,
+  hermanas = [],
 }: {
   categoriaId: string
   sub?: SubcategoriaPanel
+  /** Todas las de la categoría, incluida esta: se filtra aquí dentro. */
+  hermanas?: SubcategoriaPanel[]
 }) {
   const prefijo = sub?.id ?? `nueva-${categoriaId}`
 
   return (
     <>
       {sub ? (
-        <FotosSubcategoria sub={sub} volver={volverA(categoriaId, sub.id)} />
+        <FotosSubcategoria
+          sub={sub}
+          hermanas={hermanas.filter((h) => h.id !== sub.id)}
+          volver={volverA(categoriaId, sub.id)}
+        />
       ) : (
         <p style={{ margin: '0 0 16px', ...NOTA }}>
           <strong style={{ color: '#6d6d6d' }}>Photos come after.</strong> Each photo is
@@ -502,7 +556,11 @@ function Subcategorias({
                   Edit subcategory: photos, name and description
                 </summary>
                 <div className={c.editorCuerpo}>
-                  <FormularioSubcategoria categoriaId={categoria.id} sub={sub} />
+                  <FormularioSubcategoria
+                    categoriaId={categoria.id}
+                    sub={sub}
+                    hermanas={categoria.subcategorias}
+                  />
                 </div>
               </details>
             </div>

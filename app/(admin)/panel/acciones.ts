@@ -816,6 +816,107 @@ export async function eliminarFotoSubcategoria(datos: FormData): Promise<void> {
   redirect(destino)
 }
 
+/**
+ * Pasa fotos de una subcategoría a otra de la misma categoría.
+ *
+ * Hace falta porque una foto se sube a la técnica equivocada —o deja de serlo
+ * cuando el trabajo se rehace de otra manera— y hasta ahora la única salida
+ * era volver a subirla en la buena y borrarla de la mala. Quien ya no tiene el
+ * archivo original no podía, y la galería quedaba mintiendo sobre con qué
+ * está hecho cada trabajo.
+ *
+ * Varias de una vez porque el caso real nunca es una: seis fotos de cajas de
+ * regalo metidas entre las de impresión DTF se mueven juntas.
+ */
+export async function moverFotosSubcategoria(datos: FormData): Promise<void> {
+  const base = volverA(datos, '/panel/categorias')
+
+  const origenId = texto(datos, 'subcategoria_id')
+  const destinoId = texto(datos, 'destino_id')
+  const fotos = datos.getAll('foto_id').map(String).filter(Boolean)
+
+  if (!origenId || !destinoId) redirect(conAviso(base, 'Pick the group to move them to'))
+  if (fotos.length === 0) redirect(conAviso(base, 'Tick the photos you want to move first'))
+  if (origenId === destinoId) redirect(base)
+
+  let destino: string
+  try {
+    const supabase = await crearClienteServidor()
+
+    // Las dos subcategorías tienen que ser de la misma categoría. Moverla a
+    // otra la sacaría de la página donde se la ve, sin avisar.
+    const { data: grupos, error: errorGrupos } = await supabase
+      .from('subcategorias')
+      .select('id, categoria_id')
+      .in('id', [origenId, destinoId])
+
+    if (errorGrupos) throw errorGrupos
+
+    const origen = grupos?.find((g) => g.id === origenId)
+    const llegada = grupos?.find((g) => g.id === destinoId)
+    if (!origen || !llegada || origen.categoria_id !== llegada.categoria_id) {
+      throw new Error('las dos subcategorías tienen que ser de la misma categoría')
+    }
+
+    const { data: enDestino, error: errorDestino } = await supabase
+      .from('subcategoria_fotos')
+      .select('orden')
+      .eq('subcategoria_id', destinoId)
+
+    if (errorDestino) throw errorDestino
+
+    // Van al final de la de llegada, en el orden en que estaban.
+    const vacia = (enDestino?.length ?? 0) === 0
+    let siguiente = vacia ? 1 : Math.max(...enDestino!.map((f) => f.orden)) + 1
+
+    for (const fotoId of fotos) {
+      const { error } = await supabase
+        .from('subcategoria_fotos')
+        .update({
+          subcategoria_id: destinoId,
+          orden: siguiente,
+          // Solo la primera, y solo si la de llegada no tenía ninguna: dos
+          // portadas a la vez las rechaza el índice único.
+          es_portada: vacia && siguiente === 1,
+        })
+        .eq('id', fotoId)
+
+      if (error) throw error
+      siguiente++
+    }
+
+    // Si se llevaron la portada, la de origen se queda con fotos y sin
+    // ninguna principal, y su tarjeta en la web saldría vacía.
+    const { data: quedan, error: errorQuedan } = await supabase
+      .from('subcategoria_fotos')
+      .select('id, es_portada')
+      .eq('subcategoria_id', origenId)
+      .order('orden')
+
+    if (errorQuedan) throw errorQuedan
+
+    if (quedan?.length && !quedan.some((f) => f.es_portada)) {
+      const { error: errorAscenso } = await supabase
+        .from('subcategoria_fotos')
+        .update({ es_portada: true })
+        .eq('id', quedan[0].id)
+
+      if (errorAscenso) throw errorAscenso
+    }
+
+    revalidatePath(soloRuta(base))
+    refrescarPublico()
+    destino = conAviso(
+      base,
+      fotos.length === 1 ? 'Photo moved' : `${fotos.length} photos moved`
+    )
+  } catch (error) {
+    destino = conError(base, error, 'no se pudieron mover las fotos')
+  }
+
+  redirect(destino)
+}
+
 // ---------------------------------------------------------------------------
 // Preguntas frecuentes
 // ---------------------------------------------------------------------------

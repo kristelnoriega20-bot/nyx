@@ -70,3 +70,68 @@
   background: #f7e6e6;
   color: #7a2020;
 }
+
+/* Mover fotos de una subcategoría a otra. La casilla va sobre la imagen
+   porque lo que se marca es la foto, no una fila de una lista: así se ve de
+   un vistazo cuáles van a viajar. */
+.marcar {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  font: 600 8.5px/1 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5c5c5c;
+  cursor: pointer;
+}
+
+.marcar input {
+  margin: 0;
+  cursor: pointer;
+}
+
+.mover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px dashed rgba(0, 0, 0, 0.16);
+  background: #fafafa;
+}
+
+.moverTexto {
+  font: 300 11.5px/1.6 var(--fuente-sans), sans-serif;
+  color: #8a8a8a;
+}
+
+.selector {
+  padding: 6px 8px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  background: #fff;
+  font: 400 12px/1.2 var(--fuente-sans), sans-serif;
+  color: var(--negro);
+}
+
+.moverBoton {
+  padding: 7px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  background: #fff;
+  font: 500 11px/1.2 var(--fuente-sans), sans-serif;
+  color: #5c5c5c;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.moverBoton:hover {
+  background: #f0f0f0;
+  color: var(--negro);
+}
