@@ -46,6 +46,10 @@ export const TECNICAS: Record<string, string> = {
   Embroidery: 'Bordado',
   'Laser engraving': 'Grabado láser',
   '3D printing': 'Impresión 3D',
+  // No es una técnica sino un tipo de trabajo, pero en la web vive donde
+  // viven las técnicas: es uno de los grupos de «Regalos para empresas», el
+  // que recoge las cajas armadas que estaban metidas entre las de DTF.
+  'Gift sets & boxes': 'Kits y cajas de regalo',
   Vinyl: 'Vinil',
   NFC: 'NFC',
   'Acrylic signs': 'Letreros en acrílico',
