@@ -24,14 +24,21 @@
 
 set search_path to nyx, public;
 
-update nyx.contenido_media m
+-- SE BUSCA POR LA FOTO, NO POR EL NOMBRE DE LA CASILLA.
+--
+-- La primera versión pedía el bloque «como-funciona» y la casilla
+-- «proceso-muestra», que es como están escritos en el archivo de instalación.
+-- No cambió nada, así que o no se ejecutó o esos nombres no son los que hay.
+--
+-- Esto busca la fila por la foto que tiene puesta hoy, «tee-max.jpeg», que es
+-- la que se ve en la web y por tanto no es una suposición. Esa foto solo está
+-- en esta casilla; la que lleva el mismo nombre en la ficha de un producto
+-- vive en otra tabla y no se toca.
+update nyx.contenido_media
 set
   url = '/assets/tee-frente-espalda.jpeg',
   alt = 'Vista previa de un logotipo sobre camiseta, de frente y de espalda'
-from nyx.contenido_bloques b
-where b.id = m.bloque_id
-  and b.clave = 'como-funciona'
-  and m.clave = 'proceso-muestra';
+where url like '%tee-max%';
 
 -- ---------------------------------------------------------------------------
 -- Comprobación
@@ -39,7 +46,8 @@ where b.id = m.bloque_id
 
 notify pgrst, 'reload schema';
 
-select b.clave as bloque, m.clave, m.url, m.alt
+select b.clave as bloque, m.clave, m.url
 from nyx.contenido_media m
 join nyx.contenido_bloques b on b.id = m.bloque_id
-where b.clave = 'como-funciona';
+where b.clave = 'como-funciona' or m.url like '%tee-%'
+order by b.clave, m.orden;
