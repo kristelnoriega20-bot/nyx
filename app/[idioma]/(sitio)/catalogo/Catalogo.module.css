@@ -414,21 +414,23 @@
 /* LAS OTRAS TECNICAS QUE HAY EN ESTA SECCION.
 
    La seccion se llama como una tecnica, pero dentro puede haber trabajos de
-   otras. Van detras del nombre, con un punto medio delante y en un tamano
-   menor: el titulo sigue siendo uno y se lee de corrido -"Impresion DTF .
-   Kits y cajas de regalo . Impresion 3D"-, sin que las de atras le quiten
-   sitio a la que da nombre. */
+   otras. Van detras del nombre, separadas por un punto medio, y DEL MISMO
+   tamano: estuvieron un rato mas pequenas y en gris, y asi no se leian como
+   parte del titulo sino como una nota al pie de la que si lo era. Las tres
+   tecnicas valen lo mismo -el cliente que viene por las cajas de regalo no
+   viene a algo secundario-, asi que el titulo es uno y se lee de corrido:
+   "Impresion DTF . Kits y cajas de regalo . Impresion 3D". */
 .otraTecnica {
-  font-size: 0.56em;
-  font-weight: 300;
-  letter-spacing: 0.02em;
-  color: var(--gris-suave);
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
   white-space: nowrap;
 }
 
 .otraTecnica::before {
   content: "·";
-  margin: 0 0.45em 0 0.5em;
+  margin-right: 0.3em;
+  /* El punto si va en gris: separa sin pesar tanto como los nombres. */
   color: var(--gris-suave);
 }
 

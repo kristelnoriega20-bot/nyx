@@ -52,6 +52,21 @@ export default function FotosTecnica({ fotos, nombre, whatsapp, idioma }: Props)
   // El visor abre urls, no fichas: la técnica se enseña en la miniatura.
   const urls = fotos.map((f) => f.url)
 
+  // ¿HAY QUE ROTULAR LAS FOTOS?
+  //
+  // Solo si aquí dentro conviven varias técnicas. Entonces se rotulan TODAS,
+  // también las que son de la que da nombre a la sección: con unas rotuladas
+  // y otras no, las que faltan parecen fotos a las que se les olvidó el
+  // rótulo, en vez de «estas son las de arriba».
+  //
+  // En una sección donde todo es lo mismo no se rotula ninguna: sería repetir
+  // «Sublimación» en seis fotos bajo un título que ya dice «Sublimación».
+  const propia = nombre.trim().toLowerCase()
+  const mezcla = fotos.some((f) => {
+    const suya = (f.tecnica ?? '').trim().toLowerCase()
+    return suya !== '' && suya !== propia
+  })
+
   return (
     <>
       <div className={e.galeria}>
@@ -76,11 +91,11 @@ export default function FotosTecnica({ fotos, nombre, whatsapp, idioma }: Props)
               <Icono nombre="lupa-mas" />
             </span>
 
-            {/* Con qué está hecho ESTE trabajo. Solo cuando no es la técnica
-                que da nombre a la sección: repetirla en las nueve fotos de
-                una sección que ya se llama así es ruido, y el rótulo deja de
-                leerse justo cuando importa. */}
-            {foto.tecnica && <span className={e.tecnica}>{foto.tecnica}</span>}
+            {/* Con qué está hecho ESTE trabajo. Las que no traen técnica
+                propia son de la que da nombre a la sección, así que se
+                rotulan con ella: en una sección mezclada, una foto sin
+                rótulo no se lee como «la de arriba», se lee como un olvido. */}
+            {mezcla && <span className={e.tecnica}>{foto.tecnica ?? nombre}</span>}
           </button>
         ))}
       </div>

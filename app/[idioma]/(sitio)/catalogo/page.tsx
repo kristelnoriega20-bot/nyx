@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -360,9 +361,15 @@ export default async function Catalogo({
               puede que no haya ni un producto guardado con ellas: un enlace
               que abre una página vacía es peor que no tenerlo. */}
           {otrasTecnicas.map((nombre) => (
-            <span key={nombre} className={e.otraTecnica}>
-              {nombre}
-            </span>
+            <Fragment key={nombre}>
+              {/* EL ESPACIO IMPORTA. Sin un hueco de verdad entre un nombre y
+                  el siguiente, el navegador ve una sola palabra larguisima y
+                  no tiene donde partir el titulo: en un telefono se salia por
+                  la derecha. Este espacio es el unico sitio por donde puede
+                  partir, asi que cada tecnica cae entera en su renglon. */}
+              {' '}
+              <span className={e.otraTecnica}>{nombre}</span>
+            </Fragment>
           ))}
         </h2>
 
