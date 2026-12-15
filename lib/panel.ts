@@ -334,17 +334,26 @@ export async function obtenerCategoriasPanel(): Promise<CategoriaPanel[]> {
   comprobarConfiguracion()
   const supabase = await crearClienteServidor()
 
-  const { data, error } = await supabase
-    .from('categorias')
-    .select(
-      `id, slug, nombre_es, nombre_en, descripcion_es, descripcion_en,
+  // Igual que en la web: si la columna `tecnica` todavía no está —la añade
+  // supabase/tecnica-de-cada-foto.sql, que se ejecuta a mano—, se vuelve a
+  // pedir sin ella. El error de PostgREST se lleva la consulta entera, y esta
+  // pantalla es justo desde donde se administran las categorías: dejarla en
+  // «sin conexión» por una columna que falta sería cerrar la puerta.
+  const pedir = (conTecnica: boolean) =>
+    supabase
+      .from('categorias')
+      .select(
+        `id, slug, nombre_es, nombre_en, descripcion_es, descripcion_en,
        imagen_portada, orden, visible, productos(count),
        subcategorias (
          id, nombre_es, nombre_en, descripcion_es, descripcion_en, orden, visible,
-         subcategoria_fotos ( id, url, es_portada, orden, tecnica )
+         subcategoria_fotos ( id, url, es_portada, orden${conTecnica ? ', tecnica' : ''} )
        )`
-    )
-    .order('orden')
+      )
+      .order('orden')
+
+  let { data, error } = await pedir(true)
+  if (error) ({ data, error } = await pedir(false))
 
   if (error) throw new SinConexion(error)
 

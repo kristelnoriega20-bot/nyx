@@ -237,17 +237,31 @@ export async function obtenerCategorias(
 
   try {
     const supabase = await crearClienteServidor()
-    const { data, error } = await supabase
-      .from('categorias')
-      .select(
-        `slug, nombre_es, nombre_en, descripcion_es, descripcion_en, imagen_portada, productos(count),
+
+    // SE PIDE LA TÉCNICA DE CADA FOTO, Y SI NO ESTÁ SE PIDE SIN ELLA.
+    //
+    // La columna la añade supabase/tecnica-de-cada-foto.sql, que NYX ejecuta a
+    // mano. Entre que este código se publica y alguien pega ese archivo pasa
+    // un rato, y durante ese rato PostgREST contesta que la columna no existe
+    // —el error se lleva la consulta ENTERA, no solo esa columna—. Sin este
+    // segundo intento, el catálogo de la web se caería a los datos de
+    // muestra: trece categorías de NYX sustituidas por nueve de mentira, sin
+    // que nadie lo pidiera y sin aviso.
+    const pedir = (conTecnica: boolean) =>
+      supabase
+        .from('categorias')
+        .select(
+          `slug, nombre_es, nombre_en, descripcion_es, descripcion_en, imagen_portada, productos(count),
          subcategorias (
            nombre_es, nombre_en, descripcion_es, descripcion_en, orden, visible,
-           subcategoria_fotos ( url, es_portada, orden, tecnica )
+           subcategoria_fotos ( url, es_portada, orden${conTecnica ? ', tecnica' : ''} )
          )`
-      )
-      .eq('visible', true)
-      .order('orden')
+        )
+        .eq('visible', true)
+        .order('orden')
+
+    let { data, error } = await pedir(true)
+    if (error) ({ data, error } = await pedir(false))
 
     if (error) throw error
 
