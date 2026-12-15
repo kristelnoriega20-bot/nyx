@@ -52,7 +52,17 @@ set
 from nyx.subcategorias d
 join nyx.categorias c on c.id = d.categoria_id
 where c.slug = 'termos-y-botellas'
-  and (d.nombre_es = 'Grabado láser' or d.nombre_en = 'Laser engraving')
+  -- NO SE BUSCA EL NOMBRE EXACTO. La primera version pedia «Grabado laser» tal
+  -- cual, y no encontro nada: la web traduce los nombres al enseñarlos, asi
+  -- que una seccion que se ve «Grabado laser» puede estar guardada como
+  -- «Laser engraving». Se busca la palabra, con tilde o sin ella, en las dos
+  -- columnas. En esta categoria no hay otra seccion que la lleve.
+  and (
+    lower(coalesce(d.nombre_es, '')) like '%laser%'
+    or lower(coalesce(d.nombre_es, '')) like '%láser%'
+    or lower(coalesce(d.nombre_en, '')) like '%laser%'
+    or lower(coalesce(d.nombre_en, '')) like '%láser%'
+  )
   and f.url like '%80ecef65-5413-4925-a762-7030b25cd572%'
   and f.subcategoria_id <> d.id;
 
@@ -86,13 +96,16 @@ where id in (
 
 notify pgrst, 'reload schema';
 
+-- Sale una fila por seccion, con los dos nombres tal como estan guardados y
+-- cuantas fotos tiene cada una. Asi se ve de un vistazo si el termo llego.
 select
-  s.nombre_es as seccion,
-  f.orden,
-  f.es_portada as portada,
-  right(f.url, 45) as archivo
-from nyx.subcategoria_fotos f
-join nyx.subcategorias s on s.id = f.subcategoria_id
+  s.orden,
+  s.nombre_es,
+  s.nombre_en,
+  count(f.id) as fotos
+from nyx.subcategorias s
 join nyx.categorias c on c.id = s.categoria_id
+left join nyx.subcategoria_fotos f on f.subcategoria_id = s.id
 where c.slug = 'termos-y-botellas'
-order by s.orden, f.orden;
+group by s.id, s.orden, s.nombre_es, s.nombre_en
+order by s.orden;
