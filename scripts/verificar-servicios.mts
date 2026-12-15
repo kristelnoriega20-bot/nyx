@@ -253,122 +253,93 @@ console.log('\nQué técnicas tienen productos')
 }
 
 // ---------------------------------------------------------------------------
-console.log('\nPlegar los nombres que son un solo servicio')
+console.log('\nNi repetidas ni desperdigadas')
 // ---------------------------------------------------------------------------
 
 {
-  // Lo que había de verdad en «Llaveros» y «Mi Rincón 3D»: siete entradas de
-  // menú para una sola cosa, y el exhibidor de uñas dos veces con dos nombres.
+  // Lo que había de verdad: el exhibidor de uñas con dos nombres en dos
+  // categorías, los llaveros 3D también con dos, y todo el 3D desperdigado
+  // entre las técnicas.
   const servicios = aServicios([
-    categoria('llaveros', 'Llaveros', '/ll.jpg', [
-      sub('Llaveros 3D porta teléfono', 'Con soporte', ['/a.jpg']),
-      sub('Llaveros 3D con redes sociales', null, ['/b.jpg']),
-      sub('Llaveros 3D empresariales', null, ['/c.jpg']),
+    categoria('unas', 'Exhibidores de uñas 3D', '/u.jpg', [
+      sub('Exhibidores de uñas 3D', 'El de siempre', ['/i.jpg']),
     ]),
+    categoria('tazas', 'Tazas', '/t.jpg', [sub('Sublimación', null, ['/s.jpg'])]),
+    categoria('camisas', 'Camisetas', '/c.jpg', [sub('Vinilo', null, ['/v.jpg'])]),
     categoria('rincon', 'Mi Rincón 3D', '/r.jpg', [
-      sub('Llaveros clicker 3D', null, ['/d.jpg']),
-      sub('Llaveros 3D', null, ['/e.jpg']),
+      sub('Llaveros 3D', 'Los llaveros', ['/e.jpg']),
       sub('Accesorios 3D', null, ['/f.jpg']),
       sub('Soporte exhibidor de uñas 3D', null, ['/g.jpg']),
       sub('Llaveros', null, ['/h.jpg']),
     ]),
-    categoria('unas', 'Exhibidores de uñas 3D', '/u.jpg', [
-      sub('Exhibidores de uñas 3D', 'El de siempre', ['/i.jpg']),
-    ]),
   ])
 
-  const nombres = servicios.map((s) => s.nombre)
+  const nombres = servicios.map((x) => x.nombre)
 
   comprobar(
-    'las siete del 3D salen como una sola',
-    nombres.filter((n) => n === 'Impresión 3D').length === 1,
+    'cada técnica sigue teniendo su entrada, no se funden en una',
+    nombres.length === 5,
     nombres.join(' | ')
   )
 
   comprobar(
-    'y de las dieciséis quedan dos',
-    nombres.length === 2,
-    nombres.join(' | ')
-  )
-
-  comprobar(
-    'el exhibidor de uñas ya no está dos veces',
+    'el exhibidor de uñas no sale dos veces',
     nombres.filter((n) => n.includes('uñas')).length === 1,
     nombres.join(' | ')
   )
 
-  const tresD = servicios.find((s) => s.nombre === 'Impresión 3D')
-
   comprobar(
-    'el grupo se queda con las fotos de todos',
-    tresD?.fotos.length === 7,
-    String(tresD?.fotos.length)
+    'ni los llaveros',
+    nombres.filter((n) => n.toLowerCase().includes('llaveros')).length === 1,
+    nombres.join(' | ')
   )
 
   comprobar(
-    'y dice las dos categorías donde se hace',
-    tresD?.categorias.map((c) => c.slug).join(',') === 'llaveros,rincon',
-    tresD?.categorias.map((c) => c.slug).join(',')
+    'las de 3D van juntas y al final',
+    nombres.join(' | ') ===
+      'Sublimación | Vinilo | Exhibidores de uñas 3D | Llaveros 3D | Accesorios 3D',
+    nombres.join(' | ')
   )
 
   comprobar(
-    'el grupo NO hereda el texto de uno de sus miembros',
-    tresD?.descripcion === null,
-    String(tresD?.descripcion)
+    'la repetida le deja su foto a la que se queda',
+    servicios.find((x) => x.nombre === 'Exhibidores de uñas 3D')?.fotos.length === 2
   )
 
   comprobar(
-    'el que sí se llama como el grupo conserva su texto',
-    servicios.find((s) => s.nombre === 'Exhibidores de uñas 3D')?.descripcion ===
-      'El de siempre'
+    'y el texto es el de la que da nombre',
+    servicios.find((x) => x.nombre === 'Llaveros 3D')?.descripcion === 'Los llaveros'
   )
 }
 
 {
   // En inglés los nombres llegan traducidos, y tienen que plegar igual.
   const servicios = aServicios([
-    categoria('llaveros', 'Keychains', '/ll.jpg', [
-      sub('3D phone-stand keychains'),
+    categoria('rincon', 'My 3D Corner', '/r.jpg', [
       sub('3D keychains'),
       sub('Keychains'),
-      sub('3D accessories'),
+      sub('3D Nail Display Holder'),
+      sub('3D nail displays'),
     ]),
   ])
 
   comprobar(
-    'en inglés también se pliegan, y en su idioma',
-    servicios.length === 1 && servicios[0]?.nombre === '3D printing',
-    servicios.map((s) => s.nombre).join(' | ')
+    'en inglés también, y con el nombre inglés',
+    servicios.map((x) => x.nombre).join(' | ') === '3D keychains | 3D nail displays',
+    servicios.map((x) => x.nombre).join(' | ')
   )
 }
 
 {
-  // Plegar no puede dejar sin enlaces a un grupo donde sí hay productos.
+  // Plegar no puede dejar sin enlaces a una entrada donde sí hay productos.
   const servicios = aServicios(
-    [
-      categoria('rincon', 'Mi Rincón 3D', '/r.jpg', [
-        sub('Accesorios 3D'),
-        sub('Llaveros 3D'),
-      ]),
-    ],
-    new Set(['llaveros 3d'])
+    [categoria('rincon', 'Mi Rincón 3D', '/r.jpg', [sub('Llaveros 3D'), sub('Llaveros')])],
+    new Set(['llaveros'])
   )
 
   comprobar(
-    'basta con que uno de los plegados tenga productos',
+    'basta con que una de las dos repetidas tenga productos',
     servicios[0]?.hayProductos === true
-  )
-}
-
-{
-  // Y una técnica de verdad no se toca.
-  const servicios = aServicios([
-    categoria('tazas', 'Tazas', '/t.jpg', [sub('Sublimación'), sub('Vinilo')]),
-  ])
-
-  comprobar(
-    'las técnicas de siempre siguen cada una por su lado',
-    servicios.map((s) => s.nombre).join(' | ') === 'Sublimación | Vinilo'
   )
 }
 

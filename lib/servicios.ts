@@ -39,50 +39,41 @@ function clave(nombre: string): string {
 }
 
 /**
- * NOMBRES DISTINTOS QUE SON UN SOLO SERVICIO.
+ * NOMBRES DISTINTOS QUE SON LA MISMA COSA.
  *
  * El menú de servicios no está escrito a mano: sale de las secciones que cada
- * categoría tiene dadas de alta. Eso está bien mientras las secciones sean
- * técnicas, pero en «Mi Rincón 3D» y en «Llaveros» no lo son: son tipos de
- * pieza. Siete entradas del menú —llaveros porta teléfono, con redes
- * sociales, empresariales, clickers, llaveros 3D, accesorios 3D y llaveros— y
- * las siete salen de la misma máquina y del mismo trabajo. El cliente que
- * abría «Servicios» leía dieciséis cosas, siete de ellas casi iguales, y dos
- * repetidas de verdad: los exhibidores de uñas estaban dos veces con dos
- * nombres.
+ * categoría tiene dadas de alta. Eso hace que una misma cosa escrita de dos
+ * formas en dos categorías salga dos veces, y salía: los exhibidores de uñas
+ * estaban como «Exhibidores de uñas 3D» en su categoría y como «Soporte
+ * exhibidor de uñas 3D» en Mi Rincón 3D, y los llaveros 3D estaban además
+ * como «Llaveros» a secas.
  *
- * Aquí esos nombres se pliegan en uno. NO SE BORRA NADA: las secciones
- * siguen existiendo tal cual en el panel y en la página de su categoría, con
- * su nombre y sus fotos. Lo único que cambia es cómo se agrupan para
- * enseñarlas en «Servicios», que es donde estorbaban.
+ * Aquí el nombre de la izquierda se enseña con el de la derecha, así que las
+ * dos secciones caen en la misma entrada y sus fotos se juntan.
+ *
+ * NO SE BORRA NADA: las secciones siguen existiendo igual en el panel y en la
+ * página de su categoría, con su nombre y sus fotos. Esto solo cambia cómo se
+ * agrupan en «Servicios».
+ *
+ * SOLO LO QUE ESTÁ REPETIDO DE VERDAD. Hubo un rato en que esto plegaba los
+ * siete nombres del 3D —llaveros porta teléfono, con redes sociales,
+ * empresariales, clickers, llaveros 3D y accesorios— en una sola entrada,
+ * «Impresión 3D». El menú quedaba cortísimo, pero NYX dejaba de poder nombrar
+ * lo que vende: quien busca un llavero con su logo no busca «impresión 3D».
+ * Cada uno vuelve a tener su entrada; lo que se arregla es que salgan juntos
+ * y sin repetirse.
  *
  * ESTÁ EN LOS DOS IDIOMAS porque aquí los nombres llegan ya traducidos: la
- * web española lee «Llaveros 3D» y la inglesa «3D keychains», y las dos
- * tienen que plegar.
+ * web española lee «Llaveros» y la inglesa «Keychains».
  *
  * SI SE RENOMBRA UNA SECCIÓN EN EL PANEL, deja de plegarse y vuelve a salir
- * suelta en el menú. No se rompe nada; hay que añadir el nombre nuevo aquí.
+ * suelta. No se rompe nada; hay que añadir el nombre nuevo aquí.
  */
 const FUNDIR: Record<string, string> = {
-  // Todo lo que sale de la impresora 3D, en una sola entrada.
-  'llaveros 3d porta teléfono': 'Impresión 3D',
-  'llaveros 3d con redes sociales': 'Impresión 3D',
-  'llaveros 3d empresariales': 'Impresión 3D',
-  'llaveros clicker 3d': 'Impresión 3D',
-  'llaveros 3d': 'Impresión 3D',
-  'accesorios 3d': 'Impresión 3D',
-  llaveros: 'Impresión 3D',
-  '3d phone-stand keychains': '3D printing',
-  '3d social media keychains': '3D printing',
-  '3d corporate keychains': '3D printing',
-  '3d clickers': '3D printing',
-  '3d keychains': '3D printing',
-  '3d accessories': '3D printing',
-  keychains: '3D printing',
-
-  // El mismo exhibidor de uñas, escrito de dos formas en dos categorías.
   'soporte exhibidor de uñas 3d': 'Exhibidores de uñas 3D',
   '3d nail display holder': '3D nail displays',
+  llaveros: 'Llaveros 3D',
+  keychains: '3D keychains',
 }
 
 /** El nombre con el que se enseña, que puede ser el de su grupo. */
@@ -183,7 +174,24 @@ export function aServicios(
     }
   }
 
-  return [...porClave.values()]
+  // LAS DE 3D, JUNTAS.
+  //
+  // El orden natural de esta lista es el del panel —categoría por categoría y,
+  // dentro, sección por sección—, y eso dejaba las de 3D desperdigadas: los
+  // exhibidores de uñas y los letreros arriba del todo, y los llaveros y los
+  // accesorios al final, con la sublimación, el vinilo y el bordado en medio.
+  // Quien abría el menú veía lo mismo tres veces en tres sitios distintos.
+  //
+  // Se mueven al final en bloque, sin cambiarles el orden entre ellas: así
+  // mover una categoría en el panel sigue moviendo sus servicios, que es lo
+  // que hace que esta lista se pueda administrar desde algún sitio.
+  const lista = [...porClave.values()]
+  return [...lista.filter((s) => !esDe3D(s.nombre)), ...lista.filter((s) => esDe3D(s.nombre))]
+}
+
+/** Si el nombre lleva «3D» como palabra: «Llaveros 3D», «3D accessories». */
+function esDe3D(nombre: string): boolean {
+  return /\b3d\b/i.test(nombre)
 }
 
 /**
