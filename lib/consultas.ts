@@ -16,6 +16,7 @@ import {
   FAQ_DEMO,
   PRODUCTOS_DEMO,
   type CategoriaVista,
+  type FotoVista,
   type SubcategoriaVista,
   type FaqVista,
   type ProductoVista,
@@ -180,6 +181,31 @@ function ordenarFotos(
     .filter((u): u is string => Boolean(u))
 }
 
+/**
+ * Lo mismo, pero quedándose con la técnica de cada foto.
+ *
+ * Va aparte de ordenarFotos porque las fotos de un PRODUCTO no tienen técnica
+ * propia —la técnica es del producto entero— y no hay por qué darles una
+ * columna que siempre valdría null.
+ */
+function ordenarFotosConTecnica(
+  fotos: { url: string; es_portada: boolean; orden: number; tecnica?: string | null }[],
+  idioma: Idioma
+): FotoVista[] {
+  return [...fotos]
+    .sort((a, b) => Number(b.es_portada) - Number(a.es_portada) || a.orden - b.orden)
+    .map((f) => {
+      const url = rutaImagen(f.url)
+      if (!url) return null
+      const tecnica = (f.tecnica ?? '').trim()
+      // La técnica se guarda en UNA columna, como la del producto, así que
+      // puede estar escrita en cualquiera de los dos idiomas. Se traduce al
+      // leer, igual que se hace con el nombre de la subcategoría.
+      return { url, tecnica: tecnica ? arreglarIdioma(tecnica, idioma) : null }
+    })
+    .filter((f): f is FotoVista => f !== null)
+}
+
 // ---------------------------------------------------------------------------
 // Categorías
 // ---------------------------------------------------------------------------
@@ -201,6 +227,10 @@ export async function obtenerCategorias(
         ...s,
         nombre: arreglarIdioma(s.nombre, idioma),
         descripcion: s.descripcion ? arreglarIdioma(s.descripcion, idioma) : s.descripcion,
+        fotos: s.fotos.map((f) => ({
+          ...f,
+          tecnica: f.tecnica ? arreglarIdioma(f.tecnica, idioma) : null,
+        })),
       })),
     }))
   }
@@ -213,7 +243,7 @@ export async function obtenerCategorias(
         `slug, nombre_es, nombre_en, descripcion_es, descripcion_en, imagen_portada, productos(count),
          subcategorias (
            nombre_es, nombre_en, descripcion_es, descripcion_en, orden, visible,
-           subcategoria_fotos ( url, es_portada, orden )
+           subcategoria_fotos ( url, es_portada, orden, tecnica )
          )`
       )
       .eq('visible', true)
@@ -228,7 +258,9 @@ export async function obtenerCategorias(
       descripcion_en: string | null
       orden: number
       visible: boolean
-      subcategoria_fotos: { url: string; es_portada: boolean; orden: number }[] | null
+      subcategoria_fotos:
+        | { url: string; es_portada: boolean; orden: number; tecnica: string | null }[]
+        | null
     }
 
     type FilaCategoria = {
@@ -255,7 +287,7 @@ export async function obtenerCategorias(
         .map((s) => ({
           nombre: enIdioma(s.nombre_es, s.nombre_en, idioma),
           descripcion: enIdioma(s.descripcion_es, s.descripcion_en, idioma) || null,
-          fotos: ordenarFotos(s.subcategoria_fotos ?? []),
+          fotos: ordenarFotosConTecnica(s.subcategoria_fotos ?? [], idioma),
         })),
     }))
   } catch (error) {

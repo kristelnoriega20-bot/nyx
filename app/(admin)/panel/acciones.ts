@@ -917,6 +917,87 @@ export async function moverFotosSubcategoria(datos: FormData): Promise<void> {
   redirect(destino)
 }
 
+/**
+ * Escribe con qué está hecha cada foto de una subcategoría.
+ *
+ * POR QUÉ UNA FOTO TIENE TÉCNICA SI LA SECCIÓN YA SE LLAMA COMO UNA. Porque
+ * dejó de ser verdad: bajo «Impresión DTF» de Regalos para empresas había
+ * cajas armadas y piezas impresas en 3D, y la galería afirmaba que todo era
+ * DTF. Separarlas en secciones distintas repartía el trabajo de un mismo
+ * cliente en tres sitios, así que la sección sigue entera, cada foto dice lo
+ * suyo y el título de la web las nombra todas.
+ *
+ * VACÍO ES LO NORMAL y quiere decir «la de la sección». Casi todas las fotos
+ * son de la técnica que da nombre a su subcategoría, y obligar a repetirla en
+ * cada una sería llenar la base de lo mismo —y dejar el rótulo puesto en las
+ * nueve fotos de una sección que ya se titula así, que es ruido.
+ *
+ * Llegan todas de una vez: se repasan nueve fotos seguidas, no una.
+ */
+export async function guardarTecnicasFotos(datos: FormData): Promise<void> {
+  const base = volverA(datos, '/panel/categorias')
+
+  const subcategoriaId = texto(datos, 'subcategoria_id')
+  if (!subcategoriaId) redirect(base)
+
+  // Las casillas vienen como tecnica_<id de la foto>.
+  const cambios = new Map<string, string | null>()
+  for (const [clave, valor] of datos.entries()) {
+    const coincidencia = /^tecnica_(.+)$/.exec(clave)
+    if (!coincidencia) continue
+    const limpio = String(valor).trim()
+    cambios.set(coincidencia[1], limpio || null)
+  }
+
+  if (cambios.size === 0) redirect(base)
+
+  let destino: string
+  try {
+    const supabase = await crearClienteServidor()
+
+    // Solo las fotos de ESTA subcategoría: el id de la foto viaja en el
+    // formulario y no se puede dar por bueno sin comprobarlo.
+    const { data: suyas, error: errorLectura } = await supabase
+      .from('subcategoria_fotos')
+      .select('id, tecnica')
+      .eq('subcategoria_id', subcategoriaId)
+
+    if (errorLectura) throw errorLectura
+
+    let tocadas = 0
+    for (const foto of suyas ?? []) {
+      if (!cambios.has(foto.id)) continue
+      const nueva = cambios.get(foto.id) ?? null
+      // Lo que no cambia no se escribe: así el aviso dice cuántas de verdad
+      // se han tocado y no «9 fotos» cada vez que se pulsa guardar.
+      if ((foto.tecnica ?? null) === nueva) continue
+
+      const { error } = await supabase
+        .from('subcategoria_fotos')
+        .update({ tecnica: nueva })
+        .eq('id', foto.id)
+
+      if (error) throw error
+      tocadas++
+    }
+
+    revalidatePath(soloRuta(base))
+    refrescarPublico()
+    destino = conAviso(
+      base,
+      tocadas === 0
+        ? 'Nothing changed'
+        : tocadas === 1
+          ? 'Technique saved on 1 photo'
+          : `Technique saved on ${tocadas} photos`
+    )
+  } catch (error) {
+    destino = conError(base, error, 'no se pudieron guardar las técnicas de las fotos')
+  }
+
+  redirect(destino)
+}
+
 // ---------------------------------------------------------------------------
 // Preguntas frecuentes
 // ---------------------------------------------------------------------------

@@ -135,3 +135,36 @@
   background: #f0f0f0;
   color: var(--negro);
 }
+
+/* Con qué está hecha cada foto, una línea por foto.
+
+   Debajo de la tira y no dentro de cada tarjeta: la tarjeta mide 104 px y
+   «Kits y cajas de regalo» no se lee mientras se escribe en una casilla de
+   ese ancho. Aquí la miniatura solo sirve para saber de cuál se habla. */
+.tecnicas {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #fafafa;
+}
+
+.filaTecnica {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.filaTecnica input {
+  flex: 1;
+  min-width: 0;
+}
+
+.miniTecnica {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #fff;
+}

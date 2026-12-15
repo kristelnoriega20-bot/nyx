@@ -145,11 +145,15 @@ export default function Servicios({ servicios, idioma }: Props) {
             sigue adelante. */}
         {fotos.length > 0 && (
           <div className={s.fotos}>
-            {fotos.map((url, i) => (
-              <div key={url} className={s.foto} style={{ animationDelay: `${i * 0.06}s` }}>
+            {fotos.map((foto, i) => (
+              <div
+                key={foto.url}
+                className={s.foto}
+                style={{ animationDelay: `${i * 0.06}s` }}
+              >
                 <Image
-                  src={url}
-                  alt={`${servicio.nombre} — ${t.portada.trabajoAlt}`}
+                  src={foto.url}
+                  alt={`${foto.tecnica ?? servicio.nombre} — ${t.portada.trabajoAlt}`}
                   fill
                   sizes="(max-width: 720px) 92vw, 24vw"
                 />

@@ -8,6 +8,7 @@ import {
   guardarCategoria,
   guardarFotoCategoria,
   guardarSubcategoria,
+  guardarTecnicasFotos,
   marcarPortadaSubcategoria,
   moverFotosSubcategoria,
   quitarFotoCategoria,
@@ -217,17 +218,21 @@ function FormularioCategoria({ categoria }: { categoria?: Categoria }) {
 function FotosSubcategoria({
   sub,
   hermanas,
+  tecnicasConocidas,
   volver,
 }: {
   sub: SubcategoriaPanel
   /** Las otras técnicas de esta misma categoría: a donde se puede mover. */
   hermanas: SubcategoriaPanel[]
+  /** Las técnicas escritas en toda la web, para sugerirlas al teclear. */
+  tecnicasConocidas: string[]
   volver: string
 }) {
   // El formulario de mover vive FUERA de la tira, porque dentro de cada foto
   // ya hay un <form> y uno no puede anidarse en otro. Las casillas se atan a
   // él por su id, que es lo que el atributo form sirve para.
   const formMover = `mover-${sub.id}`
+  const listaTecnicas = `tecnicas-${sub.id}`
 
   return (
     <div style={{ marginBottom: 20 }}>
@@ -282,13 +287,65 @@ function FotosSubcategoria({
         ))}
       </div>
 
+      {/* CON QUÉ ESTÁ HECHA CADA UNA.
+
+          Esta sección se llama como una técnica, y mientras todo lo de dentro
+          sea de esa, no hay nada que escribir. En Regalos para empresas dejó
+          de serlo: bajo «Impresión DTF» había cajas armadas y piezas impresas
+          en 3D, y la galería de la web afirmaba que todo era DTF.
+
+          Se deja en blanco lo que sí es de esta técnica —en la web esas fotos
+          salen sin rótulo— y se escribe solo lo que no. El título de la
+          sección en la web va nombrando las que aparezcan aquí. */}
+      {sub.fotos.length > 0 && (
+        <form action={guardarTecnicasFotos} className={f.tecnicas}>
+          <input type="hidden" name="volver" value={volver} />
+          <input type="hidden" name="subcategoria_id" value={sub.id} />
+
+          <div className={e.etiqueta} style={{ marginBottom: 4 }}>
+            What each photo is made with
+          </div>
+          <p style={{ margin: '0 0 12px', ...NOTA, fontSize: 11 }}>
+            Leave it empty when the photo is {sub.nombreEs || 'this technique'}, which is
+            most of them. Fill it only for the odd one out: on the site that photo gets a
+            label, and the section title starts naming that technique too.
+          </p>
+
+          <datalist id={listaTecnicas}>
+            {tecnicasConocidas.map((nombre) => (
+              <option key={nombre} value={nombre} />
+            ))}
+          </datalist>
+
+          {sub.fotos.map((foto) => (
+            <div key={foto.id} className={f.filaTecnica}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={foto.url} alt="" className={f.miniTecnica} />
+              <input
+                className={e.campo}
+                type="text"
+                name={`tecnica_${foto.id}`}
+                defaultValue={foto.tecnica ?? ''}
+                list={listaTecnicas}
+                placeholder={sub.nombreEs || 'Same as this section'}
+                aria-label="Technique of this photo"
+              />
+            </div>
+          ))}
+
+          <button type="submit" className={f.moverBoton} style={{ marginTop: 10 }}>
+            Save techniques
+          </button>
+        </form>
+      )}
+
       {/* Sin otra subcategoría no hay a donde mover, y sin este aviso quien
           busca cómo sacar de aquí una foto que no es de esta técnica no
           encuentra nada y cree que no se puede. */}
       {hermanas.length === 0 && sub.fotos.length > 0 && (
         <p style={{ margin: '12px 0 0', ...NOTA }}>
-          Is one of these photos from another technique? Create the other subcategory
-          below first; from then on each photo gets a “Move” tick to send it there.
+          If a photo belongs in a section of its own, create the other subcategory below
+          first; from then on each photo gets a “Move” tick to send it there.
         </p>
       )}
 
@@ -342,11 +399,13 @@ function FormularioSubcategoria({
   categoriaId,
   sub,
   hermanas = [],
+  tecnicasConocidas = [],
 }: {
   categoriaId: string
   sub?: SubcategoriaPanel
   /** Todas las de la categoría, incluida esta: se filtra aquí dentro. */
   hermanas?: SubcategoriaPanel[]
+  tecnicasConocidas?: string[]
 }) {
   const prefijo = sub?.id ?? `nueva-${categoriaId}`
 
@@ -356,6 +415,7 @@ function FormularioSubcategoria({
         <FotosSubcategoria
           sub={sub}
           hermanas={hermanas.filter((h) => h.id !== sub.id)}
+          tecnicasConocidas={tecnicasConocidas}
           volver={volverA(categoriaId, sub.id)}
         />
       ) : (
@@ -489,10 +549,13 @@ function FormularioSubcategoria({
 function Subcategorias({
   categoria,
   abierta,
+  tecnicasConocidas,
 }: {
   categoria: { id: string; subcategorias: SubcategoriaPanel[] }
   /** El id de la subcategoría que estaba abierta, si la hay. */
   abierta?: string
+  /** Las técnicas escritas en toda la web, para sugerirlas al teclear. */
+  tecnicasConocidas: string[]
 }) {
   return (
     <div style={{ marginTop: 26, paddingTop: 22, borderTop: '1px solid rgba(0,0,0,.08)' }}>
@@ -560,6 +623,7 @@ function Subcategorias({
                     categoriaId={categoria.id}
                     sub={sub}
                     hermanas={categoria.subcategorias}
+                    tecnicasConocidas={tecnicasConocidas}
                   />
                 </div>
               </details>
@@ -601,6 +665,22 @@ export default async function CategoriasPanel({
   } catch (error) {
     return <SinDatos error={error} />
   }
+
+  // Las técnicas que ya están escritas en algún sitio de la web, para
+  // sugerirlas al poner la de una foto. Salen de los nombres de todas las
+  // subcategorías y de las técnicas que ya lleve alguna foto: así escribir
+  // «Impresión 3D» dos veces da las dos veces el mismo texto, y la web puede
+  // reconocerlas como la misma en los dos idiomas.
+  const tecnicasConocidas = [
+    ...new Set(
+      categorias
+        .flatMap((c) =>
+          c.subcategorias.flatMap((s) => [s.nombreEs, ...s.fotos.map((f) => f.tecnica)])
+        )
+        .map((t) => (t ?? '').trim())
+        .filter(Boolean)
+    ),
+  ].sort((a, b) => a.localeCompare(b, 'es'))
 
   return (
     <>
@@ -683,7 +763,11 @@ export default async function CategoriasPanel({
                 <div className={c.editorCuerpo}>
                   <FormularioCategoria categoria={cat} />
 
-                  <Subcategorias categoria={cat} abierta={subAbierta} />
+                  <Subcategorias
+                    categoria={cat}
+                    abierta={subAbierta}
+                    tecnicasConocidas={tecnicasConocidas}
+                  />
 
                   <form action={eliminarCategoria} style={{ marginTop: 26 }}>
                     <input type="hidden" name="id" value={cat.id} />

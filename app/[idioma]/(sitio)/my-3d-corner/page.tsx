@@ -105,7 +105,7 @@ export default async function RincónTresD({
   // Sin ninguna, la portada se queda en negro con su título, que es digno;
   // enseñar ahí una foto de archivo no lo sería.
   const portada =
-    categoria.imagen ?? grupos.flatMap((g) => g.fotos).find(Boolean) ?? null
+    categoria.imagen ?? grupos.flatMap((g) => g.fotos.map((f) => f.url)).find(Boolean) ?? null
 
   const mensaje = txt.rincon.mensajeWhatsapp(urlCompleta(ruta('/my-3d-corner', idioma)))
   const whatsapp = enlaceWhatsapp(contacto.whatsapp, mensaje)

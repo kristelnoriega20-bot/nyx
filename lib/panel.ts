@@ -313,7 +313,7 @@ export interface SubcategoriaPanel {
    * —media docena de tazas sublimadas, no una—, así que admite tantas como
    * haga falta.
    */
-  fotos: { id: string; url: string; esPortada: boolean }[]
+  fotos: { id: string; url: string; esPortada: boolean; tecnica: string | null }[]
 }
 
 export interface CategoriaPanel {
@@ -341,7 +341,7 @@ export async function obtenerCategoriasPanel(): Promise<CategoriaPanel[]> {
        imagen_portada, orden, visible, productos(count),
        subcategorias (
          id, nombre_es, nombre_en, descripcion_es, descripcion_en, orden, visible,
-         subcategoria_fotos ( id, url, es_portada, orden )
+         subcategoria_fotos ( id, url, es_portada, orden, tecnica )
        )`
     )
     .order('orden')
@@ -378,6 +378,7 @@ export async function obtenerCategoriasPanel(): Promise<CategoriaPanel[]> {
             id: f.id,
             url: conBarra(f.url) ?? f.url,
             esPortada: f.es_portada,
+            tecnica: f.tecnica ?? null,
           }))
 
         return {

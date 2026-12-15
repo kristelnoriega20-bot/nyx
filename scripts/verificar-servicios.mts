@@ -54,7 +54,8 @@ function sub(
   descripcion: string | null = null,
   fotos: string[] = []
 ): CategoriaVista['subcategorias'][number] {
-  return { nombre, descripcion, fotos }
+  // Las fotos de la prueba no traen técnica propia, que es el caso normal.
+  return { nombre, descripcion, fotos: fotos.map((url) => ({ url, tecnica: null })) }
 }
 
 // ---------------------------------------------------------------------------
@@ -154,13 +155,13 @@ console.log('\nLas fotos')
 
   comprobar(
     'se juntan las de todas, sin repetir',
-    servicios[0]?.fotos.join('|') === '/1.jpg|/2.jpg|/3.jpg',
-    servicios[0]?.fotos.join('|')
+    servicios[0]?.fotos.map((f) => f.url).join('|') === '/1.jpg|/2.jpg|/3.jpg',
+    servicios[0]?.fotos.map((f) => f.url).join('|')
   )
 
   comprobar(
     'teniendo fotos propias, no se añade la portada de la categoría',
-    !servicios[0]?.fotos.includes('/portada-a.jpg')
+    !servicios[0]?.fotos.some((f) => f.url === '/portada-a.jpg')
   )
 }
 
@@ -172,8 +173,8 @@ console.log('\nLas fotos')
 
   comprobar(
     'sin fotos propias, se usan las portadas de sus categorías',
-    servicios[0]?.fotos.join('|') === '/tazas.jpg|/gorras.jpg',
-    servicios[0]?.fotos.join('|')
+    servicios[0]?.fotos.map((f) => f.url).join('|') === '/tazas.jpg|/gorras.jpg',
+    servicios[0]?.fotos.map((f) => f.url).join('|')
   )
 }
 

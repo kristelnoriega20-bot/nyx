@@ -13,6 +13,7 @@ import { ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import { mejorCoincidencia } from '@/lib/busqueda'
 import { mismaTecnica } from '@/lib/traduccion-inicial'
 import { aServicios } from '@/lib/servicios'
+import type { FotoVista } from '@/lib/demo'
 import { textos } from '@/lib/textos'
 import { urlCompleta } from '@/lib/sitio'
 import Icono from '@/componentes/sitio/Icono'
@@ -299,7 +300,7 @@ export default async function Catalogo({
 
   /** La sección de una técnica: texto, productos, fotos y cotizar. */
   function bloqueTecnica(
-    sub: { nombre: string; descripcion: string | null; fotos: string[] },
+    sub: { nombre: string; descripcion: string | null; fotos: FotoVista[] },
     productos: typeof resultado.productos
   ) {
     // El enlace a ESTA técnica dentro de esta categoría: el mismo sitio que
@@ -316,6 +317,20 @@ export default async function Catalogo({
     const whatsapp = enlaceWhatsapp(contacto.whatsapp, mensaje)
 
     const destino = construirEnlace(parametros, { tecnica: sub.nombre, pagina: '1' }, idioma)
+
+    // LAS DEMÁS TÉCNICAS QUE HAY AQUÍ DENTRO.
+    //
+    // La sección se llama como una técnica, y mientras todo lo de dentro sea
+    // de esa, el título dice la verdad. En «Regalos para empresas» dejó de
+    // serlo: bajo «Impresión DTF» había cajas armadas y piezas impresas en 3D.
+    // Partir la sección en tres repartía el trabajo de un mismo cliente, así
+    // que la sección sigue entera y el título las nombra todas.
+    const otrasTecnicas: string[] = []
+    for (const foto of sub.fotos) {
+      const nombre = (foto.tecnica ?? '').trim()
+      if (!nombre || igual(nombre, sub.nombre)) continue
+      if (!otrasTecnicas.some((t) => igual(t, nombre))) otrasTecnicas.push(nombre)
+    }
 
     return (
       <section key={sub.nombre} className={e.bloqueTecnica}>
@@ -339,6 +354,16 @@ export default async function Catalogo({
               <Icono nombre="flecha" />
             </Link>
           )}
+
+          {/* LAS OTRAS NO SON ENLACE. El nombre de la sección lleva a su
+              filtro, que tiene productos detrás. Estas salen de las fotos y
+              puede que no haya ni un producto guardado con ellas: un enlace
+              que abre una página vacía es peor que no tenerlo. */}
+          {otrasTecnicas.map((nombre) => (
+            <span key={nombre} className={e.otraTecnica}>
+              {nombre}
+            </span>
+          ))}
         </h2>
 
         {sub.descripcion && <p className={e.bloqueTexto}>{sub.descripcion}</p>}
@@ -366,7 +391,11 @@ export default async function Catalogo({
             {/* Dice qué son estas fotos. Sin el rótulo, debajo de una fila de
                 productos con su nombre aparecía otra fila de fotos sin él, y
                 parecían productos a los que les falta el nombre. */}
-            <div className={e.rotuloFotos}>{txt.catalogo.trabajos}</div>
+            {/* «Trabajos hechos con esta técnica» deja de ser cierto en
+                cuanto hay más de una ahí dentro. */}
+            <div className={e.rotuloFotos}>
+              {otrasTecnicas.length > 0 ? txt.catalogo.trabajosVarias : txt.catalogo.trabajos}
+            </div>
             <FotosTecnica
               fotos={sub.fotos}
               nombre={sub.nombre}
@@ -403,7 +432,7 @@ export default async function Catalogo({
   // archivo como si fuera un trabajo de NYX.
   const imagenPortada =
     categoriaActiva?.imagen ??
-    categoriaActiva?.subcategorias.flatMap((s) => s.fotos).find(Boolean) ??
+    categoriaActiva?.subcategorias.flatMap((s) => s.fotos.map((f) => f.url)).find(Boolean) ??
     null
 
   // Las categorías que se enseñan al final. Dentro de una, se quita ella.
@@ -693,7 +722,9 @@ export default async function Catalogo({
 
             <div className={e.rejillaCategorias}>
               {otrasCategorias.map((c) => {
-                const foto = c.imagen ?? c.subcategorias.flatMap((s) => s.fotos).find(Boolean)
+                const foto =
+                  c.imagen ??
+                  c.subcategorias.flatMap((s) => s.fotos.map((f) => f.url)).find(Boolean)
 
                 return (
                   <Link

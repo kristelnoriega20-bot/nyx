@@ -18,6 +18,35 @@ import type { TipoProducto } from '@/lib/database.types'
  * la categoría, no solo como una etiqueta. El `nombre` es además la clave con
  * la que se filtra: coincide con productos.tecnica.
  */
+/**
+ * Una foto de trabajo hecho, dentro de una subcategoría.
+ *
+ * LA TÉCNICA VA EN LA FOTO Y NO SOLO EN LA SECCIÓN. Una sección se llama como
+ * una técnica —«Impresión DTF»— y durante un tiempo eso bastaba, porque
+ * dentro solo había trabajos de esa. En «Regalos para empresas» dejó de ser
+ * verdad: entre nueve fotos había cajas armadas y piezas impresas en 3D, y la
+ * galería estaba diciendo que todo era DTF.
+ *
+ * Separarlas en secciones distintas era una salida, pero parte el trabajo de
+ * un mismo cliente en tres sitios. Así que cada foto dice lo suyo y el título
+ * de la sección las nombra todas.
+ */
+export interface FotoVista {
+  url: string
+  /**
+   * Con qué está hecho ESTE trabajo.
+   *
+   * `null` es lo normal y quiere decir «la de la sección»: la inmensa mayoría
+   * de las fotos son de la técnica que da nombre a su subcategoría, y
+   * obligar a repetirla en cada una sería llenar la base de lo mismo.
+   */
+  tecnica: string | null
+}
+
+/** Fotos sin técnica propia: las de la técnica que da nombre a su sección. */
+export const fotosPropias = (urls: string[]): FotoVista[] =>
+  urls.map((url) => ({ url, tecnica: null }))
+
 export interface SubcategoriaVista {
   nombre: string
   descripcion: string | null
@@ -28,7 +57,7 @@ export interface SubcategoriaVista {
    * docena de tazas sublimadas que merece la pena ver, no una. La primera sale
    * en la tarjeta de la categoría y el resto al entrar en la subcategoría.
    */
-  fotos: string[]
+  fotos: FotoVista[]
 }
 
 export interface CategoriaVista {
@@ -127,13 +156,13 @@ const TECNICA: Record<string, string> = {
 }
 
 export const CATEGORIAS_DEMO: CategoriaVista[] = [
-  { slug: 'camisas', nombre: 'T-shirts', descripcion: null, imagen: '/assets/prod/p015.jpg', cuenta: 0, subcategorias: [{ nombre: 'DTF printing', descripcion: TECNICA['DTF printing'], fotos: ['/assets/prod/p015.jpg', '/assets/prod/p016.jpg', '/assets/prod/p055.jpg', '/assets/prod/p004.jpg'] }] },
-  { slug: 'buzos', nombre: 'Hoodies', descripcion: null, imagen: '/assets/prod/p055.jpg', cuenta: 0, subcategorias: [{ nombre: 'DTF printing', descripcion: TECNICA['DTF printing'], fotos: ['/assets/prod/p015.jpg', '/assets/prod/p016.jpg', '/assets/prod/p055.jpg', '/assets/prod/p004.jpg'] }, { nombre: 'Vinyl', descripcion: TECNICA['Vinyl'], fotos: ['/assets/prod/p056.jpg', '/assets/prod/p057.jpg'] }] },
-  { slug: 'termos-y-botellas', nombre: 'Tumblers & bottles', descripcion: null, imagen: '/assets/prod/p035.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: TECNICA['Sublimation'], fotos: ['/assets/prod/p035.jpg', '/assets/prod/p043.jpg', '/assets/prod/p036.jpg', '/assets/prod/p044.jpg'] }, { nombre: 'Laser engraving', descripcion: TECNICA['Laser engraving'], fotos: ['/assets/prod/p037.jpg', '/assets/prod/p038.jpg'] }] },
-  { slug: 'tazas', nombre: 'Mugs', descripcion: null, imagen: '/assets/prod/p043.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: TECNICA['Sublimation'], fotos: ['/assets/prod/p035.jpg', '/assets/prod/p043.jpg', '/assets/prod/p036.jpg', '/assets/prod/p044.jpg'] }] },
-  { slug: 'gorras', nombre: 'Caps', descripcion: null, imagen: '/assets/prod/p023.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: TECNICA['Sublimation'], fotos: ['/assets/prod/p035.jpg', '/assets/prod/p043.jpg', '/assets/prod/p036.jpg', '/assets/prod/p044.jpg'] }, { nombre: 'DTF printing', descripcion: TECNICA['DTF printing'], fotos: ['/assets/prod/p015.jpg', '/assets/prod/p016.jpg', '/assets/prod/p055.jpg', '/assets/prod/p004.jpg'] }, { nombre: 'Embroidery', descripcion: TECNICA['Embroidery'], fotos: ['/assets/prod/p023.jpg', '/assets/prod/p024.jpg', '/assets/prod/p025.jpg'] }] },
-  { slug: 'cobijas', nombre: 'Blankets', descripcion: null, imagen: '/assets/prod/p036.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: TECNICA['Sublimation'], fotos: ['/assets/prod/p035.jpg', '/assets/prod/p043.jpg', '/assets/prod/p036.jpg', '/assets/prod/p044.jpg'] }] },
-  { slug: 'llaveros', nombre: 'Keychains', descripcion: null, imagen: '/assets/prod/p038.jpg', cuenta: 0, subcategorias: [{ nombre: '3D printing', descripcion: TECNICA['3D printing'], fotos: ['/assets/prod/p038.jpg', '/assets/prod/p039.jpg', '/assets/prod/p040.jpg'] }] },
+  { slug: 'camisas', nombre: 'T-shirts', descripcion: null, imagen: '/assets/prod/p015.jpg', cuenta: 0, subcategorias: [{ nombre: 'DTF printing', descripcion: TECNICA['DTF printing'], fotos: fotosPropias(['/assets/prod/p015.jpg', '/assets/prod/p016.jpg', '/assets/prod/p055.jpg', '/assets/prod/p004.jpg']) }] },
+  { slug: 'buzos', nombre: 'Hoodies', descripcion: null, imagen: '/assets/prod/p055.jpg', cuenta: 0, subcategorias: [{ nombre: 'DTF printing', descripcion: TECNICA['DTF printing'], fotos: fotosPropias(['/assets/prod/p015.jpg', '/assets/prod/p016.jpg', '/assets/prod/p055.jpg', '/assets/prod/p004.jpg']) }, { nombre: 'Vinyl', descripcion: TECNICA['Vinyl'], fotos: fotosPropias(['/assets/prod/p056.jpg', '/assets/prod/p057.jpg']) }] },
+  { slug: 'termos-y-botellas', nombre: 'Tumblers & bottles', descripcion: null, imagen: '/assets/prod/p035.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: TECNICA['Sublimation'], fotos: fotosPropias(['/assets/prod/p035.jpg', '/assets/prod/p043.jpg', '/assets/prod/p036.jpg', '/assets/prod/p044.jpg']) }, { nombre: 'Laser engraving', descripcion: TECNICA['Laser engraving'], fotos: fotosPropias(['/assets/prod/p037.jpg', '/assets/prod/p038.jpg']) }] },
+  { slug: 'tazas', nombre: 'Mugs', descripcion: null, imagen: '/assets/prod/p043.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: TECNICA['Sublimation'], fotos: fotosPropias(['/assets/prod/p035.jpg', '/assets/prod/p043.jpg', '/assets/prod/p036.jpg', '/assets/prod/p044.jpg']) }] },
+  { slug: 'gorras', nombre: 'Caps', descripcion: null, imagen: '/assets/prod/p023.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: TECNICA['Sublimation'], fotos: fotosPropias(['/assets/prod/p035.jpg', '/assets/prod/p043.jpg', '/assets/prod/p036.jpg', '/assets/prod/p044.jpg']) }, { nombre: 'DTF printing', descripcion: TECNICA['DTF printing'], fotos: fotosPropias(['/assets/prod/p015.jpg', '/assets/prod/p016.jpg', '/assets/prod/p055.jpg', '/assets/prod/p004.jpg']) }, { nombre: 'Embroidery', descripcion: TECNICA['Embroidery'], fotos: fotosPropias(['/assets/prod/p023.jpg', '/assets/prod/p024.jpg', '/assets/prod/p025.jpg']) }] },
+  { slug: 'cobijas', nombre: 'Blankets', descripcion: null, imagen: '/assets/prod/p036.jpg', cuenta: 0, subcategorias: [{ nombre: 'Sublimation', descripcion: TECNICA['Sublimation'], fotos: fotosPropias(['/assets/prod/p035.jpg', '/assets/prod/p043.jpg', '/assets/prod/p036.jpg', '/assets/prod/p044.jpg']) }] },
+  { slug: 'llaveros', nombre: 'Keychains', descripcion: null, imagen: '/assets/prod/p038.jpg', cuenta: 0, subcategorias: [{ nombre: '3D printing', descripcion: TECNICA['3D printing'], fotos: fotosPropias(['/assets/prod/p038.jpg', '/assets/prod/p039.jpg', '/assets/prod/p040.jpg']) }] },
   // My 3D Corner, que tiene pagina propia en /my-3d-corner. Esta en la
   // demostracion con sus cuatro grupos porque sin ella esa pagina no se puede
   // ver sin conexion a Supabase.
@@ -149,29 +178,50 @@ export const CATEGORIAS_DEMO: CategoriaVista[] = [
         nombre: '3D clickers',
         descripcion:
           'Pieces to spin, click and fidget with. Printed in one go, already articulated: they come off the printer ready to use.',
-        fotos: ['/assets/prod/p038.jpg', '/assets/prod/p039.jpg', '/assets/prod/p040.jpg'],
+        fotos: fotosPropias(['/assets/prod/p038.jpg', '/assets/prod/p039.jpg', '/assets/prod/p040.jpg']),
       },
       {
         nombre: '3D keychains',
         descripcion:
           'With a name, a figure or whatever shape you come up with. No mold needed, so a single unit works as well as fifty.',
-        fotos: ['/assets/prod/p041.jpg', '/assets/prod/p042.jpg'],
+        fotos: fotosPropias(['/assets/prod/p041.jpg', '/assets/prod/p042.jpg']),
       },
       {
         nombre: '3D accessories',
         descripcion:
           'Stands, organizers and everyday pieces made to measure. The things no shop carries because only you need them.',
-        fotos: ['/assets/prod/p045.jpg', '/assets/prod/p046.jpg', '/assets/prod/p047.jpg'],
+        fotos: fotosPropias(['/assets/prod/p045.jpg', '/assets/prod/p046.jpg', '/assets/prod/p047.jpg']),
       },
       {
         nombre: 'Figures & collectibles',
         descripcion:
           'Figures to give away or to display, in the size and color you want. Hand-painted if needed.',
-        fotos: ['/assets/prod/p048.jpg', '/assets/prod/p049.jpg'],
+        fotos: fotosPropias(['/assets/prod/p048.jpg', '/assets/prod/p049.jpg']),
       },
     ],
   },
-  { slug: 'libretas-y-kits', nombre: 'Corporate gifts', descripcion: null, imagen: '/assets/prod/p004.jpg', cuenta: 0, subcategorias: [{ nombre: 'DTF printing', descripcion: TECNICA['DTF printing'], fotos: ['/assets/prod/p015.jpg', '/assets/prod/p016.jpg', '/assets/prod/p055.jpg', '/assets/prod/p004.jpg'] }] },
+  // La única con varias técnicas en una sección: es el caso real de NYX, y
+  // tenerlo aquí deja ver sin base de datos cómo queda el rótulo de cada foto
+  // y el título que las nombra todas.
+  {
+    slug: 'libretas-y-kits',
+    nombre: 'Corporate gifts',
+    descripcion: null,
+    imagen: '/assets/prod/p004.jpg',
+    cuenta: 0,
+    subcategorias: [
+      {
+        nombre: 'DTF printing',
+        descripcion: TECNICA['DTF printing'],
+        fotos: [
+          { url: '/assets/prod/p015.jpg', tecnica: null },
+          { url: '/assets/prod/p016.jpg', tecnica: null },
+          { url: '/assets/prod/p055.jpg', tecnica: 'Gift sets & boxes' },
+          { url: '/assets/prod/p004.jpg', tecnica: '3D printing' },
+        ],
+      },
+    ],
+  },
 ]
 
 export const PRODUCTOS_DEMO: ProductoVista[] = [

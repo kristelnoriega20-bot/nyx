@@ -76,3 +76,34 @@
     transform: translateY(4px);
   }
 }
+
+/* CON QUÉ ESTÁ HECHA ESTA FOTO.
+
+   Una sección se llama como una técnica, pero dentro puede haber trabajos de
+   otras: en «Regalos para empresas» conviven el DTF, las cajas armadas y lo
+   impreso en 3D. Sin este rótulo la galería afirma que todo es lo que dice el
+   título, y es mentira.
+
+   Abajo a la izquierda, que es donde no está la lupa, y sobre un velo oscuro
+   porque debajo hay una foto cualquiera y el texto tiene que leerse igual
+   sobre una caja blanca que sobre un letrero de neón. */
+.tecnica {
+  position: absolute;
+  left: 9px;
+  bottom: 9px;
+  max-width: calc(100% - 52px);
+  padding: 5px 9px;
+  border-radius: var(--radio-chico);
+  background: rgba(10, 10, 10, 0.72);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font: 600 9.5px/1.25 var(--fuente-sans), sans-serif;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}

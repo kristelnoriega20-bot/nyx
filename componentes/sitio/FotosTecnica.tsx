@@ -5,13 +5,14 @@ import Image from 'next/image'
 import Icono from './Icono'
 import VisorFotos from './VisorFotos'
 import { textos } from '@/lib/textos'
+import type { FotoVista } from '@/lib/demo'
 import type { Idioma } from '@/lib/i18n'
 import e from './FotosTecnica.module.css'
 
 interface Props {
-  /** Las fotos de trabajos hechos con esta técnica. */
-  fotos: string[]
-  /** El nombre de la técnica, para los textos alternativos. */
+  /** Las fotos de trabajos hechos, cada una con la suya si no es la de aquí. */
+  fotos: FotoVista[]
+  /** El nombre de la sección: la técnica de las fotos que no dicen otra. */
   nombre: string
   /** El enlace de WhatsApp, ya montado en el servidor con su mensaje. */
   whatsapp: string
@@ -48,20 +49,23 @@ export default function FotosTecnica({ fotos, nombre, whatsapp, idioma }: Props)
 
   if (fotos.length === 0) return null
 
+  // El visor abre urls, no fichas: la técnica se enseña en la miniatura.
+  const urls = fotos.map((f) => f.url)
+
   return (
     <>
       <div className={e.galeria}>
         {fotos.map((foto, indice) => (
           <button
-            key={foto}
+            key={foto.url}
             type="button"
             className={e.foto}
             onClick={() => setAbierta(indice)}
-            aria-label={`${t.catalogo.ampliar} — ${nombre} ${indice + 1}`}
+            aria-label={`${t.catalogo.ampliar} — ${foto.tecnica ?? nombre} ${indice + 1}`}
           >
             <Image
-              src={foto}
-              alt={`${nombre} — ${indice + 1}`}
+              src={foto.url}
+              alt={`${foto.tecnica ?? nombre} — ${indice + 1}`}
               fill
               sizes="(max-width: 720px) 50vw, 20vw"
             />
@@ -71,12 +75,18 @@ export default function FotosTecnica({ fotos, nombre, whatsapp, idioma }: Props)
             <span className={e.lupa}>
               <Icono nombre="lupa-mas" />
             </span>
+
+            {/* Con qué está hecho ESTE trabajo. Solo cuando no es la técnica
+                que da nombre a la sección: repetirla en las nueve fotos de
+                una sección que ya se llama así es ruido, y el rótulo deja de
+                leerse justo cuando importa. */}
+            {foto.tecnica && <span className={e.tecnica}>{foto.tecnica}</span>}
           </button>
         ))}
       </div>
 
       <VisorFotos
-        fotos={fotos}
+        fotos={urls}
         abierta={abierta}
         nombre={nombre}
         whatsapp={whatsapp}

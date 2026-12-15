@@ -12,7 +12,7 @@ import {
   type Media,
 } from '@/lib/consultas'
 import { MOSAICO_DEMO } from '@/lib/demo'
-import { aServicios } from '@/lib/servicios'
+import { aServicios, tecnicasDeCategoria } from '@/lib/servicios'
 import { ruta, esIdioma, type Idioma, IDIOMA_POR_DEFECTO } from '@/lib/i18n'
 import { textos } from '@/lib/textos'
 import TarjetaProducto from '@/componentes/sitio/TarjetaProducto'
@@ -215,7 +215,9 @@ export default async function Portada({
   // banda se queda en negro con su título, que se sostiene de pie; un recuadro
   // gris en mitad de la portada, no.
   const portadaRincon =
-    rincon?.imagen ?? rincon?.subcategorias.flatMap((sub) => sub.fotos).find(Boolean) ?? null
+    rincon?.imagen ??
+    rincon?.subcategorias.flatMap((sub) => sub.fotos.map((f) => f.url)).find(Boolean) ??
+    null
 
   // ---------------------------------------------------------- Las portadas
   // La de siempre, intacta, y la de temporada detrás. El componente las va
@@ -366,9 +368,9 @@ export default async function Portada({
                         sirve igual con cero productos que con veinte. El
                         recuento queda de reserva para una categoria que tenga
                         productos pero ninguna subcategoria escrita. */}
-                    {c.subcategorias.length > 0 ? (
+                    {tecnicasDeCategoria(c).length > 0 ? (
                       <div className={s.categoriaCuenta}>
-                        {c.subcategorias.map((sub) => sub.nombre).join(' · ')}
+                        {tecnicasDeCategoria(c).join(' · ')}
                       </div>
                     ) : c.cuenta > 0 ? (
                       <div className={s.categoriaCuenta}>
@@ -423,7 +425,7 @@ export default async function Portada({
                   antes de pulsar. */}
               {rincon.subcategorias.length > 0 && (
                 <p className={s.rincon3dTecnicas}>
-                  {rincon.subcategorias.map((sub) => sub.nombre).join(' · ')}
+                  {tecnicasDeCategoria(rincon).join(' · ')}
                 </p>
               )}
 

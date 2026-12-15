@@ -125,6 +125,8 @@ interface Textos {
     fotos: string
     /** El bloque de una técnica dentro de su categoría. */
     trabajos: string
+    /** Cuando en esa seccion hay fotos de varias tecnicas. */
+    trabajosVarias: string
     /** El bloque de los productos de la categoría que no llevan técnica. */
     masDeCategoria: (categoria: string) => string
     /** Las categorías, con su foto, al final del catálogo. */
@@ -677,6 +679,7 @@ const ES: Textos = {
     tecnicas: 'Lo hacemos en',
     fotos: 'fotos',
     trabajos: 'Trabajos hechos con esta técnica',
+    trabajosVarias: 'Trabajos hechos en esta sección',
     masDeCategoria: (categoria) => `Más en ${categoria}`,
     explorarTodo: 'Todo lo que hacemos',
     explorarMas: 'Y también hacemos',
@@ -1097,6 +1100,7 @@ const EN: Textos = {
     tecnicas: 'We make it with',
     fotos: 'photos',
     trabajos: 'Work made with this technique',
+    trabajosVarias: 'Work made in this section',
     masDeCategoria: (categoria) => `More in ${categoria}`,
     explorarTodo: 'Everything we make',
     explorarMas: 'We also make',

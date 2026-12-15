@@ -1,4 +1,4 @@
-import type { CategoriaVista } from '@/lib/demo'
+import type { CategoriaVista, FotoVista } from '@/lib/demo'
 
 /**
  * Un servicio: una de las cosas que NYX sabe hacer.
@@ -17,7 +17,8 @@ export interface ServicioVista {
   /** El nombre tal y como se escribió la primera vez. Es además el filtro. */
   nombre: string
   descripcion: string | null
-  fotos: string[]
+  /** Cada una con su técnica, si la suya no es la del servicio. */
+  fotos: FotoVista[]
   /** En qué categorías se ofrece. Sale como enlaces bajo las fotos. */
   categorias: { slug: string; nombre: string }[]
   /**
@@ -88,8 +89,8 @@ export function aServicios(
 
       const yaVistas = fotosVistas.get(k)!
       for (const foto of sub.fotos) {
-        if (yaVistas.has(foto)) continue
-        yaVistas.add(foto)
+        if (yaVistas.has(foto.url)) continue
+        yaVistas.add(foto.url)
         servicio.fotos.push(foto)
       }
 
@@ -114,9 +115,39 @@ export function aServicios(
       const imagen = categorias.find((c) => c.slug === slug)?.imagen
       if (!imagen || yaVistas.has(imagen)) continue
       yaVistas.add(imagen)
-      servicio.fotos.push(imagen)
+      // La portada de la categoría no es de ninguna técnica en concreto.
+      servicio.fotos.push({ url: imagen, tecnica: null })
     }
   }
 
   return [...porClave.values()]
+}
+
+/**
+ * Las técnicas que se ven en una categoría, para la línea de su tarjeta.
+ *
+ * Son los nombres de sus subcategorías y, además, las que lleve escrita
+ * alguna de sus fotos. En «Regalos para empresas» hay una sola sección,
+ * «Impresión DTF», pero dentro conviven cajas armadas y piezas impresas en
+ * 3D: sin esto la tarjeta anuncia una cosa y al entrar hay tres.
+ */
+export function tecnicasDeCategoria(categoria: CategoriaVista): string[] {
+  const salida: string[] = []
+  const vistas = new Set<string>()
+
+  const anadir = (nombre: string | null | undefined) => {
+    const limpio = (nombre ?? '').trim()
+    if (!limpio || vistas.has(clave(limpio))) return
+    vistas.add(clave(limpio))
+    salida.push(limpio)
+  }
+
+  // Primero las secciones, que son las que dan nombre, y luego lo que haya
+  // suelto dentro de ellas.
+  for (const sub of categoria.subcategorias) anadir(sub.nombre)
+  for (const sub of categoria.subcategorias) {
+    for (const foto of sub.fotos) anadir(foto.tecnica)
+  }
+
+  return salida
 }
