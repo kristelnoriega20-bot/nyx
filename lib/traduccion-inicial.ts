@@ -546,6 +546,19 @@ export const AL_ESPANOL: Record<string, string> = {
   // --- Los textos de la portada ------------------------------------------
   'Anything you imagine,': 'Todo lo que imagines,',
   personalized: 'personalizado',
+  // Las frases VIEJAS de los pasos siguen aquí, y tienen que seguir: en la
+  // base, los detalles de los cuatro pasos están guardados solo en inglés, y
+  // es esta lista la que los enseña en español. Si se borran al cambiar el
+  // texto, la web española empieza a leerse mitad en inglés hasta que alguien
+  // pegue el SQL nuevo. Una línea de más no estorba; una de menos se nota.
+  'Browse the catalog by category and pick the item you want to personalize.':
+    'Explora el catálogo por categoría y elige el artículo que quieres personalizar.',
+  'Set quantity, colors and details': 'Indica cantidad, colores y detalles',
+  'Sizes, colors, logo placement and the date you need it.':
+    'Tallas, colores, ubicación del logotipo y la fecha en la que lo necesitas.',
+  'We reply with the final price and lead time within 24 business hours.':
+    'Respondemos con el precio final y el tiempo de entrega en menos de 24 horas hábiles.',
+
   'Go to the design studio': 'Ve al estudio de diseño',
   'That is where you see your idea on the product before you order it.':
     'Ahí ves tu idea puesta sobre el producto antes de pedirlo.',
