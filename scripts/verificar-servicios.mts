@@ -344,5 +344,105 @@ console.log('\nNi repetidas ni desperdigadas')
 }
 
 
+{
+  // ---------------------------------------------------------------------
+  // CADA SERVICIO, SOLO SUS FOTOS
+  //
+  // «Regalos para empresas» tiene UNA sección, «Impresión DTF», y dentro
+  // conviven cajas armadas y piezas impresas en 3D: es el mismo pedido del
+  // mismo cliente y partirlo en tres lo contaría peor. En la página de esa
+  // categoría está bien, y cada foto lleva su rótulo.
+  //
+  // En «Servicios» no: ahí se ha pulsado «Impresión DTF» para ver DTF, y una
+  // caja de regalo contesta otra cosa.
+  // ---------------------------------------------------------------------
+  const mezcla: CategoriaVista['subcategorias'][number] = {
+    nombre: 'Impresión DTF',
+    descripcion: 'Las camisetas',
+    fotos: [
+      { url: '/dtf-1.jpg', tecnica: null },
+      { url: '/dtf-2.jpg', tecnica: 'Impresión DTF' },
+      { url: '/caja.jpg', tecnica: 'Kits y cajas de regalo' },
+      { url: '/pieza-3d.jpg', tecnica: 'Impresión 3D' },
+    ],
+  }
+
+  const servicios = aServicios([categoria('empresas', 'Regalos para empresas', '/e.jpg', [mezcla])])
+  const dtf = servicios.find((x) => x.nombre === 'Impresión DTF')
+
+  comprobar(
+    'el servicio de DTF se queda solo con las de DTF',
+    dtf?.fotos.map((f) => f.url).join(' | ') === '/dtf-1.jpg | /dtf-2.jpg',
+    dtf?.fotos.map((f) => f.url).join(' | ')
+  )
+
+  comprobar(
+    'y la caja de regalo y la pieza 3D no salen ahí',
+    !dtf?.fotos.some((f) => f.url === '/caja.jpg' || f.url === '/pieza-3d.jpg')
+  )
+
+  // El inglés de la columna tiene que valer igual: la técnica se teclea a mano
+  // y hay fotos guardadas con el nombre inglés dentro de la web española.
+  const enIngles = aServicios([
+    categoria('empresas', 'Regalos para empresas', '/e.jpg', [
+      {
+        nombre: 'Impresión DTF',
+        descripcion: null,
+        fotos: [
+          { url: '/a.jpg', tecnica: 'DTF printing' },
+          { url: '/b.jpg', tecnica: 'Gift sets & boxes' },
+        ],
+      },
+    ]),
+  ])
+
+  comprobar(
+    'la misma técnica escrita en inglés sigue siendo suya',
+    enIngles[0]?.fotos.map((f) => f.url).join(' | ') === '/a.jpg',
+    enIngles[0]?.fotos.map((f) => f.url).join(' | ')
+  )
+
+  // Y lo que se pliega: las fotos de «Llaveros» se enseñan bajo «Llaveros 3D»,
+  // así que las suyas pueden decir cualquiera de los dos nombres.
+  const plegado = aServicios([
+    categoria('rincon', 'Mi Rincón 3D', '/r.jpg', [
+      {
+        nombre: 'Llaveros',
+        descripcion: null,
+        fotos: [
+          { url: '/ll-1.jpg', tecnica: 'Llaveros' },
+          { url: '/ll-2.jpg', tecnica: 'Llaveros 3D' },
+          { url: '/otra.jpg', tecnica: 'Sublimación' },
+        ],
+      },
+    ]),
+  ])
+
+  comprobar(
+    'plegar no deja fuera las fotos que dicen el nombre de su sección',
+    plegado[0]?.fotos.map((f) => f.url).join(' | ') === '/ll-1.jpg | /ll-2.jpg',
+    plegado[0]?.fotos.map((f) => f.url).join(' | ')
+  )
+
+  // Un servicio que se quede sin ninguna cae al respaldo de siempre, que es la
+  // portada de su categoría. Sin esto, filtrar podría dejar una ficha en blanco.
+  const soloAjenas = aServicios([
+    categoria('empresas', 'Regalos para empresas', '/portada.jpg', [
+      {
+        nombre: 'Impresión DTF',
+        descripcion: null,
+        fotos: [{ url: '/caja.jpg', tecnica: 'Kits y cajas de regalo' }],
+      },
+    ]),
+  ])
+
+  comprobar(
+    'y si no le queda ninguna, cae a la portada de su categoría',
+    soloAjenas[0]?.fotos.map((f) => f.url).join(' | ') === '/portada.jpg',
+    soloAjenas[0]?.fotos.map((f) => f.url).join(' | ')
+  )
+}
+
+
 console.log(fallos === 0 ? '\nTodo correcto.\n' : `\n${fallos} comprobacion(es) fallan.\n`)
 process.exit(fallos === 0 ? 0 : 1)

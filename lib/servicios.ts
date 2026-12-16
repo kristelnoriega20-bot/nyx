@@ -1,4 +1,9 @@
 import type { CategoriaVista, FotoVista } from '@/lib/demo'
+// Ruta relativa y con extensión, y no el atajo «@/lib/...», porque esta
+// importación se EJECUTA: scripts/verificar-servicios.mts carga este archivo
+// con node a secas, que no conoce ese atajo. La de arriba es solo de tipos y
+// desaparece al compilar, por eso aquella sí puede usarlo.
+import { mismaTecnica } from './traduccion-inicial.ts'
 
 /**
  * Un servicio: una de las cosas que NYX sabe hacer.
@@ -17,7 +22,7 @@ export interface ServicioVista {
   /** El nombre tal y como se escribió la primera vez. Es además el filtro. */
   nombre: string
   descripcion: string | null
-  /** Cada una con su técnica, si la suya no es la del servicio. */
+  /** Solo las de ESTA técnica: ver `esDeLaTecnica`. */
   fotos: FotoVista[]
   /** En qué categorías se ofrece. Sale como enlaces bajo las fotos. */
   categorias: { slug: string; nombre: string }[]
@@ -82,6 +87,31 @@ function canonico(nombre: string): string {
 }
 
 /**
+ * ¿ESTA FOTO ES DE ESTA TÉCNICA?
+ *
+ * Una sección del panel se llama como una técnica, pero dentro puede haber
+ * fotos de otra: en «Regalos para empresas» la sección se llama «Impresión
+ * DTF» y conviven cajas armadas y piezas impresas en 3D, porque son el mismo
+ * pedido del mismo cliente y partirlo en tres lo contaría peor.
+ *
+ * En la página de esa categoría eso está bien y cada foto lleva su rótulo. En
+ * «Servicios» no: ahí se ha pulsado «Impresión DTF» para ver DTF, y enseñar
+ * una caja de regalo contesta otra cosa. Aquí se quedan fuera.
+ *
+ * SIN TÉCNICA ESCRITA, LA FOTO ES DE SU SECCIÓN. Es el caso normal —casi
+ * ninguna la lleva— y suponer lo contrario dejaría los servicios sin fotos.
+ *
+ * Se compara con el nombre del grupo Y con el de su propia sección, que no
+ * siempre son el mismo: las fotos de «Llaveros» se enseñan bajo «Llaveros 3D»
+ * y las suyas pueden decir cualquiera de los dos.
+ */
+function esDeLaTecnica(foto: FotoVista, grupo: string, seccion: string): boolean {
+  const suya = (foto.tecnica ?? '').trim()
+  if (!suya) return true
+  return [grupo, seccion].some((n) => clave(n) === clave(suya) || mismaTecnica(n, suya))
+}
+
+/**
  * Convierte las categorías en la lista de servicios.
  *
  * FUSIONA POR NOMBRE. "Sublimation" está escrita en tazas, en cobijas y en
@@ -143,6 +173,7 @@ export function aServicios(
 
       const yaVistas = fotosVistas.get(k)!
       for (const foto of sub.fotos) {
+        if (!esDeLaTecnica(foto, nombre, propio)) continue
         if (yaVistas.has(foto.url)) continue
         yaVistas.add(foto.url)
         servicio.fotos.push(foto)
