@@ -552,6 +552,7 @@ export default async function Portada({
             <h2 className="titulo-seccion" style={{ margin: '0 0 0' }}>
               {t.portada.procesoTitulo}
             </h2>
+            <p className={s.parrafoIzquierda}>{t.portada.procesoEstudio}</p>
           </div>
 
           {/* AQUÍ ESTABA LA FOTO DE LA CAMISETA, y no vuelve.
@@ -572,8 +573,15 @@ export default async function Portada({
             ))}
           </div>
 
-          <div>
-            <Link href={ruta('/cotizar', idioma)} className="boton-oro">
+          {/* EL ESTUDIO, PRIMERO. El paso 01 dice que vayas allí, así que el
+              botón dorado lleva allí y no al formulario. El de cotizar se
+              queda al lado, en segundo plano: quien ya tiene claro lo que
+              quiere no tiene por qué pasar por el estudio. */}
+          <div className={s.botones} style={{ marginTop: 0 }}>
+            <Link href={ruta('/estudio', idioma)} className="boton-oro">
+              {t.portada.procesoIrAlEstudio}
+            </Link>
+            <Link href={ruta('/cotizar', idioma)} className="boton-linea">
               {t.portada.comenzar}
             </Link>
           </div>

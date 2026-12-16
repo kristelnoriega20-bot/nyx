@@ -56,6 +56,8 @@ interface Textos {
     trabajoAlt: string
     procesoAntetitulo: string
     procesoTitulo: string
+    procesoEstudio: string
+    procesoIrAlEstudio: string
     comenzar: string
     empresasAntetitulo: string
     procesoNyx: string
@@ -616,6 +618,9 @@ const ES: Textos = {
     trabajoAlt: 'Trabajo NYX',
     procesoAntetitulo: 'Cómo funciona',
     procesoTitulo: 'Personalizar con NYX es simple',
+    procesoEstudio:
+      'Todo empieza en el estudio de diseño: pones tu logotipo sobre el producto y lo ves puesto, sin tener que imaginártelo. Cuando te guste, nos envías ese diseño y te cotizamos.',
+    procesoIrAlEstudio: 'Ir al estudio de diseño',
     comenzar: 'Comenzar mi pedido',
     empresasAntetitulo: 'Empresas',
     procesoNyx: 'PROCESO NYX',
@@ -1032,6 +1037,9 @@ const EN: Textos = {
     trabajoAlt: 'NYX work',
     procesoAntetitulo: 'How it works',
     procesoTitulo: 'Personalizing with NYX is simple',
+    procesoEstudio:
+      'It all starts in the design studio: you put your logo on the product and see it there, instead of imagining it. When you like it, send us that design and we quote it.',
+    procesoIrAlEstudio: 'Go to the design studio',
     comenzar: 'Start my order',
     empresasAntetitulo: 'Companies',
     procesoNyx: 'NYX PROCESS',
