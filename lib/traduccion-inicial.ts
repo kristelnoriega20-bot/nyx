@@ -546,18 +546,18 @@ export const AL_ESPANOL: Record<string, string> = {
   // --- Los textos de la portada ------------------------------------------
   'Anything you imagine,': 'Todo lo que imagines,',
   personalized: 'personalizado',
+  'Go to the design studio': 'Ve al estudio de diseño',
+  'That is where you see your idea on the product before you order it.':
+    'Ahí ves tu idea puesta sobre el producto antes de pedirlo.',
   'Choose your product': 'Elige tu producto',
-  'Browse the catalog by category and pick the item you want to personalize.':
-    'Explora el catálogo por categoría y elige el artículo que quieres personalizar.',
+  'T-shirt, cap, mug or tumbler, in the color you want.':
+    'Camiseta, gorra, taza o termo, en el color que quieras.',
   'Upload your logo or design': 'Carga tu logotipo o diseño',
   'PNG, JPG, PDF, AI or SVG. We check the resolution before producing.':
     'PNG, JPG, PDF, AI o SVG. Revisamos la resolución antes de producir.',
-  'Set quantity, colors and details': 'Indica cantidad, colores y detalles',
-  'Sizes, colors, logo placement and the date you need it.':
-    'Tallas, colores, ubicación del logotipo y la fecha en la que lo necesitas.',
   'Get NYX confirmation': 'Recibe la confirmación de NYX',
-  'We reply with the final price and lead time within 24 business hours.':
-    'Respondemos con el precio final y el tiempo de entrega en menos de 24 horas hábiles.',
+  'Tell us quantity, sizes and the date, and we reply with the final price within 24 business hours.':
+    'Nos dices cantidad, tallas y fecha, y respondemos con el precio final en menos de 24 horas hábiles.',
   'We personalize your company identity': 'Personalizamos la identidad de tu empresa',
   'We create personalized corporate products to strengthen your brand, recognize your team or stand out at every event.':
     'Creamos productos corporativos personalizados para fortalecer tu marca, reconocer a tu equipo o destacar en cada evento.',
@@ -592,18 +592,18 @@ export const PORTADA: Record<string, string> = {
   'portada/titular': 'Todo lo que imagines,',
   'portada/titularEnfasis': 'personalizado',
 
-  'como-funciona/paso-01': 'Elige tu producto',
+  'como-funciona/paso-01': 'Ve al estudio de diseño',
   'como-funciona/paso-01-detalle':
-    'Explora el catálogo por categoría y elige el artículo que quieres personalizar.',
-  'como-funciona/paso-02': 'Carga tu logotipo o diseño',
+    'Ahí ves tu idea puesta sobre el producto antes de pedirlo.',
+  'como-funciona/paso-02': 'Elige tu producto',
   'como-funciona/paso-02-detalle':
-    'PNG, JPG, PDF, AI o SVG. Revisamos la resolución antes de producir.',
-  'como-funciona/paso-03': 'Indica cantidad, colores y detalles',
+    'Camiseta, gorra, taza o termo, en el color que quieras.',
+  'como-funciona/paso-03': 'Carga tu logotipo o diseño',
   'como-funciona/paso-03-detalle':
-    'Tallas, colores, ubicación del logotipo y la fecha en la que lo necesitas.',
+    'PNG, JPG, PDF, AI o SVG. Revisamos la resolución antes de producir.',
   'como-funciona/paso-04': 'Recibe la confirmación de NYX',
   'como-funciona/paso-04-detalle':
-    'Respondemos con el precio final y el tiempo de entrega en menos de 24 horas hábiles.',
+    'Nos dices cantidad, tallas y fecha, y respondemos con el precio final en menos de 24 horas hábiles.',
 
   'empresas/titular': 'Personalizamos la identidad de tu empresa',
   'empresas/parrafo':

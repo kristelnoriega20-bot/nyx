@@ -496,6 +496,37 @@
   }
 }
 
+/* --- Cómo funciona ------------------------------------------------------
+ *
+ * Son tres piezas y no dos: el título, los cuatro pasos y el botón. Van
+ * sueltas, y no el botón metido dentro del título, para que el teléfono pueda
+ * ponerlas en el orden que se lee —título, pasos, botón— mientras el
+ * escritorio deja los pasos en la columna de la derecha, que es la que antes
+ * ocupaba la foto de la camiseta.
+ */
+
+.proceso {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(28px, 4vw, 44px);
+}
+
+@media (min-width: 900px) {
+  .proceso {
+    grid-template-columns: 1.05fr 0.95fr;
+    column-gap: clamp(32px, 5vw, 64px);
+    row-gap: 30px;
+    align-items: start;
+  }
+
+  /* Los pasos, al lado y de arriba abajo: el título y el botón se reparten
+     la columna de la izquierda. */
+  .procesoPasos {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
 .paso {
   display: flex;
   gap: 20px;

@@ -118,8 +118,11 @@ const SECCIONES: Seccion[] = [
   {
     tipo: 'bloque',
     clave: 'como-funciona',
+    // Sin hueco de foto: la sección de la web ya no tiene imagen, son los
+    // cuatro pasos y nada más. Dejar aquí el subidor sería ofrecer un sitio
+    // donde subir una foto que después no sale en ninguna parte.
     nombre: 'How it works',
-    imagenes: [{ clave: 'proceso-muestra', etiqueta: 'Sample t-shirt with the logo' }],
+    imagenes: [],
   },
   {
     tipo: 'bloque',

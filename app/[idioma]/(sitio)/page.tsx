@@ -544,66 +544,38 @@ export default async function Portada({
 
       {/* -------------------------------------------------- Cómo funciona */}
       <section className={`${s.seccionCarbon} seccion`} id="proceso">
-        <div className={`contenedor ${s.dosColumnas} al-entrar`}>
+        <div className={`contenedor ${s.proceso} al-entrar`}>
           <div>
             <span className="antetitulo" style={{ color: '#fff' }}>
               {t.portada.procesoAntetitulo}
             </span>
-            <h2 className="titulo-seccion" style={{ marginBottom: 34 }}>
+            <h2 className="titulo-seccion" style={{ margin: '0 0 0' }}>
               {t.portada.procesoTitulo}
             </h2>
+          </div>
 
-            <div>
-              {pasos.map((p) => (
-                <div key={p.numero} className={s.paso}>
-                  <span className={s.pasoNumero}>{p.numero}</span>
-                  <div>
-                    <div className={s.pasoTitulo}>{p.titulo}</div>
-                    <div className={s.pasoDetalle}>{p.detalle}</div>
-                  </div>
+          {/* AQUÍ ESTABA LA FOTO DE LA CAMISETA, y no vuelve.
+              Era una foto de muestra con un recuadro encima que decía «tu
+              logotipo aquí»: enseñaba el estudio de diseño en vez de llevar a
+              él. Ahora el primer paso dice que vayas al estudio, que es donde
+              eso pasa de verdad y con tu propio logotipo. Los pasos ocupan
+              esta columna, que es la que ocupaba la foto. */}
+          <div className={s.procesoPasos}>
+            {pasos.map((p) => (
+              <div key={p.numero} className={s.paso}>
+                <span className={s.pasoNumero}>{p.numero}</span>
+                <div>
+                  <div className={s.pasoTitulo}>{p.titulo}</div>
+                  <div className={s.pasoDetalle}>{p.detalle}</div>
                 </div>
-              ))}
-            </div>
-
-            <Link href={ruta('/cotizar', idioma)} className="boton-oro" style={{ marginTop: 34 }}>
-              {t.portada.comenzar}
-            </Link>
+              </div>
+            ))}
           </div>
 
           <div>
-            <div className={s.previsualizacion}>
-              <span className={s.cinta}>{t.portada.vistaPrevia}</span>
-              <Image
-                {...media(
-                  imagenes,
-                  'como-funciona',
-                  'proceso-muestra',
-                  // La camiseta de frente y de espalda, SIN rótulo encima: la
-                  // pastilla de «vista previa» y el recuadro de «tu logotipo
-                  // aquí» los pinta la web, y los pinta traducidos. Una foto
-                  // que ya los trajera dentro los enseñaría dos veces y en un
-                  // solo idioma.
-                  '/assets/tee-frente-espalda.jpeg',
-                  'Logo preview on a t-shirt, front and back'
-                )}
-                fill
-                sizes="(max-width: 900px) 100vw, 45vw"
-              />
-              <span className={s.marcaLogo}>
-                {t.portada.tuLogotipo}
-                <br />
-                {t.portada.aqui}
-              </span>
-            </div>
-            <p
-              style={{
-                margin: '16px 0 0',
-                font: '300 11.5px/1.7 var(--fuente-sans), sans-serif',
-                color: 'var(--gris-suave)',
-              }}
-            >
-              {t.portada.avisoVistaPrevia}
-            </p>
+            <Link href={ruta('/cotizar', idioma)} className="boton-oro">
+              {t.portada.comenzar}
+            </Link>
           </div>
         </div>
       </section>

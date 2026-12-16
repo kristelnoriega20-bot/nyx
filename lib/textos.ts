@@ -57,10 +57,6 @@ interface Textos {
     procesoAntetitulo: string
     procesoTitulo: string
     comenzar: string
-    vistaPrevia: string
-    tuLogotipo: string
-    aqui: string
-    avisoVistaPrevia: string
     empresasAntetitulo: string
     procesoNyx: string
     cotizarEmpresarial: string
@@ -621,11 +617,6 @@ const ES: Textos = {
     procesoAntetitulo: 'Cómo funciona',
     procesoTitulo: 'Personalizar con NYX es simple',
     comenzar: 'Comenzar mi pedido',
-    vistaPrevia: 'VISTA PREVIA',
-    tuLogotipo: 'tu logotipo',
-    aqui: 'aquí',
-    avisoVistaPrevia:
-      'La vista previa es únicamente referencial. NYX revisa el arte antes de producir.',
     empresasAntetitulo: 'Empresas',
     procesoNyx: 'PROCESO NYX',
     cotizarEmpresarial: 'Solicitar cotización empresarial',
@@ -1042,11 +1033,6 @@ const EN: Textos = {
     procesoAntetitulo: 'How it works',
     procesoTitulo: 'Personalizing with NYX is simple',
     comenzar: 'Start my order',
-    vistaPrevia: 'PREVIEW',
-    tuLogotipo: 'your logo',
-    aqui: 'here',
-    avisoVistaPrevia:
-      'The preview is for reference only. NYX reviews the artwork before producing.',
     empresasAntetitulo: 'Companies',
     procesoNyx: 'NYX PROCESS',
     cotizarEmpresarial: 'Request a corporate quote',

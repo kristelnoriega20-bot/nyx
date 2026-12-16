@@ -166,9 +166,9 @@ from (values
   ('portada', 'apoyo',    'Texto de apoyo',  'Camisas · Tazas · Termos · Gorras · Kits', 'Shirts · Mugs · Tumblers · Caps · Kits', false, 3),
   ('portada', 'botones',  'Botones',         'Ver catálogo / Solicitar cotización', 'View catalog / Request a quote', false, 4),
 
-  ('como-funciona', 'paso-01', 'Paso 01', 'Elige tu producto', 'Choose your product', false, 1),
-  ('como-funciona', 'paso-02', 'Paso 02', 'Carga tu logotipo o diseño', 'Upload your logo or design', false, 2),
-  ('como-funciona', 'paso-03', 'Paso 03', 'Indica cantidad, colores y detalles', 'Set quantity, colors and details', false, 3),
+  ('como-funciona', 'paso-01', 'Paso 01', 'Ve al estudio de diseño', 'Go to the design studio', false, 1),
+  ('como-funciona', 'paso-02', 'Paso 02', 'Elige tu producto', 'Choose your product', false, 2),
+  ('como-funciona', 'paso-03', 'Paso 03', 'Carga tu logotipo o diseño', 'Upload your logo or design', false, 3),
   ('como-funciona', 'paso-04', 'Paso 04', 'Recibe la confirmación de NYX', 'Get NYX confirmation', false, 4),
 
   ('empresas', 'titular',  'Titular',   'Personalizamos la identidad de tu empresa', 'We personalize your company identity', false, 1),

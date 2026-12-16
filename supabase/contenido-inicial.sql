@@ -56,7 +56,7 @@ insert into nyx.contenido_bloques (clave, seccion, titulo, nota, orden, bloquead
   ('trabajos-reales', 'Trabajos reales',    'Mosaico de trabajos',
    'Doce fotos cuadradas. Salen en la web justo debajo de la marquesina.',       2, false),
   ('como-funciona',   'Cómo funciona',      'Cuatro pasos del proceso',
-   'Una foto de muestra con el logotipo encima.',                                3, false),
+   'Solo texto: los cuatro pasos. Esta sección ya no lleva foto.',               3, false),
   ('empresas',        'Empresas',           'Bloque corporativo',
    'Una foto vertical y un vídeo. El vídeo admite MP4 de hasta 40 MB.',          4, false),
   ('nosotros',        'Nosotros',           'Historia y cifras',
@@ -87,14 +87,14 @@ from (values
   ('portada', 'titular',        'Titular',               'Todo lo que imagines,','Anything you imagine,',     false, 2),
   ('portada', 'titularEnfasis', 'Titular resaltado',     'personalizado',        'personalized',              false, 3),
 
-  ('como-funciona', 'paso-01',         'Paso 1 · título', 'Elige tu producto',                                        'Choose your product',                                       false, 1),
-  ('como-funciona', 'paso-01-detalle', 'Paso 1 · detalle','Explora el catálogo por categoría y elige el artículo que quieres personalizar.', 'Browse the catalog by category and pick the item you want to personalize.', true,  2),
-  ('como-funciona', 'paso-02',         'Paso 2 · título', 'Carga tu logotipo o diseño',                               'Upload your logo or design',                                false, 3),
-  ('como-funciona', 'paso-02-detalle', 'Paso 2 · detalle','PNG, JPG, PDF, AI o SVG. Revisamos la resolución antes de producir.', 'PNG, JPG, PDF, AI or SVG. We check the resolution before producing.', true,  4),
-  ('como-funciona', 'paso-03',         'Paso 3 · título', 'Indica cantidad, colores y detalles',                      'Set quantity, colors and details',                          false, 5),
-  ('como-funciona', 'paso-03-detalle', 'Paso 3 · detalle','Tallas, colores, ubicación del logotipo y fecha en la que lo necesitas.', 'Sizes, colors, logo placement and the date you need it.',    true,  6),
+  ('como-funciona', 'paso-01',         'Paso 1 · título', 'Ve al estudio de diseño',                                  'Go to the design studio',                                   false, 1),
+  ('como-funciona', 'paso-01-detalle', 'Paso 1 · detalle','Ahí ves tu idea puesta sobre el producto antes de pedirlo.', 'That is where you see your idea on the product before you order it.', true,  2),
+  ('como-funciona', 'paso-02',         'Paso 2 · título', 'Elige tu producto',                                        'Choose your product',                                       false, 3),
+  ('como-funciona', 'paso-02-detalle', 'Paso 2 · detalle','Camiseta, gorra, taza o termo, en el color que quieras.',   'T-shirt, cap, mug or tumbler, in the color you want.',      true,  4),
+  ('como-funciona', 'paso-03',         'Paso 3 · título', 'Carga tu logotipo o diseño',                               'Upload your logo or design',                                false, 5),
+  ('como-funciona', 'paso-03-detalle', 'Paso 3 · detalle','PNG, JPG, PDF, AI o SVG. Revisamos la resolución antes de producir.', 'PNG, JPG, PDF, AI or SVG. We check the resolution before producing.', true,  6),
   ('como-funciona', 'paso-04',         'Paso 4 · título', 'Recibe la confirmación de NYX',                            'Get NYX confirmation',                                      false, 7),
-  ('como-funciona', 'paso-04-detalle', 'Paso 4 · detalle','Respondemos con precio final y tiempo de entrega en menos de 24 horas hábiles.', 'We reply with the final price and lead time within 24 business hours.', true,  8),
+  ('como-funciona', 'paso-04-detalle', 'Paso 4 · detalle','Nos dices cantidad, tallas y fecha, y respondemos con el precio final en menos de 24 horas hábiles.', 'Tell us quantity, sizes and the date, and we reply with the final price within 24 business hours.', true,  8),
 
   ('empresas', 'titular',   'Titular',   'Personalizamos la identidad de tu empresa', 'We personalize your company identity', false, 1),
   ('empresas', 'parrafo',   'Párrafo',   'Creamos productos corporativos personalizados para fortalecer tu marca, reconocer a tu equipo o destacar en cada evento.', 'We create personalized corporate products to strengthen your brand, recognize your team or stand out at every event.', true, 2),
@@ -159,7 +159,6 @@ from (values
   ('trabajos-reales', 'mosaico-11', '/assets/prod/p057.jpg', 'imagen', 'Trabajo NYX 11', 11),
   ('trabajos-reales', 'mosaico-12', '/assets/prod/p060.jpg', 'imagen', 'Trabajo NYX 12', 12),
 
-  ('como-funciona', 'proceso-muestra', '/assets/tee-max.jpeg', 'imagen', 'Vista previa de un logotipo sobre camiseta', 1),
 
   ('empresas', 'empresas-foto',  '/assets/kit-blue.jpeg',    'imagen', 'Kit corporativo NYX',        1),
   ('empresas', 'empresas-video', '/assets/nyx-proceso.mp4',  'video',  'Proceso de producción NYX',  2),

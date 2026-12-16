@@ -94,7 +94,10 @@ const HUECOS: Record<string, string[]> = {
     { length: 12 },
     (_, i) => `mosaico-${String(i + 1).padStart(2, '0')}`
   ),
-  'como-funciona': ['proceso-muestra'],
+  // «Cómo funciona» no sale aquí a propósito: esa sección ya no tiene foto.
+  // Eran los cuatro pasos junto a una camiseta de muestra con un recuadro que
+  // decía «tu logotipo aquí»; ahora el primer paso manda al estudio de diseño,
+  // que es donde eso se hace de verdad y con el logotipo de quien mira.
   empresas: ['empresas-foto', 'empresas-video'],
   nosotros: ['nosotros-logo', 'nosotros-foto'],
 }
@@ -113,9 +116,17 @@ for (const [bloque, claves] of Object.entries(HUECOS)) {
 console.log('')
 console.log('Bloques')
 
-for (const bloque of Object.keys(HUECOS)) {
+for (const bloque of ['como-funciona', ...Object.keys(HUECOS)]) {
   comprobar(`el bloque '${bloque}' se crea`, sql.includes(`('${bloque}',`))
 }
+
+// El hueco de foto de «cómo funciona» se quitó de los tres sitios a la vez. Si
+// vuelve a uno solo, lo de siempre: o el panel ofrece subir una foto que no
+// sale, o la web pide una que nadie puede cambiar.
+comprobar(
+  'la sección de los pasos no carga ninguna foto',
+  !/\('como-funciona', '[^']+', '\/assets/.test(sql)
+)
 
 // ---------------------------------------------------------------------------
 // La portada no debe volver a tener rutas fijas
