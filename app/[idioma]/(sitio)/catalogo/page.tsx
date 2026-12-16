@@ -333,6 +333,30 @@ export default async function Catalogo({
       if (!otrasTecnicas.some((t) => igual(t, nombre))) otrasTecnicas.push(nombre)
     }
 
+    // EL TÍTULO NO SE DICE DOS VECES.
+    //
+    // Hay una categoría que se llama igual que lo único que hay dentro:
+    // «Impresión láser» es a la vez el sitio y la técnica, porque la máquina
+    // hace una cosa sola. La página quedaba con «Impresión láser» de titular
+    // y, tres centímetros más abajo, «Impresión láser» otra vez. El segundo
+    // no añadía nada: ni dice qué es, ni distingue de qué otra cosa, porque
+    // no hay otra.
+    //
+    // Se calla SOLO en ese caso: una única sección, llamada como la categoría
+    // y sin nada más con lo que confundirse. En cuanto haya dos técnicas
+    // dentro, los dos títulos vuelven, porque entonces sí separan.
+    //
+    // Lo de debajo no se toca: las fotos, el texto y el botón de cotizar esta
+    // técnica siguen donde estaban. Lo único que se pierde es el enlace del
+    // título, que desde aquí llevaba a una página con lo mismo que ya se está
+    // mirando.
+    const repiteLaCategoria =
+      !subcategoriaActiva &&
+      secciones.length === 1 &&
+      seccionesSueltas.length === 0 &&
+      Boolean(categoriaActiva) &&
+      igual(sub.nombre, categoriaActiva?.nombre)
+
     return (
       <section key={sub.nombre} className={e.bloqueTecnica}>
         {/* SIN BANDA DE PORTADA.
@@ -346,6 +370,7 @@ export default async function Catalogo({
             El título sigue siendo el enlace que abre esta técnica sola, con su
             flecha al lado para que se vea que lleva a alguna parte. Estando ya
             dentro de ella no lleva a ningún sitio, así que ahí es texto. */}
+        {!repiteLaCategoria && (
         <h2 className={e.bloqueTitulo}>
           {subcategoriaActiva ? (
             sub.nombre
@@ -372,6 +397,7 @@ export default async function Catalogo({
             </Fragment>
           ))}
         </h2>
+        )}
 
         {sub.descripcion && <p className={e.bloqueTexto}>{sub.descripcion}</p>}
 
