@@ -35,7 +35,7 @@ from (values
   ('portada', 'titularEnfasis', 'personalized'),
 
   ('como-funciona', 'paso-01',         'Go to the design studio'),
-  ('como-funciona', 'paso-01-detalle', 'Everything below happens in there. Nothing left to imagine.'),
+  ('como-funciona', 'paso-01-detalle', 'Open it from the top menu, or with the gold button in this section.'),
   ('como-funciona', 'paso-02',         'Choose the product and its color'),
   ('como-funciona', 'paso-02-detalle', 'Right there in the studio: t-shirt, cap, mug or tumbler, in the color you want.'),
   ('como-funciona', 'paso-03',         'Upload your logo and place it'),

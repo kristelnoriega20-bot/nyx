@@ -359,7 +359,7 @@ export const CONTENIDO_DEMO: Record<string, Record<string, string>> = {
   },
   'como-funciona': {
     'paso-01': 'Go to the design studio',
-    'paso-01-detalle': 'Everything below happens in there. Nothing left to imagine.',
+    'paso-01-detalle': 'Open it from the top menu, or with the gold button in this section.',
     'paso-02': 'Choose the product and its color',
     'paso-02-detalle': 'Right there in the studio: t-shirt, cap, mug or tumbler, in the color you want.',
     'paso-03': 'Upload your logo and place it',

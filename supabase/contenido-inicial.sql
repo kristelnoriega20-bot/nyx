@@ -88,7 +88,7 @@ from (values
   ('portada', 'titularEnfasis', 'Titular resaltado',     'personalizado',        'personalized',              false, 3),
 
   ('como-funciona', 'paso-01',         'Paso 1 · título', 'Ve al estudio de diseño',                                  'Go to the design studio',                                   false, 1),
-  ('como-funciona', 'paso-01-detalle', 'Paso 1 · detalle','Todo lo de abajo pasa ahí dentro. No hay que imaginarse nada.', 'Everything below happens in there. Nothing left to imagine.', true,  2),
+  ('como-funciona', 'paso-01-detalle', 'Paso 1 · detalle','Se abre desde el menú de arriba o con el botón dorado de esta sección.', 'Open it from the top menu, or with the gold button in this section.', true,  2),
   ('como-funciona', 'paso-02',         'Paso 2 · título', 'Elige el producto y su color',                             'Choose the product and its color',                          false, 3),
   ('como-funciona', 'paso-02-detalle', 'Paso 2 · detalle','Allí mismo: camiseta, gorra, taza o termo, en el color que quieras.', 'Right there in the studio: t-shirt, cap, mug or tumbler, in the color you want.', true,  4),
   ('como-funciona', 'paso-03',         'Paso 3 · título', 'Carga tu logotipo y colócalo',                             'Upload your logo and place it',                             false, 5),

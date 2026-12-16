@@ -564,6 +564,8 @@ export const AL_ESPANOL: Record<string, string> = {
     'Ahí ves tu idea puesta sobre el producto antes de pedirlo.',
   'Everything below happens in there. Nothing left to imagine.':
     'Todo lo de abajo pasa ahí dentro. No hay que imaginarse nada.',
+  'Open it from the top menu, or with the gold button in this section.':
+    'Se abre desde el menú de arriba o con el botón dorado de esta sección.',
   'Choose the product and its color': 'Elige el producto y su color',
   'Right there in the studio: t-shirt, cap, mug or tumbler, in the color you want.':
     'Allí mismo: camiseta, gorra, taza o termo, en el color que quieras.',
@@ -618,7 +620,7 @@ export const PORTADA: Record<string, string> = {
 
   'como-funciona/paso-01': 'Ve al estudio de diseño',
   'como-funciona/paso-01-detalle':
-    'Todo lo de abajo pasa ahí dentro. No hay que imaginarse nada.',
+    'Se abre desde el menú de arriba o con el botón dorado de esta sección.',
   'como-funciona/paso-02': 'Elige el producto y su color',
   'como-funciona/paso-02-detalle':
     'Allí mismo: camiseta, gorra, taza o termo, en el color que quieras.',
