@@ -61,10 +61,30 @@ from (values
    2)
 ) as v(slug, es, en, des_es, des_en, orden)
 join nyx.categorias c on c.slug = v.slug
-on conflict (categoria_id, nombre_es) do update
-  set nombre_en      = excluded.nombre_en,
-      descripcion_es = coalesce(nyx.subcategorias.descripcion_es, excluded.descripcion_es),
-      descripcion_en = coalesce(nyx.subcategorias.descripcion_en, excluded.descripcion_en);
+-- Sin ON CONFLICT a propósito: una comprobación a mano no tiene letra pequeña.
+-- Si esa técnica ya existe en esa categoría, esta sentencia no la toca.
+where not exists (
+  select 1 from nyx.subcategorias s
+  where s.categoria_id = c.id and s.nombre_es = v.es
+);
+
+-- Y si ya existía pero sin inglés o sin texto, se le completa lo que falte.
+-- Nunca se pisa lo que NYX haya escrito: solo se rellenan los huecos.
+update nyx.subcategorias s
+set nombre_en      = coalesce(s.nombre_en, 'Laser engraving'),
+    descripcion_es = coalesce(s.descripcion_es, v.des_es),
+    descripcion_en = coalesce(s.descripcion_en, v.des_en)
+from (values
+  ('kitchen-dining',
+   'Tablas, posavasos y cajas con el apellido de la familia grabado en la madera. El láser quema la superficie, así que no se despinta ni se va con el lavado.',
+   'Boards, coasters and boxes with the family name burned into the wood. The laser marks the surface itself, so it cannot fade or wash off.'),
+  ('termos-y-botellas',
+   'El láser deja ver el acero que hay debajo del color. No lleva tinta, así que no se despega ni se borra con el uso.',
+   'The laser reveals the steel under the color. No ink involved, so nothing can peel or rub off.')
+) as v(slug, des_es, des_en)
+join nyx.categorias c on c.slug = v.slug
+where s.categoria_id = c.id
+  and s.nombre_es = 'Impresión láser';
 
 -- --------------------------------------------------------------------- 4 ---
 -- La portada se marca solo si esa subcategoría todavía no tiene ninguna: el
