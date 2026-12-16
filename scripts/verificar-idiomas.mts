@@ -444,5 +444,46 @@ console.log('\nLas preguntas frecuentes')
   )
 }
 
+// ---------------------------------------------------------------------------
+console.log('\nTodo el láser es una sola técnica')
+// ---------------------------------------------------------------------------
+//
+// NYX pidió que el menú de servicios no repitiera técnicas, y el láser estaba
+// escrito de cuatro maneras: «Imanes destapadores grabados a láser» en
+// destapadores, «Grabado láser» en termos, y «Laser engraving» /
+// «Laser-engraved opener magnets» en las columnas inglesas.
+//
+// El menú agrupa por el nombre YA TRADUCIDO, así que basta con que las cuatro
+// formas se enseñen igual. Si alguien quita una de estas entradas, el menú
+// vuelve a tener dos «láser» y nadie se entera hasta verlo publicado.
+
+const FORMAS_LASER = [
+  'Laser engraving',
+  'Laser-engraved opener magnets',
+  'Grabado láser',
+  'Imanes destapadores grabados a láser',
+  'Impresión láser',
+]
+
+for (const forma of FORMAS_LASER) {
+  comprobar(`«${forma}» se enseña como «Impresión láser»`, enEspanol(forma) === 'Impresión láser', enEspanol(forma))
+  comprobar('  y en inglés como «Laser engraving»', enIngles(forma) === 'Laser engraving', enIngles(forma))
+}
+
+// Y que el catálogo las reconozca entre sí, que es lo que mete cada producto
+// en su sección en vez de dejarlo fuera.
+for (const forma of FORMAS_LASER) {
+  comprobar(
+    `  y el catálogo la reconoce`,
+    mismaTecnica(forma, 'Impresión láser')
+  )
+}
+
+// El otro lado: no vaya a tragarse técnicas que no son.
+comprobar(
+  'y la sublimación sigue siendo otra cosa',
+  !mismaTecnica('Impresión láser', 'Sublimación') && enEspanol('Sublimation') === 'Sublimación'
+)
+
 console.log(fallos === 0 ? '\nTodo correcto.\n' : `\n${fallos} comprobacion(es) fallan.\n`)
 process.exit(fallos === 0 ? 0 : 1)

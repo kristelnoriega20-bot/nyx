@@ -44,7 +44,7 @@ export const TECNICAS: Record<string, string> = {
   'DTF printing': 'Impresión DTF',
   Sublimation: 'Sublimación',
   Embroidery: 'Bordado',
-  'Laser engraving': 'Grabado láser',
+  'Laser engraving': 'Impresión láser',
   '3D printing': 'Impresión 3D',
   // No es una técnica sino un tipo de trabajo, pero en la web vive donde
   // viven las técnicas: es uno de los grupos de «Regalos para empresas», el
@@ -61,7 +61,6 @@ export const TECNICAS: Record<string, string> = {
   '3D Nail Display Holder': 'Soporte exhibidor de uñas 3D',
   'QR keychains': 'Llaveros QR',
   'Bottle opener with logo': 'Destapador con logo',
-  'Laser-engraved opener magnets': 'Imanes destapadores grabados a láser',
   'Sublimated wine tumblers': 'Copas térmicas sublimadas',
   'Figures & collectibles': 'Figuras y coleccionables',
 }
@@ -122,6 +121,22 @@ export const RENOMBRADOS: Record<string, { en: string; es: string }> = {
   // decía que solo se hace una de las cuatro cosas.
   'QR keychains': { en: 'Keychains', es: 'Llaveros' },
   'Llaveros QR': { en: 'Keychains', es: 'Llaveros' },
+
+  // TODO EL LÁSER SE LLAMA IGUAL.
+  //
+  // Había tres nombres para lo mismo: «Imanes destapadores grabados a láser»
+  // en destapadores, «Grabado láser» en termos, y el «Laser engraving» que
+  // llevan escrito los productos. En el menú de servicios eso son tres
+  // entradas distintas para la misma máquina, y NYX ya había pedido que las
+  // técnicas no se repitieran.
+  //
+  // Ahora los tres caen en «Impresión láser», que es el nombre que NYX
+  // eligió. Puesto aquí y no solo en la base, la web los enseña bien aunque
+  // el SQL todavía no se haya pegado, y cualquier nombre viejo que quede
+  // guardado en un rincón sigue encontrando su sitio.
+  'Laser-engraved opener magnets': { en: 'Laser engraving', es: 'Impresión láser' },
+  'Imanes destapadores grabados a láser': { en: 'Laser engraving', es: 'Impresión láser' },
+  'Grabado láser': { en: 'Laser engraving', es: 'Impresión láser' },
 
   // El producto se llamaba por el modelo de una botella concreta; se llama
   // por lo que es. En inglés «Tumblers»; en español, «Termos», que es como se
