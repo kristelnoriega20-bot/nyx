@@ -562,6 +562,17 @@ export const AL_ESPANOL: Record<string, string> = {
   'Go to the design studio': 'Ve al estudio de diseño',
   'That is where you see your idea on the product before you order it.':
     'Ahí ves tu idea puesta sobre el producto antes de pedirlo.',
+  'Everything below happens in there. Nothing left to imagine.':
+    'Todo lo de abajo pasa ahí dentro. No hay que imaginarse nada.',
+  'Choose the product and its color': 'Elige el producto y su color',
+  'Right there in the studio: t-shirt, cap, mug or tumbler, in the color you want.':
+    'Allí mismo: camiseta, gorra, taza o termo, en el color que quieras.',
+  'Upload your logo and place it': 'Carga tu logotipo y colócalo',
+  'Move it over the product until it looks the way you want. PNG, JPG, PDF, AI or SVG.':
+    'Lo mueves sobre el producto hasta que quede como lo quieres. PNG, JPG, PDF, AI o SVG.',
+  'Quote that same design': 'Cotiza ese mismo diseño',
+  'Send it to us from the studio and we reply with the final price within 24 business hours.':
+    'Nos lo envías desde el estudio y respondemos con el precio final en menos de 24 horas hábiles.',
   'Choose your product': 'Elige tu producto',
   'T-shirt, cap, mug or tumbler, in the color you want.':
     'Camiseta, gorra, taza o termo, en el color que quieras.',
@@ -607,16 +618,16 @@ export const PORTADA: Record<string, string> = {
 
   'como-funciona/paso-01': 'Ve al estudio de diseño',
   'como-funciona/paso-01-detalle':
-    'Ahí ves tu idea puesta sobre el producto antes de pedirlo.',
-  'como-funciona/paso-02': 'Elige tu producto',
+    'Todo lo de abajo pasa ahí dentro. No hay que imaginarse nada.',
+  'como-funciona/paso-02': 'Elige el producto y su color',
   'como-funciona/paso-02-detalle':
-    'Camiseta, gorra, taza o termo, en el color que quieras.',
-  'como-funciona/paso-03': 'Carga tu logotipo o diseño',
+    'Allí mismo: camiseta, gorra, taza o termo, en el color que quieras.',
+  'como-funciona/paso-03': 'Carga tu logotipo y colócalo',
   'como-funciona/paso-03-detalle':
-    'PNG, JPG, PDF, AI o SVG. Revisamos la resolución antes de producir.',
-  'como-funciona/paso-04': 'Recibe la confirmación de NYX',
+    'Lo mueves sobre el producto hasta que quede como lo quieres. PNG, JPG, PDF, AI o SVG.',
+  'como-funciona/paso-04': 'Cotiza ese mismo diseño',
   'como-funciona/paso-04-detalle':
-    'Nos dices cantidad, tallas y fecha, y respondemos con el precio final en menos de 24 horas hábiles.',
+    'Nos lo envías desde el estudio y respondemos con el precio final en menos de 24 horas hábiles.',
 
   'empresas/titular': 'Personalizamos la identidad de tu empresa',
   'empresas/parrafo':

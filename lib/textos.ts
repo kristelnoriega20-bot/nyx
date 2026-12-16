@@ -619,7 +619,7 @@ const ES: Textos = {
     procesoAntetitulo: 'Cómo funciona',
     procesoTitulo: 'Personalizar con NYX es simple',
     procesoEstudio:
-      'Todo empieza en el estudio de diseño: pones tu logotipo sobre el producto y lo ves puesto, sin tener que imaginártelo. Cuando te guste, nos envías ese diseño y te cotizamos.',
+      'No hace falta que nos describas nada por escrito: el diseño lo armas tú en el estudio y nos llega ya hecho.',
     procesoIrAlEstudio: 'Ir al estudio de diseño',
     comenzar: 'Comenzar mi pedido',
     empresasAntetitulo: 'Empresas',
@@ -1038,7 +1038,7 @@ const EN: Textos = {
     procesoAntetitulo: 'How it works',
     procesoTitulo: 'Personalizing with NYX is simple',
     procesoEstudio:
-      'It all starts in the design studio: you put your logo on the product and see it there, instead of imagining it. When you like it, send us that design and we quote it.',
+      'No need to describe anything to us in writing: you put the design together yourself in the studio, and it reaches us already made.',
     procesoIrAlEstudio: 'Go to the design studio',
     comenzar: 'Start my order',
     empresasAntetitulo: 'Companies',

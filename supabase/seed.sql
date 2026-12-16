@@ -167,9 +167,9 @@ from (values
   ('portada', 'botones',  'Botones',         'Ver catálogo / Solicitar cotización', 'View catalog / Request a quote', false, 4),
 
   ('como-funciona', 'paso-01', 'Paso 01', 'Ve al estudio de diseño', 'Go to the design studio', false, 1),
-  ('como-funciona', 'paso-02', 'Paso 02', 'Elige tu producto', 'Choose your product', false, 2),
-  ('como-funciona', 'paso-03', 'Paso 03', 'Carga tu logotipo o diseño', 'Upload your logo or design', false, 3),
-  ('como-funciona', 'paso-04', 'Paso 04', 'Recibe la confirmación de NYX', 'Get NYX confirmation', false, 4),
+  ('como-funciona', 'paso-02', 'Paso 02', 'Elige el producto y su color', 'Choose the product and its color', false, 2),
+  ('como-funciona', 'paso-03', 'Paso 03', 'Carga tu logotipo y colócalo', 'Upload your logo and place it', false, 3),
+  ('como-funciona', 'paso-04', 'Paso 04', 'Cotiza ese mismo diseño', 'Quote that same design', false, 4),
 
   ('empresas', 'titular',  'Titular',   'Personalizamos la identidad de tu empresa', 'We personalize your company identity', false, 1),
   ('empresas', 'parrafo',  'Párrafo',   'Creamos productos corporativos personalizados para fortalecer tu marca, reconocer a tu equipo o destacar en cada evento.', 'We create personalized corporate products to strengthen your brand, recognize your team or stand out at every event.', true, 2),
