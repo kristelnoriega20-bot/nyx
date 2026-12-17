@@ -17,9 +17,9 @@
 -- mueve no se pierde. Si ya se borró con el archivo anterior, el paso 2 crea
 -- la categoría y el 4 recupera las fotos de donde hubieran quedado.
 --
--- LOS PRODUCTOS NO SE MUEVEN. La botella que lleva escrita la técnica del
--- láser sigue en Termos y botellas y esa página la seguirá enseñando. Lo que
--- se junta aquí son las FOTOS de trabajos.
+-- Y EL LÁSER PASA A TENER PRODUCTO PROPIO. El termo de colores que salía en
+-- su sección no está grabado, está impreso a todo color: se va a sublimación.
+-- En su lugar entra una tabla de cocina grabada, que sí sale del láser.
 --
 -- Pegar entero en Supabase → SQL Editor → Run.
 -- ===========================================================================
@@ -136,6 +136,64 @@ where f.id = (
   limit 1
 );
 
+-- --------------------------------------------------------------------- 7 ---
+-- EL TERMO DE COLORES SE VA DEL LÁSER.
+--
+-- El producto «Termos» salía en la sección de láser, pero su foto es el termo
+-- amarillo y azul con el dibujo impreso a todo color: eso no sale del láser.
+-- Estaba anunciando una técnica que no es la suya. Se queda donde está y pasa
+-- a sublimación, que es como está hecho de verdad.
+update nyx.productos
+set tecnica = 'Sublimation',
+    actualizado_en = now()
+where slug = 'botella-pixel-500';
+
+-- --------------------------------------------------------------------- 8 ---
+-- Y EN SU LUGAR, UN PRODUCTO QUE SÍ ES LÁSER: la tabla de cocina grabada.
+--
+-- Hasta ahora el láser solo tenía fotos de trabajos; ningún producto que
+-- pulsar. Esta tabla entra en la categoría del láser y se queda con la foto
+-- de la tabla «Ramos Kitchen», que es grabado de verdad sobre madera.
+--
+-- Sin precio escrito: el precio depende del tamaño y la madera, y la web
+-- solo enseña el que esté puesto. Se le pone luego desde el panel.
+insert into nyx.productos
+  (sku, slug, nombre_es, nombre_en, descripcion_es, descripcion_en,
+   categoria_id, tecnica, tipo, bajo_pedido, visible, orden)
+select
+  'NYX-LASER-TABLA',
+  'tabla-de-cocina-grabada',
+  'Tabla de cocina grabada',
+  'Engraved cutting board',
+  'Tabla de madera con el nombre de la familia o el logotipo quemado en la superficie. El láser marca la madera misma, así que el diseño no se despinta ni se borra con el uso.',
+  'Wooden board with the family name or a logo burned into the surface. The laser marks the wood itself, so the design cannot fade or wash off.',
+  c.id,
+  'Laser engraving',
+  'personalizable'::nyx.tipo_producto,
+  true,
+  true,
+  1
+from nyx.categorias c
+where c.slug in ('impresion-laser', 'kitchen-dining')
+  and not exists (select 1 from nyx.productos p where p.slug = 'tabla-de-cocina-grabada')
+order by case c.slug when 'impresion-laser' then 0 else 1 end
+limit 1;
+
+-- --------------------------------------------------------------------- 9 ---
+-- Su foto. Si el producto ya existía de una pasada anterior, esto no la
+-- duplica.
+insert into nyx.producto_fotos (producto_id, url, alt, orden, es_portada)
+select p.id,
+       '/assets/laser/tabla-ramos-kitchen.jpeg',
+       'Tabla de madera grabada a láser con el nombre «Ramos Kitchen»',
+       1,
+       true
+from nyx.productos p
+where p.slug = 'tabla-de-cocina-grabada'
+  and not exists (
+    select 1 from nyx.producto_fotos f where f.producto_id = p.id
+  );
+
 -- --------------------------------------------------------------- Revisión ---
 -- 1) La categoría, con su nombre en los dos idiomas.
 select slug, nombre_es, nombre_en, visible from nyx.categorias where slug = 'impresion-laser';
@@ -153,3 +211,12 @@ select c.nombre_es as categoria, s.nombre_es as tecnica
 from nyx.subcategorias s
 join nyx.categorias c on c.id = s.categoria_id
 where s.nombre_es = 'Impresión láser';
+
+-- 4) Los dos productos que se han tocado: la tabla en láser y el termo en
+--    sublimación. Tienen que salir las dos filas, cada una con su técnica.
+select p.slug, p.nombre_es, p.tecnica, c.nombre_es as categoria,
+       (select f.url from nyx.producto_fotos f
+        where f.producto_id = p.id order by f.orden limit 1) as foto
+from nyx.productos p
+left join nyx.categorias c on c.id = p.categoria_id
+where p.slug in ('tabla-de-cocina-grabada', 'botella-pixel-500');
